@@ -10,7 +10,7 @@
   "Categories": ["Items.Tools"],
   "Tags": {"Type": ["Tool"]},
   "PlayerAnimationsId": "Item",
-  "Scale": 1.0,
+  "Scale": 2.0,
   "MaxStack": 1,
   "Interactions": {"Secondary": "RuneCore_GenericItemUse"}
 }

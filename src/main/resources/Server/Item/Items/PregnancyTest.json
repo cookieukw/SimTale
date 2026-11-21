@@ -7,7 +7,7 @@
   "Model": "Resources/PregnancyTest/PregnancyTest.blockymodel",
   "Texture": "Resources/PregnancyTest/PregnancyTest_texture.png",
   "PlayerAnimationsId": "Item",
-  "Scale": 1.0,
+  "Scale": 2.0,
   "MaxStack": 10,
   "Interactions": {
     "Secondary": "SimTale_CheckPregnancy"
