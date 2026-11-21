@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.5.0] — 2026-11-20
+
+- Added the SimTale Guide as an interactive book with chapters, navigation, translations and page
+  open, close and turn sound effects.
+- Updated the Inspector's Journal, Pregnancy Test, Quartermaster's Glass and Innkeeper's Ledger
+  models.
+- Rebuilt the Piggy Bank, its texture and the coin icons.
+- The Piggy Bank now requires 1,000 Gold Coins, 25 Gold Bars, 4 Softwood Planks and 2 Copper Bars.
+- Corrected the House Blueprint recipe and documentation to use Old Scroll instead of the
+  non-craftable map.
+
 ## [1.4.2] — 2026-11-19
 
 - Fixed a `PlumbobSystem` crash when entering the Forgotten Temple or switching worlds: cached

@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.5.0] — 2026-11-20
+
+- Adicionado o Guia do SimTale como livro interativo com capítulos, navegação, traduções e efeitos
+  sonoros de abertura, fechamento e troca de páginas.
+- Atualizados os modelos de ferramentas: Diário do Inspetor, Teste de Gravidez, Lupa do Intendente
+  e Livro do Estalajadeiro.
+- Reformulados o Porquinho, suas texturas e ícones de moedas.
+- O Porquinho agora exige 1.000 moedas de ouro, 25 barras de ouro, 4 tábuas de madeira macia e
+  2 barras de cobre.
+- Corrigidas as receitas e a documentação do Projeto de Casa para usar Pergaminho Antigo em vez
+  do mapa não craftável.
+
 ## [1.4.2] — 2026-11-19
 
 - Corrigido um crash no `PlumbobSystem` ao entrar no Forgotten Temple ou trocar de mundo: o cristal
