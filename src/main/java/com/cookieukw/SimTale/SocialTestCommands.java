@@ -29,7 +29,7 @@ import java.util.Objects;
 import com.cookieukw.SimTale.ai.RoutineAIComponent;
 
 import com.cookieukw.SimTale.systems.NPCMovementHelper;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.cookieukw.SimTale.systems.NPCSocialHelper;
 import com.cookieukw.SimTale.systems.ChildPlayHelper;
 import com.cookieukw.SimTale.systems.SimTaleJuiceHelper;
@@ -285,9 +285,9 @@ final class SocialTestCommands {
             ai2.socialTalkTimer = 0;
             ai2.socialTopic = encodedTopic;
 
-            NPCEntity e1 = store.getComponent(ref1, Objects.requireNonNull(NPCEntity.getComponentType()));
+            NPCComponent e1 = store.getComponent(ref1, Objects.requireNonNull(NPCComponent.getComponentType()));
             if (e1 != null) e1.setLeashPoint(new Vector3d(p1.x, p1.y, p1.z));
-            NPCEntity e2 = store.getComponent(ref2, NPCEntity.getComponentType());
+            NPCComponent e2 = store.getComponent(ref2, NPCComponent.getComponentType());
             if (e2 != null) e2.setLeashPoint(new Vector3d(p2.x, p2.y, p2.z));
 
             ctx.sendMessage(Message.raw("[SimTale] Starting chat between " + npc1.name + " and " + npc2.name + " (topic: " + (topicStr != null ? topicStr : "auto") + ")"));

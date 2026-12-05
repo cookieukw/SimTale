@@ -45,7 +45,7 @@ import com.hypixel.hytale.server.core.modules.entitystats.asset.DefaultEntitySta
 import com.cookie.runecore.api.EffectHelper;
 import com.cookieukw.SimTale.core.Mood;
 import com.cookieukw.SimTale.core.NeedsHelper;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.component.RemoveReason;
 import com.hypixel.hytale.server.core.Message;
 
@@ -267,7 +267,7 @@ once per NPC per tick for nothing.
         /* The leash point is where the NPC is actually walking to, which is a far better statement
         of intent than which way its body happens to be turned.
         */
-        NPCEntity doorNpcEntity = chunk.getComponent(index, Objects.requireNonNull(NPCEntity.getComponentType()));
+        NPCComponent doorNpcEntity = chunk.getComponent(index, Objects.requireNonNull(NPCComponent.getComponentType()));
         Vector3d doorDestination = doorNpcEntity != null ? doorNpcEntity.getLeashPoint() : null;
         if (doorDestination == null && ai != null) {
             if (ai.lastLeashPos != null) {
@@ -834,7 +834,7 @@ once per NPC per tick for nothing.
         /* Pin the leash to where the NPC stands, so the injected Idle -> ReturnHome transition
         cannot fire and try to walk it off mid-conversation.
         */
-        NPCEntity npcEntity = store.getComponent(ref, Objects.requireNonNull(NPCEntity.getComponentType()));
+        NPCComponent npcEntity = store.getComponent(ref, Objects.requireNonNull(NPCComponent.getComponentType()));
         if (npcEntity != null) {
             npcEntity.setLeashPoint(new Vector3d(myPos.x, myPos.y, myPos.z));
         }
@@ -1474,7 +1474,7 @@ once per NPC per tick for nothing.
             Vector3d newPos = new Vector3d(myPos.x + pushX, myPos.y, myPos.z + pushZ);
             transform.setPosition(newPos);
             if (ai.currentTask == TaskType.IDLE && ai.lastLeashPos == null) {
-                NPCEntity npcEntity = store.getComponent(ref, NPCEntity.getComponentType());
+                NPCComponent npcEntity = store.getComponent(ref, NPCComponent.getComponentType());
                 if (npcEntity != null) {
                     npcEntity.setLeashPoint(new Vector3d(newPos));
                 }

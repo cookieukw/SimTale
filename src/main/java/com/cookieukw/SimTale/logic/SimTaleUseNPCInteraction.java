@@ -27,7 +27,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.blackboard.Blackboard;
 import com.hypixel.hytale.server.npc.blackboard.view.interaction.InteractionView;
 import com.hypixel.hytale.server.npc.blackboard.view.interaction.ReservationStatus;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.support.StateSupport;
 
 import java.util.Objects;
@@ -62,9 +62,9 @@ public class SimTaleUseNPCInteraction extends SimpleInstantInteraction {
             context.getState().state = InteractionState.Failed;
             return;
         }
-        NPCEntity npcComponent = commandBuffer.getComponent(targetRef, Objects.requireNonNull(NPCEntity.getComponentType()));
+        NPCComponent npcComponent = commandBuffer.getComponent(targetRef, Objects.requireNonNull(NPCComponent.getComponentType()));
         if (npcComponent == null) {
-            HytaleLogger.getLogger().at(Level.INFO).log("UseNPCInteraction requires a target NPCEntity but was used for: %s", targetRef);
+            HytaleLogger.getLogger().at(Level.INFO).log("UseNPCInteraction requires a target NPCComponent but was used for: %s", targetRef);
             context.getState().state = InteractionState.Failed;
         } else {
             // Check if target is a Calhambeque Car

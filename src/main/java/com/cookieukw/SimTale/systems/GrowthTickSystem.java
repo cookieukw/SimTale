@@ -16,7 +16,7 @@ import com.hypixel.hytale.server.core.modules.entity.component.TransformComponen
 import com.cookieukw.SimTale.core.WorldUtil;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.support.StateSupport;
 import org.checkerframework.checker.nullness.compatqual.NonNullDecl;
 import org.checkerframework.checker.nullness.compatqual.NullableDecl;
@@ -38,7 +38,7 @@ public class GrowthTickSystem extends EntityTickingSystem<EntityStore> {
     @Override
     public Query<EntityStore> getQuery() {
         // Needs a valid query to be registered.
-        return NPCEntity.getComponentType();
+        return NPCComponent.getComponentType();
     }
 
     @Override
@@ -126,7 +126,7 @@ public class GrowthTickSystem extends EntityTickingSystem<EntityStore> {
                                 if (ai != null) {
                                     NPCMovementHelper.moveTo(childRef, ai, world, targetPos);
                                 } else {
-                                    NPCEntity npcEntity = store.getComponent(childRef, Objects.requireNonNull(NPCEntity.getComponentType()));
+                                    NPCComponent npcEntity = store.getComponent(childRef, Objects.requireNonNull(NPCComponent.getComponentType()));
                                     if (npcEntity != null) {
                                         npcEntity.setLeashPoint(targetPos);
                                         StateSupport stateSupport = StateSupport.get(childRef, store);
@@ -142,7 +142,7 @@ public class GrowthTickSystem extends EntityTickingSystem<EntityStore> {
                                             NPCMovementHelper.clearMoveTarget(childRef, ai);
                                         }
                                     } else {
-                                        NPCEntity npcEntity = store.getComponent(childRef, Objects.requireNonNull(NPCEntity.getComponentType()));
+                                        NPCComponent npcEntity = store.getComponent(childRef, Objects.requireNonNull(NPCComponent.getComponentType()));
                                         if (npcEntity != null) {
                                             npcEntity.setLeashPoint(new Vector3d(childT.getPosition().x, childT.getPosition().y, childT.getPosition().z));
                                             stateSupport.setState(childRef, "Idle", null, store);
