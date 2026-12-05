@@ -65,6 +65,10 @@ guard. The response covers skeletons, zombies, ghouls, wraiths, werewolves, blea
 shadow knights, **trorks**, goblins, scaraks, outlanders, hederas and fen stalkers. Guards already busy, sleeping or on another
 errand are skipped so a closer but unavailable guard cannot use up one of the two response slots.
 
+Ordinary residents use the alarm differently: they go to the interior side of their own home and
+remain there without sleeping. If the hostile gets close enough to pursue them, they leave the house
+and run to the nearest available guard. They do not fight the mob or stay in bed while it is inside.
+
 A bow or crossbow still makes a **Hunter**, not a Guard — that check runs first, so nothing about
 Hunter changed.
 

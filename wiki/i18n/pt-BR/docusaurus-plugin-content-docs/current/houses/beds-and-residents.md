@@ -48,6 +48,13 @@ fica dormindo até de manhã, para não pular da cama no exato momento em que a 
 A exaustão ainda é um gatilho separado: um NPC que fica sem energia durante o dia tira um cochilo
 e acorda quando estiver descansado.
 
+### Hostis e abrigo
+
+Um morador comum não monta na cama enquanto um alarme de hostis está ativo. Em vez disso, ele
+caminha para o lado interno registrado da própria casa e espera ali sem dormir. Se o bicho se
+aproximar o suficiente para persegui-lo, ele sai da casa e corre para o guarda disponível mais
+próximo. Assim, o morador não fica trancado dentro de casa com o monstro.
+
 ![Uma NPC adulta dormindo](/img/npc_sleeping.png)
 
 ![Uma NPC criança dormindo](/img/child_sleeping.png)

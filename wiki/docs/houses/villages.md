@@ -94,3 +94,7 @@ It just will not wander away for no reason.
 
 **Guards patrol the edge.** A guard with nothing to fight walks a circuit around the village
 boundary, which is where trouble comes from. A guard with no village stays where it is.
+
+**Residents take shelter.** When a hostile enters village territory, ordinary residents walk to the
+interior side of their own home and wait there without sleeping. If the hostile gets close enough to
+pursue one of them, that resident leaves the house and runs to the nearest available guard.

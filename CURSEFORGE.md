@@ -30,6 +30,9 @@ During instantiation, each NPC is assigned randomized properties for personality
 ## What an NPC does on its own
 
 - **Sleeps at night.** When night falls, it drops whatever it is doing and heads for its own bed. NPCs with the "Lazy" trait go to sleep earlier (when energy drops below 60). Guards run the opposite shift: awake at night, asleep during the day.
+- **Responds to danger.** When a hostile is detected, ordinary residents go inside their own home
+  without going to bed. If the hostile gets close enough to pursue them, they leave and run to the
+  nearest available guard.
 - **Eats when hungry.** Looks for food in the chests of the house it lives in (within a 24-block radius), and picks the best one: cooked food beats raw meat, and it avoids what it hates.
 - **Lives in a house.** Claims a bed and treats that place as its own. 
 - **Belongs to a village.** Houses built near each other form one, worked out from the buildings themselves. NPCs without a house stay near the village center instead of wandering off.
@@ -317,6 +320,9 @@ A village is more than a place to sleep — it is a protected area.
 - **Guards are stronger.** Guards receive double maximum health, +50 armour, +10 physical damage
   and 25% damage reduction. They chase and kill hostile mobs — including animals such as spiders,
   bears, cave spiders, dire wolves and wild boars, not only skeletons and other humanoid enemies.
+- **Residents take cover.** During a hostile alarm, ordinary residents shelter inside their home
+  without sleeping. If the mob enters the home area, they leave and flee to the nearest guard
+  instead of locking themselves indoors with it.
 - **The player regenerates.** Entering the village grants a regeneration effect, refreshed while
   you remain inside.
 - **Global chests.** Chests placed inside the village but outside any house become global storage:
@@ -668,6 +674,11 @@ own, walks to it, performs the soul-collection ritual, leaves a gravestone and r
 cleanly. Interacting with the Reaper mid-ritual while holding an <img src="https://simtale.kukkie.org/img/Ingredient_Voidheart.png" width="20" align="absmiddle" /> `Ingredient_Voidheart` cancels the
 collection and revives the NPC.
 
+When visual identity has been saved, revival also restores the resident's model, scale and
+attachments instead of rolling a new appearance.
+
+![NPC bleeding after death](https://simtale.kukkie.org/img/npc_bleeding.png)
+
 ![Grim Reaper Ceremony](https://simtale.kukkie.org/img/reaper_ceremony.png)
 
 > **Nota:** Nothing kills an NPC yet
@@ -820,14 +831,21 @@ quantities stay fixed for the whole visit and survive a reload.
 
 #### Coins, the Piggy Bank and gold
 
+<p align="center">
+  <img src="https://simtale.kukkie.org/img/SimTale_PiggyBank.png" width="128" style="image-rendering: pixelated;" alt="Piggy Bank" />
+</p>
+
 - <img src="https://simtale.kukkie.org/img/SimTale_Coin_Copper.png" width="20" align="absmiddle" />
   **Copper Coin** (`SimTale_Coin`) is the base currency.
 - 100 copper coins = 1 **Thorium Coin** (`SimTale_Coin_Thorium`); 100 thorium coins = 1
   **Gold Coin** (`SimTale_Coin_Gold`).
-- One bar of each metal converts into 100 coins of that metal; 100 coins convert into one coin of
-  the next tier.
-- The **Piggy Bank** stores coins and is used automatically by the merchant when your inventory is
-  short.
+- One Copper Bar converts into 100 Copper Coins, and 100 Copper Coins convert back into one Copper
+  Bar.
+- One Thorium Bar converts into 100 Thorium Coins, and 100 Thorium Coins convert back into one
+  Thorium Bar.
+- One Gold Bar converts into 10 Gold Coins, and 10 Gold Coins convert back into one Gold Bar.
+- All bar and coin conversions are lossless. The **Piggy Bank** stores coins and is used
+  automatically by the merchant when your inventory is short.
 - Gold is no longer purely decorative: gold-brick walls, beams, pillars, roofs, stairs, smooth,
   ornate and half-block pieces can be broken back into **Gold Bars** at a Workbench (1 block = 1
   bar).
@@ -856,6 +874,7 @@ SimTale adds a set of craftable tools. They exist so the village can be understo
 | <img src="https://simtale.kukkie.org/img/WeddingRing.png" width="32" align="absmiddle"/> Wedding Ring | a villager | Proposes marriage (requires 80 Romance, 70 Friendship) |
 | <img src="https://simtale.kukkie.org/img/Baby.png" width="32" align="absmiddle"/> Baby | nothing | A carried infant that will eventually spawn as a child NPC |
 | <img src="https://simtale.kukkie.org/img/BirthdayCake.png" width="32" align="absmiddle"/> Birthday Cake | a nearby villager | Celebrates with a villager, maximizing happiness (Mood EXCITED), filling hunger, and boosting affinity |
+| <img src="https://simtale.kukkie.org/img/SimTale_PiggyBank.png" width="32" align="absmiddle"/> Piggy Bank | place it in the world | Stores coins and can be used automatically by the merchant |
 
 ### Town Bell
 
@@ -893,6 +912,15 @@ A festive celebratory cake that can be shared with villagers. Stand near an NPC 
 - **Effects:** The villager eats a generous slice, completely satisfying hunger and boosting their emotional state to maximum happiness (**Mood: EXCITED** with 1.0 intensity), sparking joyful particle effects and granting an affinity boost.
 - **Crafted at:** Cookingbench (Baked goods).
 
+### Piggy Bank
+
+<div align="center">
+  <img src="https://simtale.kukkie.org/img/SimTale_PiggyBank.png" width="128" style="image-rendering: pixelated;" alt="Piggy Bank" />
+</div>
+
+Place the Piggy Bank in the world and interact with it to deposit every coin in your inventory, or
+withdraw 100, 1,000 or everything. Its balance is stored per player and per world.
+
 ### Crafting Recipes
 
 Craftable tools and items use their respective workstations. The Baby is generated by birth and is not craftable:
@@ -908,10 +936,11 @@ Craftable tools and items use their respective workstations. The Baby is generat
 | **Town Bell** | <img src="https://simtale.kukkie.org/img/Bench_WorkBench.png" width="24" align="absmiddle"/> Workbench | 3x Gold Bar, 2x <img src="https://simtale.kukkie.org/img/Wood_Softwood_Planks.png" width="24" align="absmiddle"/> Softwood Planks |
 | **Birthday Cake** | Cookingbench | 1x <img src="https://simtale.kukkie.org/img/Food_Pie_Apple.png" width="24" align="absmiddle"/> Apple Pie (`Food_Pie_Apple`), 1x <img src="https://simtale.kukkie.org/img/Build_Lightsource_Orange.png" width="24" align="absmiddle"/> Orange Light Source / Candle (`Build_Lightsource_Orange`) |
 | **SimTale Bathtub** | Furniture Bench (Furniture_Misc) | 8x Softwood Planks, 4x Copper Bars, 2x Iron Bars |
+| **Piggy Bank** | <img src="https://simtale.kukkie.org/img/Bench_WorkBench.png" width="24" align="absmiddle"/> Workbench | 4x <img src="https://simtale.kukkie.org/img/Wood_Softwood_Planks.png" width="24" align="absmiddle"/> Softwood Planks, 2x <img src="https://simtale.kukkie.org/img/Ingredient_Copper_Bar.png" width="24" align="absmiddle"/> Copper Bars, 1,000x <img src="https://simtale.kukkie.org/img/SimTale_Coin_Gold.png" width="24" align="absmiddle"/> Gold Coins, 25x <img src="https://simtale.kukkie.org/img/Ingredient_Bar_Gold.png" width="24" align="absmiddle"/> Gold Bars |
 
 #### Item Icons
 
-![Pregnancy Test](https://simtale.kukkie.org/img/PregnancyTest.png) ![House Blueprint](https://simtale.kukkie.org/img/HouseBlueprint.png) ![Innkeeper Ledger](https://simtale.kukkie.org/img/InnkeepersLedger.png) ![Quartermaster Glass](https://simtale.kukkie.org/img/QuartermastersGlass.png) ![Inspector's Journal](https://simtale.kukkie.org/img/InspectorsJournal.png) ![Immigration Contract](https://simtale.kukkie.org/img/ImmigrationContract.png) ![Town Bell](https://simtale.kukkie.org/img/TownBell.png) ![Wedding Ring](https://simtale.kukkie.org/img/WeddingRing.png) ![Baby](https://simtale.kukkie.org/img/Baby.png) ![Birthday Cake](https://simtale.kukkie.org/img/BirthdayCake.png)
+![Pregnancy Test](https://simtale.kukkie.org/img/PregnancyTest.png) ![House Blueprint](https://simtale.kukkie.org/img/HouseBlueprint.png) ![Innkeeper Ledger](https://simtale.kukkie.org/img/InnkeepersLedger.png) ![Quartermaster Glass](https://simtale.kukkie.org/img/QuartermastersGlass.png) ![Inspector's Journal](https://simtale.kukkie.org/img/InspectorsJournal.png) ![Immigration Contract](https://simtale.kukkie.org/img/ImmigrationContract.png) ![Town Bell](https://simtale.kukkie.org/img/TownBell.png) ![Wedding Ring](https://simtale.kukkie.org/img/WeddingRing.png) ![Baby](https://simtale.kukkie.org/img/Baby.png) ![Birthday Cake](https://simtale.kukkie.org/img/BirthdayCake.png) ![Piggy Bank](https://simtale.kukkie.org/img/SimTale_PiggyBank.png)
 
 ### House Blueprint
 

@@ -26,6 +26,9 @@ Durante a instanciação, cada NPC recebe propriedades aleatórias de personalid
 ## O que um NPC faz sozinho
 
 - **Dorme à noite.** Quando a noite cai, ele larga o que estiver fazendo e vai para a própria cama. NPCs com o traço "Preguiçoso" vão dormir mais cedo (quando a energia cai abaixo de 60). Guardas fazem o turno oposto: acordados à noite, dormem de dia.
+- **Reage ao perigo.** Quando um hostil é detectado, moradores comuns vão para dentro da própria
+  casa sem deitar. Se o bicho se aproximar o suficiente para persegui-los, eles saem e correm para
+  o guarda disponível mais próximo.
 - **Come quando tem fome.** Procura por comida nos baús da casa onde mora (dentro de um raio de 24 blocos), e escolhe a melhor: comida cozida tem prioridade sobre carne crua, e ele evita o que odeia.
 - **Vive em uma casa.** Reivindica uma cama e trata aquele lugar como seu. 
 - **Pertence a uma vila.** Casas construídas perto umas das outras formam uma vila, calculada a partir das próprias construções. NPCs sem casa ficam perto do centro da vila em vez de vagar sem rumo.

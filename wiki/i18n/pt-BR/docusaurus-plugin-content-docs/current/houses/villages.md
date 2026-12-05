@@ -94,3 +94,7 @@ Ele apenas não vai mais embora à toa.
 
 **Guardas patrulham a borda.** Um guarda sem inimigos para lutar faz um circuito caminhando pela fronteira da
 vila, que é de onde os problemas geralmente vêm. Um guarda que não pertence a uma vila fica parado onde está.
+
+**Moradores se abrigam.** Quando um hostil entra no território da vila, moradores comuns caminham para o lado
+interno da própria casa e esperam ali sem dormir. Se o hostil se aproximar o suficiente para perseguir um deles,
+esse morador sai da casa e corre para o guarda disponível mais próximo.

@@ -86,7 +86,13 @@ Metal bars can be turned into coins at a Workbench:
 
 - 1 Copper Bar → 100 Copper Coins
 - 1 Thorium Bar → 100 Thorium Coins
-- 1 Gold Bar → 100 Gold Coins
+- 1 Gold Bar → 10 Gold Coins
+
+The reverse exchanges are also available at the Workbench, so the conversion is lossless:
+
+- 100 Copper Coins → 1 Copper Bar
+- 100 Thorium Coins → 1 Thorium Bar
+- 10 Gold Coins → 1 Gold Bar
 
 The coins themselves can be exchanged upward:
 
@@ -110,7 +116,7 @@ The merchant gives change automatically. If a purchase costs 16 copper and you p
   <img src="/img/SimTale_PiggyBank.png" width="128" style={{imageRendering: 'pixelated'}} />
 </div>
 
-The <img src="/img/SimTale_PiggyBank.png" width="24" align="absmiddle"/> **Piggy Bank** is a handheld item. Right-click it to deposit every coin in your inventory, or withdraw 100, 1,000 or everything.
+The <img src="/img/SimTale_PiggyBank.png" width="24" align="absmiddle"/> **Piggy Bank** is a placeable furniture item. Place it in the world, then interact with it to deposit every coin in your inventory, or withdraw 100, 1,000 or everything.
 
 The balance is stored per player and per world. When you open a merchant and your inventory does not hold enough coins, the merchant draws the difference straight from your Piggy Bank — no need to withdraw first. If a sale would overflow your inventory, the payment goes into savings instead of being lost.
 
@@ -148,11 +154,11 @@ Craftable tools and items use their respective workstations. The Baby is generat
 | **Town Bell** | <img src="/img/Bench_WorkBench.png" width="24" align="absmiddle"/> Workbench | 3x Gold Bar, 2x <img src="/img/Wood_Softwood_Planks.png" width="24" align="absmiddle"/> Softwood Planks |
 | **100 Copper Coins** | <img src="/img/Bench_WorkBench.png" width="24" align="absmiddle"/> Workbench | 1x <img src="/img/Ingredient_Copper_Bar.png" width="24" align="absmiddle"/> Copper Bar |
 | **100 Thorium Coins** | <img src="/img/Bench_WorkBench.png" width="24" align="absmiddle"/> Workbench | 1x <img src="/img/Ingredient_Bar_Thorium.png" width="24" align="absmiddle"/> Thorium Bar |
-| **100 Gold Coins** | <img src="/img/Bench_WorkBench.png" width="24" align="absmiddle"/> Workbench | 1x <img src="/img/Ingredient_Bar_Gold.png" width="24" align="absmiddle"/> Gold Bar |
+| **10 Gold Coins** | <img src="/img/Bench_WorkBench.png" width="24" align="absmiddle"/> Workbench | 1x <img src="/img/Ingredient_Bar_Gold.png" width="24" align="absmiddle"/> Gold Bar |
 | **1 Thorium Coin** | <img src="/img/Bench_WorkBench.png" width="24" align="absmiddle"/> Workbench | 100x <img src="/img/SimTale_Coin_Copper.png" width="24" align="absmiddle"/> Copper Coins |
 | **1 Gold Coin** | <img src="/img/Bench_WorkBench.png" width="24" align="absmiddle"/> Workbench | 100x <img src="/img/SimTale_Coin_Thorium.png" width="24" align="absmiddle"/> Thorium Coins |
 | **Piggy Bank** | <img src="/img/Bench_WorkBench.png" width="24" align="absmiddle"/> Workbench | 4x <img src="/img/Wood_Softwood_Planks.png" width="24" align="absmiddle"/> Softwood Planks, 2x <img src="/img/Ingredient_Copper_Bar.png" width="24" align="absmiddle"/> Copper Bars, 1,000x <img src="/img/SimTale_Coin_Gold.png" width="24" align="absmiddle"/> Gold Coins, 25x <img src="/img/Ingredient_Bar_Gold.png" width="24" align="absmiddle"/> Gold Bars |
-| **Birthday Cake** | Cookingbench | 1x <img src="/img/Food_Pie_Apple.png" width="24" align="absmiddle"/> Apple Pie (`Food_Pie_Apple`), 1x <img src="/img/Build_Lightsource_Orange.png" width="24" align="absmiddle"/> Orange Light Source / Candle (`Build_Lightsource_Orange`) |
+| **Birthday Cake** | Cookingbench | 1x <img src="/img/Food_Pie_Apple.png" width="24" align="absmiddle"/> Apple Pie, 1x <img src="/img/Build_Lightsource_Orange.png" width="24" align="absmiddle"/> Orange Light Source / Candle |
 
 ### Item Icons
 
@@ -174,7 +180,7 @@ A tool for checking should not change what it checks. If the blueprint registere
 
 The one thing it does perfectly: it knows exactly which bed you mean. Checking proximity by yourself stops being good enough the moment two houses share a wall.
 
-## The three lenses
+## Utility inspection tools
 
 <div align="center">
   <img src="/img/InnkeepersLedger.png" width="128" style={{imageRendering: 'pixelated', margin: '0 10px'}} />
@@ -182,7 +188,7 @@ The one thing it does perfectly: it knows exactly which bed you mean. Checking p
   <img src="/img/InspectorsJournal.png" width="128" style={{imageRendering: 'pixelated', margin: '0 10px'}} />
 </div>
 
-The Ledger, the Glass and the Journal are read-only views over data the mod already keeps. The first two open the bed and chest overview screens.
+The Ledger, the Glass and the Journal are three read-only utility tools over data the mod already keeps. The first two open the bed and chest overview screens.
 
 :::warning Why Teleport is not on them
 The bed and chest registries hold every entry in the world. A craftable item with a teleport button next to each one is not a village tool, it is the fastest travel in the game. Same reasoning, less dramatically, for Unclaim and Remove: these items are lenses, never levers.

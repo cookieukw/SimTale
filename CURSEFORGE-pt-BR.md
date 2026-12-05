@@ -25,6 +25,9 @@ Durante a instanciação, cada NPC recebe propriedades aleatórias de personalid
 ## O que um NPC faz sozinho
 
 - **Dorme à noite.** Quando a noite cai, ele larga o que estiver fazendo e vai para a própria cama. NPCs com o traço "Preguiçoso" vão dormir mais cedo (quando a energia cai abaixo de 60). Guardas fazem o turno oposto: acordados à noite, dormem de dia.
+- **Reage ao perigo.** Quando um hostil é detectado, moradores comuns vão para dentro da própria
+  casa sem deitar. Se o bicho se aproximar o suficiente para persegui-los, eles saem e correm para
+  o guarda disponível mais próximo.
 - **Come quando tem fome.** Procura por comida nos baús da casa onde mora (dentro de um raio de 24 blocos), e escolhe a melhor: comida cozida tem prioridade sobre carne crua, e ele evita o que odeia.
 - **Vive em uma casa.** Reivindica uma cama e trata aquele lugar como seu. 
 - **Pertence a uma vila.** Casas construídas perto umas das outras formam uma vila, calculada a partir das próprias construções. NPCs sem casa ficam perto do centro da vila em vez de vagar sem rumo.
@@ -311,6 +314,9 @@ Uma vila é mais do que um lugar para dormir — é uma área protegida.
   físico e 25% de redução de dano. Eles perseguem e matam mobs hostis — incluindo animais como
   aranhas, ursos, aranhas de caverna, lobos gigantes e javalis, não apenas esqueletos e outros
   inimigos humanoides.
+- **Moradores se abrigam.** Durante um alarme de hostis, moradores comuns ficam dentro de casa sem
+  dormir. Se o bicho entrar na área da casa, eles saem e fogem para o guarda mais próximo, em vez
+  de ficarem presos dentro da residência com o monstro.
 - **O jogador regenera.** Entrar na vila concede um efeito de regeneração, renovado enquanto você
   permanecer dentro dela.
 - **Baús globais.** Baús colocados dentro da vila, mas fora de qualquer casa, viram estoque global:
@@ -659,6 +665,11 @@ sozinha, caminha até o corpo, realiza o ritual de coleta de alma, deixa uma lá
 completamente. Interagir com a Ceifadora no meio do ritual segurando um Coração do Vazio (<img src="https://simtale.kukkie.org/img/Ingredient_Voidheart.png" width="20" align="absmiddle" /> `Ingredient_Voidheart`) cancela a
 coleta e revive o NPC.
 
+Quando a identidade visual foi salva, o revival também restaura o modelo, a escala e os attachments
+do morador em vez de sortear uma aparência nova.
+
+![NPC sangrando após a morte](https://simtale.kukkie.org/img/npc_bleeding.png)
+
 ![Grim Reaper Ceremony](https://simtale.kukkie.org/img/reaper_ceremony.png)
 
 > **Nota:** Nada mata um NPC ainda
@@ -814,14 +825,21 @@ tem um. Estoque, preços e quantidades ficam fixos durante toda a visita e sobre
 
 #### Moedas, Porquinho e ouro
 
+<p align="center">
+  <img src="https://simtale.kukkie.org/img/SimTale_PiggyBank.png" width="128" style="image-rendering: pixelated;" alt="Porquinho" />
+</p>
+
 - <img src="https://simtale.kukkie.org/img/SimTale_Coin_Copper.png" width="20" align="absmiddle" />
   **Moeda de Cobre** (`SimTale_Coin`) é a moeda base.
 - 100 moedas de cobre = 1 **Moeda de Tório** (`SimTale_Coin_Thorium`); 100 moedas de tório = 1
   **Moeda de Ouro** (`SimTale_Coin_Gold`).
-- Uma barra de cada metal vira 100 moedas daquele metal; 100 moedas viram uma moeda do próximo
-  nível.
-- O **Porquinho** guarda moedas e é usado automaticamente pelo mercador quando o inventário está
-  curto.
+- Uma Barra de Cobre vira 100 Moedas de Cobre, e 100 Moedas de Cobre voltam a virar uma Barra de
+  Cobre.
+- Uma Barra de Tório vira 100 Moedas de Tório, e 100 Moedas de Tório voltam a virar uma Barra de
+  Tório.
+- Uma Barra de Ouro vira 10 Moedas de Ouro, e 10 Moedas de Ouro voltam a virar uma Barra de Ouro.
+- Todas as conversões entre barras e moedas são sem perda. O **Porquinho** guarda moedas e é usado
+  automaticamente pelo mercador quando o inventário está curto.
 - O ouro não é mais só decoração: paredes, vigas, pilares, telhados, escadas, peças lisas,
   ornamentadas e meios-blocos de tijolo de ouro podem ser desmontados de volta em **Barras de
   Ouro** na Bancada de Trabalho (1 bloco = 1 barra).
@@ -850,6 +868,7 @@ SimTale adiciona um conjunto de ferramentas craftáveis. Elas existem para que a
 | <img src="https://simtale.kukkie.org/img/WeddingRing.png" width="32" align="absmiddle"/> Aliança de Casamento (Wedding Ring) | um morador | Pede em casamento (requer 80 Romance, 70 Amizade) |
 | <img src="https://simtale.kukkie.org/img/Baby.png" width="32" align="absmiddle"/> Bebê (Baby) | nada | Um bebê carregado no inventário que eventualmente nascerá como um NPC criança |
 | <img src="https://simtale.kukkie.org/img/BirthdayCake.png" width="32" align="absmiddle"/> Bolo de Aniversário (Birthday Cake) | um morador próximo | Comemora com o morador, maximizando a felicidade (Mood EXCITED), saciando a fome e subindo afinidade |
+| <img src="https://simtale.kukkie.org/img/SimTale_PiggyBank.png" width="32" align="absmiddle"/> Porquinho | coloque-o no mundo | Guarda moedas e pode ser usado automaticamente pelo mercador |
 
 ### Sino da Vila (Town Bell)
 
@@ -887,6 +906,15 @@ Um bolo festivo para comemorar com os moradores. Aproxime-se de um colono com o 
 - **Efeitos:** O morador saboreia uma fatia generosa, saciando totalmente a fome e elevando o humor para o ápice de felicidade (**Mood: EXCITED** com intensidade 1.0), soltando partículas alegres e concedendo um forte ganho de afinidade.
 - **Craftado na:** Bancada de Culinária (Cookingbench - Categoria Baked).
 
+### Porquinho
+
+<div align="center">
+  <img src="https://simtale.kukkie.org/img/SimTale_PiggyBank.png" width="128" style="image-rendering: pixelated;" alt="Porquinho" />
+</div>
+
+Coloque o Porquinho no mundo e interaja com ele para depositar todas as moedas do inventário, ou
+sacar 100, 1.000 ou tudo. O saldo fica salvo por jogador e por mundo.
+
 ### Receitas de Criação (Crafting)
 
 As ferramentas e os itens com receita podem ser craftados em suas respectivas bancadas. O Bebê é gerado pelo nascimento e não é craftável:
@@ -902,10 +930,11 @@ As ferramentas e os itens com receita podem ser craftados em suas respectivas ba
 | **Sino da Cidade** | <img src="https://simtale.kukkie.org/img/Bench_WorkBench.png" width="24" align="absmiddle"/> Bancada de Trabalho (Workbench) | 3x Barra de Ouro (Gold Bar), 2x <img src="https://simtale.kukkie.org/img/Wood_Softwood_Planks.png" width="24" align="absmiddle"/> Tábuas de Madeira Macia (Softwood Planks) |
 | **Bolo de Aniversário** | Bancada de Culinária (Cookingbench) | 1x <img src="https://simtale.kukkie.org/img/Food_Pie_Apple.png" width="24" align="absmiddle"/> Torta de Maçã (`Food_Pie_Apple`), 1x <img src="https://simtale.kukkie.org/img/Build_Lightsource_Orange.png" width="24" align="absmiddle"/> Fonte de Luz / Vela Laranja (`Build_Lightsource_Orange`) |
 | **Banheira SimTale** | Bancada de Mobília (Furniture Bench - Furniture_Misc) | 8x Tábuas de Madeira Macia, 4x Barras de Cobre, 2x Barras de Ferro |
+| **Porquinho** | <img src="https://simtale.kukkie.org/img/Bench_WorkBench.png" width="24" align="absmiddle"/> Bancada de Trabalho | 4x <img src="https://simtale.kukkie.org/img/Wood_Softwood_Planks.png" width="24" align="absmiddle"/> Tábuas de Madeira Macia, 2x <img src="https://simtale.kukkie.org/img/Ingredient_Copper_Bar.png" width="24" align="absmiddle"/> Barras de Cobre, 1.000x <img src="https://simtale.kukkie.org/img/SimTale_Coin_Gold.png" width="24" align="absmiddle"/> Moedas de Ouro, 25x <img src="https://simtale.kukkie.org/img/Ingredient_Bar_Gold.png" width="24" align="absmiddle"/> Barras de Ouro |
 
 #### Ícones dos Itens
 
-![Teste de Gravidez](https://simtale.kukkie.org/img/PregnancyTest.png) ![Projeto de Casa](https://simtale.kukkie.org/img/HouseBlueprint.png) ![Livro do Estalajadeiro](https://simtale.kukkie.org/img/InnkeepersLedger.png) ![Lupa do Intendente](https://simtale.kukkie.org/img/QuartermastersGlass.png) ![Diário do Inspetor](https://simtale.kukkie.org/img/InspectorsJournal.png) ![Contrato de Imigração](https://simtale.kukkie.org/img/ImmigrationContract.png) ![Sino da Cidade](https://simtale.kukkie.org/img/TownBell.png) ![Aliança de Casamento](https://simtale.kukkie.org/img/WeddingRing.png) ![Bebê](https://simtale.kukkie.org/img/Baby.png) ![Bolo de Aniversário](https://simtale.kukkie.org/img/BirthdayCake.png)
+![Teste de Gravidez](https://simtale.kukkie.org/img/PregnancyTest.png) ![Projeto de Casa](https://simtale.kukkie.org/img/HouseBlueprint.png) ![Livro do Estalajadeiro](https://simtale.kukkie.org/img/InnkeepersLedger.png) ![Lupa do Intendente](https://simtale.kukkie.org/img/QuartermastersGlass.png) ![Diário do Inspetor](https://simtale.kukkie.org/img/InspectorsJournal.png) ![Contrato de Imigração](https://simtale.kukkie.org/img/ImmigrationContract.png) ![Sino da Cidade](https://simtale.kukkie.org/img/TownBell.png) ![Aliança de Casamento](https://simtale.kukkie.org/img/WeddingRing.png) ![Bebê](https://simtale.kukkie.org/img/Baby.png) ![Bolo de Aniversário](https://simtale.kukkie.org/img/BirthdayCake.png) ![Porquinho](https://simtale.kukkie.org/img/SimTale_PiggyBank.png)
 
 ### Projeto de Casa (House Blueprint)
 

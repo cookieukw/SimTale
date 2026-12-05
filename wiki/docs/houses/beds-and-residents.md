@@ -49,6 +49,13 @@ stays down until morning, so she will not pop out of bed the moment energy fills
 Exhaustion is still a separate trigger: an NPC that runs out of energy during the day takes a nap
 and wakes when rested.
 
+### Hostiles and shelter
+
+An ordinary resident does not mount the bed when a hostile alarm is active. Instead, she walks to
+the recorded interior side of her home and waits there without sleeping. If the hostile gets close
+enough to pursue her, she leaves the house and runs to the nearest available guard. This prevents
+the resident from sealing herself inside a house with the hostile.
+
 ![An adult NPC sleeping](/img/npc_sleeping.png)
 
 ![A child NPC sleeping](/img/child_sleeping.png)
