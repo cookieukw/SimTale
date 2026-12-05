@@ -249,9 +249,10 @@ fica dormindo até de manhã, para não pular da cama no exato momento em que a 
 A exaustão ainda é um gatilho separado: um NPC que fica sem energia durante o dia tira um cochilo
 e acorda quando estiver descansado.
 
+<br />
 <p align="center">
-  <img src="https://simtale.kukkie.org/img/npc_seated_child_sleeping.png" width="49%" alt="NPC sentado enquanto uma criança dorme" />
-  <img src="https://simtale.kukkie.org/img/child_sitting_chair.png" width="49%" alt="Criança NPC sentada na cadeira" />
+  <img src="https://simtale.kukkie.org/img/npc_seated_child_sleeping.png" width="48%" alt="NPC sentado enquanto uma criança dorme" />
+  <img src="https://simtale.kukkie.org/img/child_sitting_chair.png" width="48%" alt="Criança NPC sentada na cadeira" />
 </p>
 
 

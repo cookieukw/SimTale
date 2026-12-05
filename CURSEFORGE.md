@@ -256,9 +256,10 @@ stays down until morning, so she will not pop out of bed the moment energy fills
 Exhaustion is still a separate trigger: an NPC that runs out of energy during the day takes a nap
 and wakes when rested.
 
+<br />
 <p align="center">
-  <img src="https://simtale.kukkie.org/img/npc_seated_child_sleeping.png" width="49%" alt="NPC seated while child sleeps" />
-  <img src="https://simtale.kukkie.org/img/child_sitting_chair.png" width="49%" alt="Child NPC sitting on a chair" />
+  <img src="https://simtale.kukkie.org/img/npc_seated_child_sleeping.png" width="48%" alt="NPC seated while child sleeps" />
+  <img src="https://simtale.kukkie.org/img/child_sitting_chair.png" width="48%" alt="Child NPC sitting on a chair" />
 </p>
 
 
