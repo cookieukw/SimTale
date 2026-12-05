@@ -196,13 +196,27 @@ public class NPCHungerHelper {
             }
 
             Vector3d pos = transform.getPosition();
-            double dx = (ai.targetBlockPosition.x + 0.5) - pos.x;
-            double dz = (ai.targetBlockPosition.z + 0.5) - pos.z;
-            if (dx*dx + dz*dz < 2.0 * 2.0) {
+            Vector3i chestPos = FurnitureAnchorHelper.anchorOf(world, ai.targetBlockPosition);
+            Vector3i approach = NPCMovementHelper.getContainerApproachPosition(world, chestPos, transform);
+            if (approach == null) {
+                LOGGER.debug("[COMIDA] {} não encontrou um bloco acessível ao lado do baú {}",
+                        npc.name, chestPos);
+                NPCMovementHelper.clearMoveTarget(ref, ai);
+                ai.targetBlockPosition = null;
+                ai.nextFoodSearchTick = world.getTick() + FOOD_SEARCH_COOLDOWN_TICKS;
+                ai.currentTask = TaskType.IDLE;
+                return;
+            }
+
+            double dx = (approach.x + 0.5) - pos.x;
+            double dy = (approach.y + 0.5) - pos.y;
+            double dz = (approach.z + 0.5) - pos.z;
+            boolean closeEnough = dx * dx + dz * dz < 2.0 * 2.0 && Math.abs(dy) <= 2.0;
+            boolean reachable = closeEnough && NPCMovementHelper.hasClearPath(world, pos, approach);
+            if (reachable) {
                 NPCMovementHelper.clearMoveTarget(ref, ai);
                 
                 // Re-pick on arrival: another NPC may have emptied the chest during the walk.
-                Vector3i chestPos = ai.targetBlockPosition;
                 ChestFood chosen = bestFoodIn(world,
                         new HouseBlockPos(chestPos.x, chestPos.y, chestPos.z), npc, 0.0);
 
@@ -224,10 +238,13 @@ public class NPCHungerHelper {
                     ai.currentTask = TaskType.EATING;
                     ai.taskStartTime = world.getTick();
                 } else {
+                    ai.targetBlockPosition = null;
+                    ai.nextFoodSearchTick = world.getTick() + FOOD_SEARCH_COOLDOWN_TICKS;
                     ai.currentTask = TaskType.IDLE;
                 }
             } else {
-                NPCMovementHelper.moveTo(ref, ai, world, new Vector3d(ai.targetBlockPosition.x + 0.5, pos.y, ai.targetBlockPosition.z + 0.5));
+                NPCMovementHelper.moveTo(ref, ai, world,
+                        new Vector3d(approach.x + 0.5, approach.y, approach.z + 0.5));
             }
         }
 

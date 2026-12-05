@@ -676,11 +676,23 @@ public class NPCWorkHelper {
                 return;
             }
             Vector3d npcPos = transform.getPosition();
-            if (isNear(npcPos, ai.targetBlockPosition.x + 0.5, ai.targetBlockPosition.z + 0.5)) {
+            Vector3i chestPos = FurnitureAnchorHelper.anchorOf(world, ai.targetBlockPosition);
+            Vector3i approach = NPCMovementHelper.getContainerApproachPosition(world, chestPos, transform);
+            if (approach == null) {
+                LOGGER.debug("[SimTale] NPC {} não encontrou posição acessível para depositar no baú {}",
+                        npc.name, chestPos);
+                abandonTask(ref, ai, npc);
+                return;
+            }
+            double dx = approach.x + 0.5 - npcPos.x;
+            double dy = approach.y + 0.5 - npcPos.y;
+            double dz = approach.z + 0.5 - npcPos.z;
+            if (dx * dx + dz * dz < WORK_REACH_DISTANCE_SQ
+                    && Math.abs(dy) <= 2.0
+                    && NPCMovementHelper.hasClearPath(world, npcPos, approach)) {
                 NPCMovementHelper.clearMoveTarget(ref, ai);
 
                 // Deposit items to chest
-                Vector3i chestPos = ai.targetBlockPosition;
                 ItemContainerBlock cb = BlockModule.getComponent(ItemContainerBlock.getComponentType(), world, chestPos.x, chestPos.y, chestPos.z);
                 if (cb != null) {
                     ItemContainer chestInv = cb.getItemContainer();
@@ -710,7 +722,8 @@ public class NPCWorkHelper {
                 }
                 ai.currentTask = TaskType.IDLE;
             } else {
-                NPCMovementHelper.moveTo(ref, ai, world, new Vector3d(ai.targetBlockPosition.x + 0.5, npcPos.y, ai.targetBlockPosition.z + 0.5));
+                NPCMovementHelper.moveTo(ref, ai, world,
+                        new Vector3d(approach.x + 0.5, approach.y, approach.z + 0.5));
             }
         }
 
@@ -723,10 +736,22 @@ public class NPCWorkHelper {
                 return;
             }
             Vector3d npcPos = transform.getPosition();
-            if (isNear(npcPos, ai.targetBlockPosition.x + 0.5, ai.targetBlockPosition.z + 0.5)) {
+            Vector3i chestPos = FurnitureAnchorHelper.anchorOf(world, ai.targetBlockPosition);
+            Vector3i approach = NPCMovementHelper.getContainerApproachPosition(world, chestPos, transform);
+            if (approach == null) {
+                LOGGER.debug("[SimTale] NPC {} não encontrou posição acessível para buscar sementes no baú {}",
+                        npc.name, chestPos);
+                abandonTask(ref, ai, npc);
+                return;
+            }
+            double dx = approach.x + 0.5 - npcPos.x;
+            double dy = approach.y + 0.5 - npcPos.y;
+            double dz = approach.z + 0.5 - npcPos.z;
+            if (dx * dx + dz * dz < WORK_REACH_DISTANCE_SQ
+                    && Math.abs(dy) <= 2.0
+                    && NPCMovementHelper.hasClearPath(world, npcPos, approach)) {
                 NPCMovementHelper.clearMoveTarget(ref, ai);
 
-                Vector3i chestPos = ai.targetBlockPosition;
                 ItemContainerBlock cb = BlockModule.getComponent(ItemContainerBlock.getComponentType(), world, chestPos.x, chestPos.y, chestPos.z);
                 if (cb != null) {
                     ItemContainer chestInv = cb.getItemContainer();
@@ -754,7 +779,8 @@ public class NPCWorkHelper {
                 }
                 ai.currentTask = TaskType.IDLE;
             } else {
-                NPCMovementHelper.moveTo(ref, ai, world, new Vector3d(ai.targetBlockPosition.x + 0.5, npcPos.y, ai.targetBlockPosition.z + 0.5));
+                NPCMovementHelper.moveTo(ref, ai, world,
+                        new Vector3d(approach.x + 0.5, approach.y, approach.z + 0.5));
             }
         }
     }

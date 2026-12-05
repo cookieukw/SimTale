@@ -35,6 +35,14 @@ public class SimNPCData {
     public Gender gender;
     public SimBedData.BedPos bedLocation;
     public PregnancyComponent pregnancy;
+
+    /**
+     * The visual identity is part of the resident, not a fresh random roll made by the factory.
+     * Older records leave this null and are migrated opportunistically on the next live save.
+     */
+    public String modelAssetId;
+    public float modelScale = 1.0f;
+    public Map<String, String> modelAttachments = new HashMap<>();
     
     // Emotion system persistence fields
     public String activeEmotion = "NEUTRAL";

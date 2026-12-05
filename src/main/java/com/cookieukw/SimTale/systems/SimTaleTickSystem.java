@@ -38,7 +38,7 @@ import com.hypixel.hytale.server.core.universe.Universe;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.components.SpawnMarkerReference;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import org.checkerframework.checker.nullness.compatqual.NullableDecl;
 import org.joml.Vector3d;
 
@@ -60,7 +60,7 @@ public class SimTaleTickSystem extends EntityTickingSystem<EntityStore> {
     @Override
 
     public Query<EntityStore> getQuery() {
-        return NPCEntity.getComponentType();
+        return NPCComponent.getComponentType();
     }
 
     @Override
@@ -68,7 +68,7 @@ public class SimTaleTickSystem extends EntityTickingSystem<EntityStore> {
                      @Nonnull Store<EntityStore> store, @Nonnull CommandBuffer<EntityStore> commandBuffer) {
 
         SimNPCComponent npc = chunk.getComponent(index, SimTale.SIM_NPC_COMPONENT_TYPE);
-        NPCEntity npcEntity = chunk.getComponent(index, Objects.requireNonNull(NPCEntity.getComponentType()));
+        NPCComponent npcEntity = chunk.getComponent(index, Objects.requireNonNull(NPCComponent.getComponentType()));
         if (npcEntity == null || npcEntity.getRoleName() == null || !npcEntity.getRoleName().startsWith("SimTale_")) {
             return;
         }
@@ -206,6 +206,25 @@ public class SimTaleTickSystem extends EntityTickingSystem<EntityStore> {
             SimNPCPersistence.saveNPC(npc);
         }
 
+        /* Keep the resident outside Hytale's population-marker lifecycle on every tick. Other
+         * mods can attach SpawnMarkerReference after spawn, and the native marker system removes
+         * an NPC roughly 30 seconds after the marker disappears. Doing this only in the staggered
+         * equipment pass left a race window large enough to produce "lost marker" despawns.
+         */
+        if (store.getComponent(npc.entityRef, SpawnMarkerReference.getComponentType()) != null) {
+            commandBuffer.tryRemoveComponent(npc.entityRef, SpawnMarkerReference.getComponentType());
+        }
+
+        /* Hytale's generic pathfinder can occasionally resolve a resident's leash onto the
+         * collision volume of a crop. Do not interfere with farmers doing their work, but rescue
+         * other residents from visibly hovering on a plant instead of changing their revival
+         * spawn height. */
+        if (npc.entityId != null
+                && npc.profession != com.cookieukw.SimTale.core.Profession.FARMER
+                && Math.floorMod(absoluteTick + npc.entityId.hashCode(), 20) == 0) {
+            NPCMovementHelper.recoverFromCropTile(npc.entityRef, npc, world, commandBuffer);
+        }
+
         /* Same staggering idea as the save above, offset by one tick so the two don't pile onto
         the same frame for every NPC sharing a hash bucket. Cheap no-op for the common case
         (no armour ever given, or already equipped correctly).
@@ -215,13 +234,6 @@ public class SimTaleTickSystem extends EntityTickingSystem<EntityStore> {
             NPCToolHelper.ensureToolEquipped(npc.entityRef, npc, store);
             GuardStatsHelper.ensureGuardStats(npc.entityRef, npc, store);
 
-            /* Another mod can attach this after spawn; the Spawning system then despawns the
-            resident 30s after the marker goes away. SimTale NPCs are permanent, so keep the
-            reference off even when it is re-added.
-            */
-            if (store.getComponent(npc.entityRef, SpawnMarkerReference.getComponentType()) != null) {
-                commandBuffer.tryRemoveComponent(npc.entityRef, SpawnMarkerReference.getComponentType());
-            }
         }
 
         // Daily natural pregnancy check for married female NPCs
@@ -465,23 +477,8 @@ public class SimTaleTickSystem extends EntityTickingSystem<EntityStore> {
             }
             if (!isSleepingTask) continue;
 
-            /* This second sleeping pass exists for mounted NPCs whose routine tick is skipped.
-            Keep it in sync with RoutineSleepHelpers: otherwise its daytime wake-up path ignores
-            shelterFromHostiles, removes the mount every tick, and civilians oscillate between the
-            mattress and standing while an alarm is active. */
-            if (ai.shelteringFromHostiles) {
-                if (NPCGuardHelper.shouldPollHostileThreat(npc, tick)) {
-                    TransformComponent transform = npcStore.getComponent(ref, TransformComponent.getComponentType());
-                    if (transform == null || !NPCGuardHelper.hasHostileThreat(
-                            npc, transform.getPosition(), world, npcStore)) {
-                        ai.shelteringFromHostiles = false;
-                        LOGGER.info("[SimTale] NPC '{}' left shelter; no hostile remains nearby", npc.name);
-                    }
-                }
-                if (ai.shelteringFromHostiles) continue;
-            }
-
             boolean sleepPeriodClosed = !NPCSleepHelper.isSleepPeriod(npc, world);
+
             boolean doneSleeping;
             if (ai.sleepingOnSchedule) {
                 doneSleeping = sleepPeriodClosed;

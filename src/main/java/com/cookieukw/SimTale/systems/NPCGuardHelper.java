@@ -30,7 +30,7 @@ import com.hypixel.hytale.server.core.modules.entitystats.EntityStatValue;
 import com.hypixel.hytale.server.core.modules.entitystats.asset.DefaultEntityStatTypes;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.movement.controllers.MotionController;
 import com.hypixel.hytale.server.npc.movement.controllers.MotionControllerWalk;
 import org.joml.Vector3d;
@@ -44,6 +44,7 @@ import java.util.concurrent.ThreadLocalRandom;
 
 import com.cookieukw.SimTale.SimTale;
 import com.cookieukw.SimTale.logic.InteractionManager;
+import com.hypixel.hytale.builtin.mounts.MountedComponent;
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.Universe;
@@ -65,6 +66,9 @@ public class NPCGuardHelper {
 
     private static final double GUARD_SCAN_RADIUS = 10.0;
     private static final double GUARD_SCAN_RADIUS_SQ = GUARD_SCAN_RADIUS * GUARD_SCAN_RADIUS;
+    /** A hostile this close is no longer just a village alarm: it is inside the civilian's space. */
+    private static final double CIVILIAN_PURSUIT_RADIUS_SQ = 6.0 * 6.0;
+    private static final double GUARD_SAFE_DISTANCE_SQ = 3.0 * 3.0;
 
     /**
      * A hostile that gets inside a village is no longer limited to whichever guard happens to be
@@ -335,55 +339,277 @@ public class NPCGuardHelper {
         }
     }
 
-    /** Civilians (including children) take cover at home; only trained Guards engage hostiles. */
+    /**
+     * Civilians do not sleep through a hostile alarm. They walk to the interior side of their
+     * house and remain there without mounting the bed. If the hostile gets close enough to read as
+     * a pursuit, they leave the house and run to the nearest available guard.
+     */
     public static boolean handleCivilianDefense(Ref<EntityStore> ref, SimNPCComponent npc,
                                                 RoutineAIComponent ai, TransformComponent transform,
                                                 World world, Store<EntityStore> store,
                                                 CommandBuffer<EntityStore> commandBuffer) {
         if (npc.profession == Profession.GUARD) return false;
 
-        boolean alreadyFighting = ai.currentTask == TaskType.MOVING_TO_FIGHT
-                || ai.currentTask == TaskType.FIGHTING;
-        boolean alreadySafe = ai.currentTask == TaskType.SLEEPING || ai.currentTask == TaskType.ENTERING_BED
-                || ai.currentTask == TaskType.WAKING || ai.currentTask == TaskType.FINDING_BED
-                || ai.currentTask == TaskType.MOVING_TO_BED || ai.currentTask == TaskType.DYING
-                || ai.currentTask == TaskType.DEAD || ai.currentTask == TaskType.REAPING
-                || ai.currentTask == TaskType.EXPEDITION;
-        boolean eligibleToCheck = !alreadySafe;
-        if (!eligibleToCheck) return false;
-
-        /* Stagger the alarm sweep across residents rather than having a large village perform a
-        world-hostile scan in one frame. Existing combat tasks are checked immediately so they can
-        be converted to cover without waiting for their phase. */
-        if (!alreadyFighting && (world.getTick() + guardPhase(npc)) % GUARD_SCAN_PERIOD_TICKS != 0) {
+        if (ai.currentTask == TaskType.DYING || ai.currentTask == TaskType.DEAD
+                || ai.currentTask == TaskType.REAPING || ai.currentTask == TaskType.EXPEDITION) {
             return false;
+        }
+
+        boolean movingToShelter = ai.currentTask == TaskType.MOVING_TO_SHELTER;
+        boolean sheltering = ai.currentTask == TaskType.SHELTERING;
+        boolean fleeing = ai.currentTask == TaskType.FLEEING_TO_GUARD;
+        boolean sleepTask = ai.currentTask == TaskType.SLEEPING
+                || ai.currentTask == TaskType.ENTERING_BED
+                || ai.currentTask == TaskType.WAKING
+                || ai.currentTask == TaskType.FINDING_BED
+                || ai.currentTask == TaskType.MOVING_TO_BED;
+
+        /* Sleeping NPCs are checked every tick so a hostile entering the house cannot leave them
+         * mounted for a full alarm period. Other residents keep the staggered, cheap scan. */
+        if (!fleeing && !sleepTask
+                && (world.getTick() + guardPhase(npc)) % GUARD_SCAN_PERIOD_TICKS != 0) {
+            return movingToShelter
+                    ? moveToShelter(ref, npc, ai, transform, world, store)
+                    : sheltering;
+        }
+
+        if (fleeing) {
+            return handleFleeingToGuard(ref, npc, ai, transform, world, store);
         }
 
         UUID hostileId = scanForHostile(npc, transform.getPosition(), world, store);
         if (hostileId == null) {
-            if (alreadyFighting) {
-                ai.workTargetEntityId = null;
-                ai.currentTask = TaskType.IDLE;
-                NPCMovementHelper.clearMoveTarget(ref, ai);
+            if (movingToShelter || sheltering) {
+                leaveShelter(ref, ai, world);
+                return true;
             }
-            return false;
+            return false; // Ordinary routine may continue.
         }
 
-        /* A village alarm is not an invitation for children or untrained residents to pile into
-        melee. Route them through the established bed/home path; Guards remain the only combatants. */
+        if ((movingToShelter || sheltering) && isPursuing(hostileId, transform, world, store)) {
+            return sendToNearestGuard(ref, npc, ai, transform, world, store, commandBuffer, hostileId);
+        }
+
+        if (movingToShelter || sheltering) {
+            /* The hostile is still outside/away from the civilian. Stay inside, but do not sleep. */
+            return movingToShelter
+                    ? moveToShelter(ref, npc, ai, transform, world, store)
+                    : true;
+        }
+
+        return startShelter(ref, npc, ai, transform, world, store, commandBuffer, hostileId);
+    }
+
+    private static boolean startShelter(Ref<EntityStore> ref, SimNPCComponent npc,
+                                        RoutineAIComponent ai, TransformComponent transform,
+                                        World world, Store<EntityStore> store,
+                                        CommandBuffer<EntityStore> commandBuffer, UUID hostileId) {
+        wakeForThreat(ref, ai, store, commandBuffer);
         ai.workTargetEntityId = null;
         ai.socializeTargetId = null;
         if (ai.currentTask == TaskType.SITTING) {
             NPCSeatingHelper.exitSitting(ref, store, commandBuffer, npc, ai);
         }
-        NPCMovementHelper.clearMoveTarget(ref, ai);
-        ai.currentTask = TaskType.FINDING_BED;
-        ai.targetBlockPosition = null;
-        ai.taskStartTime = 0L; // bypass the ordinary bed-search retry cooldown for an active threat
+
         ai.shelteringFromHostiles = true;
-        LOGGER.info("[SimTale] Civilian NPC '{}' taking cover from hostile {}",
+        ai.taskStartTime = world.getTick();
+        ai.nextBedSearchTick = world.getTick() + RoutineAISystem.BED_SEARCH_RETRY_COOLDOWN_TICKS;
+
+        if (npc.bedLocation == null) {
+            /* Homeless NPCs have no interior to seek. Staying put is safer than sending them to a
+             * random bed, which would turn the alarm back into a sleep transition. */
+            NPCMovementHelper.clearMoveTarget(ref, ai);
+            ai.targetBlockPosition = null;
+            ai.currentTask = TaskType.SHELTERING;
+        } else {
+            Vector3i bedAnchor = FurnitureAnchorHelper.anchorOf(
+                    world, npc.bedLocation.x, npc.bedLocation.y, npc.bedLocation.z);
+            ai.targetBlockPosition = NPCMovementHelper.getBedApproachPosition(
+                    bedAnchor, transform, world);
+            ai.currentTask = TaskType.MOVING_TO_SHELTER;
+            NPCMovementHelper.playAnim(ref, "Characters/Animations/Actions/Walk.blockyanim", "Walk", store);
+        }
+
+        LOGGER.info("[SimTale] Civilian NPC '{}' entering home shelter from hostile {}",
                 npc.name, describeHostile(hostileId, world, store));
-        return true; // Stop other routines this tick; FINDING_BED is handled first next tick.
+        return true;
+    }
+
+    private static boolean moveToShelter(Ref<EntityStore> ref, SimNPCComponent npc,
+                                         RoutineAIComponent ai, TransformComponent transform,
+                                         World world, Store<EntityStore> store) {
+        if (ai.targetBlockPosition == null) {
+            ai.currentTask = TaskType.SHELTERING;
+            NPCMovementHelper.clearMoveTarget(ref, ai);
+            return true;
+        }
+        if (world.getTick() - ai.taskStartTime > MOVE_TIMEOUT_TICKS) {
+            LOGGER.debug("[SimTale] Civilian '{}' could not reach home shelter; staying put", npc.name);
+            ai.targetBlockPosition = null;
+            ai.currentTask = TaskType.SHELTERING;
+            NPCMovementHelper.clearMoveTarget(ref, ai);
+            return true;
+        }
+
+        Vector3i target = ai.targetBlockPosition;
+        Vector3d pos = transform.getPosition();
+        double dx = (target.x + 0.5) - pos.x;
+        double dy = target.y - pos.y;
+        double dz = (target.z + 0.5) - pos.z;
+        boolean closeEnough = dx * dx + dz * dz <= 2.0 * 2.0 && Math.abs(dy) <= 2.0;
+        if (closeEnough && NPCMovementHelper.hasClearPath(world, pos, target)) {
+            NPCMovementHelper.clearMoveTarget(ref, ai);
+            ai.targetBlockPosition = null;
+            ai.currentTask = TaskType.SHELTERING;
+            ai.taskStartTime = world.getTick();
+            NPCMovementHelper.playAnim(ref, "Characters/Animations/Default/Idle.blockyanim", "Idle", store);
+            LOGGER.info("[SimTale] Civilian NPC '{}' reached home shelter", npc.name);
+        } else {
+            NPCMovementHelper.moveTo(ref, ai, world,
+                    new Vector3d(target.x + 0.5, target.y, target.z + 0.5));
+        }
+        return true;
+    }
+
+    private static boolean handleFleeingToGuard(Ref<EntityStore> ref, SimNPCComponent npc,
+                                                RoutineAIComponent ai, TransformComponent transform,
+                                                World world, Store<EntityStore> store) {
+        if (world.getTick() - ai.taskStartTime > MOVE_TIMEOUT_TICKS) {
+            LOGGER.debug("[SimTale] Civilian '{}' could not reach its guard; returning home", npc.name);
+            ai.workTargetEntityId = null;
+            ai.currentTask = TaskType.SHELTERING;
+            ai.taskStartTime = world.getTick();
+            NPCMovementHelper.clearMoveTarget(ref, ai);
+            return true;
+        }
+
+        Ref<EntityStore> guardRef = ai.workTargetEntityId != null
+                ? world.getEntityStore().getRefFromUUID(ai.workTargetEntityId) : null;
+        TransformComponent guardTransform = guardRef != null && guardRef.isValid()
+                ? store.getComponent(guardRef, TransformComponent.getComponentType()) : null;
+        if (guardTransform == null) {
+            UUID replacement = findNearestGuard(npc, transform.getPosition(), store);
+            if (replacement == null) {
+                ai.workTargetEntityId = null;
+                ai.currentTask = TaskType.SHELTERING;
+                NPCMovementHelper.clearMoveTarget(ref, ai);
+                return true;
+            }
+            ai.workTargetEntityId = replacement;
+            guardRef = world.getEntityStore().getRefFromUUID(replacement);
+            guardTransform = guardRef != null && guardRef.isValid()
+                    ? store.getComponent(guardRef, TransformComponent.getComponentType()) : null;
+            if (guardTransform == null) return true;
+        }
+
+        Vector3d guardPos = guardTransform.getPosition();
+        Vector3d pos = transform.getPosition();
+        double dx = guardPos.x - pos.x;
+        double dy = guardPos.y - pos.y;
+        double dz = guardPos.z - pos.z;
+        if (dx * dx + dz * dz <= GUARD_SAFE_DISTANCE_SQ && Math.abs(dy) <= 2.5) {
+            NPCMovementHelper.clearMoveTarget(ref, ai);
+            ai.targetBlockPosition = null;
+            ai.currentTask = TaskType.SHELTERING;
+            ai.taskStartTime = world.getTick();
+            LOGGER.info("[SimTale] Civilian NPC '{}' reached guard {}",
+                    npc.name, ai.workTargetEntityId);
+        } else {
+            NPCMovementHelper.moveTo(ref, ai, world, guardPos);
+        }
+        return true;
+    }
+
+    private static boolean sendToNearestGuard(Ref<EntityStore> ref, SimNPCComponent npc,
+                                              RoutineAIComponent ai, TransformComponent transform,
+                                              World world, Store<EntityStore> store,
+                                              CommandBuffer<EntityStore> commandBuffer, UUID hostileId) {
+        UUID guardId = findNearestGuard(npc, transform.getPosition(), store);
+        if (guardId == null) {
+            /* No guard exists: remain inside rather than freezing in a bed or walking toward the
+             * hostile without a destination. */
+            return true;
+        }
+
+        wakeForThreat(ref, ai, store, commandBuffer);
+        NPCMovementHelper.clearMoveTarget(ref, ai);
+        ai.targetBlockPosition = null;
+        ai.workTargetEntityId = guardId;
+        ai.currentTask = TaskType.FLEEING_TO_GUARD;
+        ai.taskStartTime = world.getTick();
+        ai.shelteringFromHostiles = false;
+        LOGGER.info("[SimTale] Civilian NPC '{}' leaving home and fleeing to guard {} because of hostile {}",
+                npc.name, guardId, describeHostile(hostileId, world, store));
+        return handleFleeingToGuard(ref, npc, ai, transform, world, store);
+    }
+
+    private static void wakeForThreat(Ref<EntityStore> ref, RoutineAIComponent ai,
+                                      Store<EntityStore> store,
+                                      CommandBuffer<EntityStore> commandBuffer) {
+        if (ai.currentTask == TaskType.SLEEPING || ai.currentTask == TaskType.ENTERING_BED
+                || ai.currentTask == TaskType.WAKING) {
+            NPCMovementHelper.setSleepingState(ref, store, commandBuffer, false);
+            commandBuffer.tryRemoveComponent(ref, MountedComponent.getComponentType());
+            NPCMovementHelper.clearAnimationSlot(ref, AnimationSlot.Status, store);
+        }
+        NPCMovementHelper.clearMoveTarget(ref, ai);
+        ai.sleepingOnSchedule = false;
+        ai.shelteringFromHostiles = false;
+    }
+
+    private static void leaveShelter(Ref<EntityStore> ref, RoutineAIComponent ai, World world) {
+        ai.shelteringFromHostiles = false;
+        ai.workTargetEntityId = null;
+        ai.targetBlockPosition = null;
+        ai.currentTask = TaskType.IDLE;
+        ai.taskStartTime = world.getTick();
+        NPCMovementHelper.clearMoveTarget(ref, ai);
+    }
+
+    private static boolean isPursuing(UUID hostileId, TransformComponent civilianTransform,
+                                      World world, Store<EntityStore> store) {
+        Ref<EntityStore> hostileRef = world.getEntityStore().getRefFromUUID(hostileId);
+        TransformComponent hostileTransform = hostileRef != null && hostileRef.isValid()
+                ? store.getComponent(hostileRef, TransformComponent.getComponentType()) : null;
+        if (hostileTransform == null) return false;
+        Vector3d a = civilianTransform.getPosition();
+        Vector3d b = hostileTransform.getPosition();
+        double dx = a.x - b.x;
+        double dy = a.y - b.y;
+        double dz = a.z - b.z;
+        return dx * dx + dy * dy + dz * dz <= CIVILIAN_PURSUIT_RADIUS_SQ;
+    }
+
+    private static UUID findNearestGuard(SimNPCComponent civilian, Vector3d center,
+                                         Store<EntityStore> store) {
+        UUID best = null;
+        double bestDistSq = Double.MAX_VALUE;
+        for (SimNPCComponent other : SimTale.ACTIVE_NPCS) {
+            if (other == null || other == civilian || other.profession != Profession.GUARD
+                    || !WorkEligibility.canWork(other) || other.entityId == null) continue;
+            Ref<EntityStore> otherRef = other.entityRef;
+            if (otherRef == null || !otherRef.isValid() || otherRef.getStore() != store) continue;
+            TransformComponent otherTransform = store.getComponent(
+                    otherRef, TransformComponent.getComponentType());
+            RoutineAIComponent otherAi = store.getComponent(
+                    otherRef, SimTale.ROUTINE_AI_COMPONENT_TYPE);
+            if (otherTransform == null || (otherAi != null
+                    && (otherAi.currentTask == TaskType.DYING
+                    || otherAi.currentTask == TaskType.DEAD
+                    || otherAi.currentTask == TaskType.REAPING))) continue;
+
+            Vector3d guardPos = otherTransform.getPosition();
+            double dx = guardPos.x - center.x;
+            double dy = guardPos.y - center.y;
+            double dz = guardPos.z - center.z;
+            double d2 = dx * dx + dy * dy + dz * dz;
+            if (best == null || d2 < bestDistSq
+                    || (d2 == bestDistSq && other.entityId.toString().compareTo(best.toString()) < 0)) {
+                bestDistSq = d2;
+                best = other.entityId;
+            }
+        }
+        return best;
     }
 
     private static String describeHostile(UUID hostileId, World world, Store<EntityStore> store) {
@@ -436,7 +662,8 @@ public class NPCGuardHelper {
             }
         }
 
-        Damage hit = new Damage(new Damage.EntitySource(guardRef), DamageCause.PHYSICAL, damage);
+        int physicalIndex = DamageCause.getAssetMap().getIndex("Physical");
+        Damage hit = new Damage(new Damage.EntitySource(guardRef), physicalIndex, damage);
         commandBuffer.invoke(hostileRef, hit);
     }
 
@@ -466,7 +693,7 @@ public class NPCGuardHelper {
      * guard actually run rather than merely turning up after a long walk.
      */
     private static void setChaseSpeed(Ref<EntityStore> ref, boolean chasing, Store<EntityStore> store) {
-        NPCEntity npcEntity = store.getComponent(ref, NPCEntity.getComponentType());
+        NPCComponent npcEntity = store.getComponent(ref, NPCComponent.getComponentType());
         if (npcEntity == null || npcEntity.getRole() == null) return;
         MotionController controller = npcEntity.getRole().getActiveMotionController();
 

@@ -16,7 +16,7 @@ import com.hypixel.hytale.server.core.modules.entity.component.ActiveAnimationCo
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 
 import org.joml.Vector3d;
 import org.joml.Vector3i;
@@ -88,7 +88,7 @@ public class NPCMovementHelper {
             ai.lastLeashPos = new Vector3d(effectiveTarget);
             ai.lastLeashTick = world.getTick();
             
-            NPCEntity npcEntity = ref.getStore().getComponent(ref, Objects.requireNonNull(NPCEntity.getComponentType()));
+            NPCComponent npcEntity = ref.getStore().getComponent(ref, Objects.requireNonNull(NPCComponent.getComponentType()));
             if (npcEntity != null) {
                 npcEntity.setLeashPoint(new Vector3d(effectiveTarget.x, effectiveTarget.y, effectiveTarget.z));
                 StateSupport stateSupport = StateSupport.get(ref, ref.getStore());
@@ -120,7 +120,7 @@ public class NPCMovementHelper {
             ai.lastLeashPos = new Vector3d(pos);
         }
 
-        NPCEntity npcEntity = npcRef.getStore().getComponent(npcRef, Objects.requireNonNull(NPCEntity.getComponentType()));
+        NPCComponent npcEntity = npcRef.getStore().getComponent(npcRef, Objects.requireNonNull(NPCComponent.getComponentType()));
         if (npcEntity != null) {
             npcEntity.setLeashPoint(new Vector3d(pos));
         }
@@ -130,7 +130,7 @@ public class NPCMovementHelper {
         ai.lastLeashPos = null;
         ai.lastLeashTick = 0;
 
-        NPCEntity npcEntity = npcRef.getStore().getComponent(npcRef, Objects.requireNonNull(NPCEntity.getComponentType()));
+        NPCComponent npcEntity = npcRef.getStore().getComponent(npcRef, Objects.requireNonNull(NPCComponent.getComponentType()));
         if (npcEntity != null) {
             TransformComponent transform = npcRef.getStore().getComponent(npcRef, TransformComponent.getComponentType());
             if (transform != null) {
@@ -287,35 +287,37 @@ public class NPCMovementHelper {
     }
 
     /**
-     * A spot beside the bed the NPC can stand on, or null when there is none.
+     * A spot beside a furniture block the NPC can stand on, or null when there is none.
      *
      * <p>Only the four orthogonal neighbours of the anchor used to be considered. A bed spans six
      * blocks, so the neighbours along the bed's own axis are its filler blocks and never standable
      * — which leaves very few options, and a bed pushed against a wall can leave none at all.
      * Diagonals and the row one block further out are searched too.
      */
-    public static Vector3i findStandableBeside(Vector3i bedPos, TransformComponent transform, World world) {
+    public static Vector3i findStandableBeside(Vector3i furniturePos, TransformComponent transform, World world) {
         Vector3i[] candidates = {
-            // Orthogonal neighbours first: they read as "getting out of bed" rather than a hop.
-            new Vector3i(bedPos.x + 1, bedPos.y, bedPos.z),
-            new Vector3i(bedPos.x - 1, bedPos.y, bedPos.z),
-            new Vector3i(bedPos.x, bedPos.y, bedPos.z + 1),
-            new Vector3i(bedPos.x, bedPos.y, bedPos.z - 1),
+            // Orthogonal neighbours first: they read as a natural interaction position.
+            new Vector3i(furniturePos.x + 1, furniturePos.y, furniturePos.z),
+            new Vector3i(furniturePos.x - 1, furniturePos.y, furniturePos.z),
+            new Vector3i(furniturePos.x, furniturePos.y, furniturePos.z + 1),
+            new Vector3i(furniturePos.x, furniturePos.y, furniturePos.z - 1),
             // Diagonals.
-            new Vector3i(bedPos.x + 1, bedPos.y, bedPos.z + 1),
-            new Vector3i(bedPos.x + 1, bedPos.y, bedPos.z - 1),
-            new Vector3i(bedPos.x - 1, bedPos.y, bedPos.z + 1),
-            new Vector3i(bedPos.x - 1, bedPos.y, bedPos.z - 1),
-            // Two blocks out, to clear the far end of the bed itself.
-            new Vector3i(bedPos.x + 2, bedPos.y, bedPos.z),
-            new Vector3i(bedPos.x - 2, bedPos.y, bedPos.z),
-            new Vector3i(bedPos.x, bedPos.y, bedPos.z + 2),
-            new Vector3i(bedPos.x, bedPos.y, bedPos.z - 2)
+            new Vector3i(furniturePos.x + 1, furniturePos.y, furniturePos.z + 1),
+            new Vector3i(furniturePos.x + 1, furniturePos.y, furniturePos.z - 1),
+            new Vector3i(furniturePos.x - 1, furniturePos.y, furniturePos.z + 1),
+            new Vector3i(furniturePos.x - 1, furniturePos.y, furniturePos.z - 1),
+            // Two blocks out, to clear the far end of a large furniture piece.
+            new Vector3i(furniturePos.x + 2, furniturePos.y, furniturePos.z),
+            new Vector3i(furniturePos.x - 2, furniturePos.y, furniturePos.z),
+            new Vector3i(furniturePos.x, furniturePos.y, furniturePos.z + 2),
+            new Vector3i(furniturePos.x, furniturePos.y, furniturePos.z - 2)
         };
 
         Vector3d npcPos = transform.getPosition();
         Vector3i best = null;
+        Vector3i bestInterior = null;
         double bestDistSq = Double.MAX_VALUE;
+        double bestInteriorDistSq = Double.MAX_VALUE;
 
         for (Vector3i c : candidates) {
             if (!isStandable(c, world)) continue;
@@ -326,9 +328,17 @@ public class NPCMovementHelper {
                 bestDistSq = d2;
                 best = c;
             }
+            if (HouseManager.isInteriorBlock(world, c) && d2 < bestInteriorDistSq) {
+                bestInteriorDistSq = d2;
+                bestInterior = c;
+            }
         }
 
-        return best;
+        /* For furniture in a registered house the nearest standable side is often the side
+         * outside the wall. Prefer a recorded interior tile so Hytale's pathfinder has to use the
+         * actual doorway. If no interior tile is recorded (for example a public chest), retain the
+         * old nearest-side fallback. */
+        return bestInterior != null ? bestInterior : best;
     }
 
     /**
@@ -340,6 +350,22 @@ public class NPCMovementHelper {
     public static Vector3i getBedApproachPosition(Vector3i bedPos, TransformComponent transform, World world) {
         Vector3i standable = findStandableBeside(bedPos, transform, world);
         return standable != null ? standable : bedPos;
+    }
+
+    /**
+     * Returns a walkable block beside a storage furniture piece.
+     *
+     * <p>The storage block itself is not a valid destination: the old food and deposit paths
+     * leashed the NPC to the chest centre and considered it arrived using only X/Z distance.
+     * That made an NPC stop outside a wall (or inside the chest collision) and still try to read
+     * or write the inventory. Use the furniture anchor because a chest/barrel may occupy more
+     * than one block.
+     */
+    public static Vector3i getContainerApproachPosition(World world, Vector3i containerPos,
+                                                         TransformComponent transform) {
+        if (containerPos == null) return null;
+        Vector3i anchor = FurnitureAnchorHelper.anchorOf(world, containerPos);
+        return findStandableBeside(anchor, transform, world);
     }
 
     /**
@@ -497,5 +523,42 @@ public class NPCMovementHelper {
 
         BlockType below = getBlockTypeSafe(world, pos.x, pos.y - 1, pos.z);
         return isAir(below);
+    }
+
+    /**
+     * Moves a non-farmer resident off a crop tile when the vanilla pathfinder has left her
+     * standing on the plant. Farmers deliberately stand on their work target while harvesting or
+     * planting, so they are excluded by the caller.
+     *
+     * @return true when the entity was moved to an adjacent standable tile
+     */
+    public static boolean recoverFromCropTile(Ref<EntityStore> ref, SimNPCComponent npc,
+                                              World world, CommandBuffer<EntityStore> commandBuffer) {
+        if (ref == null || npc == null || world == null || commandBuffer == null || !ref.isValid()) return false;
+        TransformComponent transform = ref.getStore().getComponent(ref, TransformComponent.getComponentType());
+        if (transform == null) return false;
+
+        Vector3d current = transform.getPosition();
+        int x = (int) Math.floor(current.x);
+        int z = (int) Math.floor(current.z);
+        int yTop = (int) Math.floor(current.y);
+        Vector3i crop = null;
+        for (int y = yTop; y >= yTop - 3; y--) {
+            BlockType block = getBlockTypeSafe(world, x, y, z);
+            if (block != null && CropRegistry.isCropId(block.getId())) {
+                crop = new Vector3i(x, y, z);
+                break;
+            }
+        }
+        if (crop == null) return false;
+
+        Vector3i safe = findStandableBeside(crop, transform, world);
+        if (safe == null) return false;
+
+        transform.teleportPosition(new Vector3d(safe.x + 0.5, safe.y, safe.z + 0.5));
+        commandBuffer.replaceComponent(ref, TransformComponent.getComponentType(), transform);
+        LOGGER.warn("[SimTale] NPC '{}' was standing on crop {} — moved beside it to {}",
+                npc.name, crop, safe);
+        return true;
     }
 }
