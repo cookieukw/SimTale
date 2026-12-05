@@ -54,7 +54,7 @@ import com.cookieukw.SimTale.core.SimLog;
 import com.cookieukw.SimTale.systems.NPCMovementHelper;
 import com.hypixel.hytale.builtin.mounts.MountedComponent;
 import com.hypixel.hytale.server.npc.role.support.StateSupport;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.core.modules.entity.component.ActiveAnimationComponent;
 import com.hypixel.hytale.server.core.entity.movement.MovementStatesComponent;
 import com.hypixel.hytale.logger.HytaleLogger;
@@ -157,7 +157,7 @@ final class DiagnosticsCommands {
             sb.append("\n  frozen=").append(store.getComponent(nref, Frozen.getComponentType()) != null)
               .append("  interactingUI=").append(best.isInteractingViaUI);
 
-            NPCEntity ne = store.getComponent(nref, Objects.requireNonNull(NPCEntity.getComponentType()));
+            NPCComponent ne = store.getComponent(nref, Objects.requireNonNull(NPCComponent.getComponentType()));
             if (ne != null) sb.append("\n  leash=").append(ne.getLeashPoint());
 
             RoutineAIComponent ai = store.getComponent(nref, SimTale.ROUTINE_AI_COMPONENT_TYPE);
@@ -329,7 +329,7 @@ final class DiagnosticsCommands {
                     do the same rescue, not just clear the task state.
                     */
                     AnimationUtils.stopAnimation(npc.entityRef, AnimationSlot.Status, true, npc.entityRef.getStore());
-                    NPCEntity npcEntityComponent = npc.entityRef.getStore().getComponent(npc.entityRef, Objects.requireNonNull(NPCEntity.getComponentType()));
+                    NPCComponent npcEntityComponent = npc.entityRef.getStore().getComponent(npc.entityRef, Objects.requireNonNull(NPCComponent.getComponentType()));
                     if (npcEntityComponent != null) {
                         StateSupport stateSupport = StateSupport.get(npc.entityRef, npc.entityRef.getStore());
                         stateSupport.setState(npc.entityRef, "Idle", null, npc.entityRef.getStore());

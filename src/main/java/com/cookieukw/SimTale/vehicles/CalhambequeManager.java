@@ -10,7 +10,7 @@ import com.hypixel.hytale.component.RemoveReason;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.logger.HytaleLogger;
 import com.hypixel.hytale.math.vector.Rotation3f;
-import com.hypixel.hytale.protocol.packets.interaction.DismountNPC;
+import com.hypixel.hytale.protocol.packets.interaction.Dismount;
 import com.hypixel.hytale.protocol.packets.interaction.MountNPC;
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.inventory.InventoryComponent;
@@ -44,7 +44,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * NPC to {@code Empty_Role} and lets the client move it, which would fight the car physics.
  *
  * <p><b>Getting out.</b> When the player jumps or presses the dismount key while mounted, the
- * client sends {@code DismountNPC}. The engine's handler ({@code MountGamePacketHandler}) ignores
+     * client sends {@code Dismount}. The engine's handler ({@code MountGamePacketHandler}) ignores
  * it, because {@code Player.mountEntityId} is 0 for our cars, so nothing on the server ever knew
  * the player had left: the physics kept pulling them back into the seat. {@link SimTale} now
  * watches that packet and calls {@link #onClientDismount}. Crouching (Shift), right-click/F on the
@@ -246,7 +246,7 @@ public class CalhambequeManager {
     }
 
     /**
-     * The client sent {@code DismountNPC} (jump / dismount key). Runs on a network thread, so the
+     * The client sent {@code Dismount} (jump / dismount key). Runs on a network thread, so the
      * work is handed to the player's world thread, the same way the engine's own handler does it.
      */
     public static void onClientDismount(PlayerRef playerRefComp) {
@@ -307,7 +307,7 @@ public class CalhambequeManager {
         RIDING.remove(uuid);
         int carNetId = networkId(store, carRef);
         if (playerRefComp != null) {
-            playerRefComp.getPacketHandler().write(new DismountNPC(carNetId));
+            playerRefComp.getPacketHandler().write(new Dismount(carNetId));
         }
 
         TransformComponent carTransform = store.getComponent(carRef, TransformComponent.getComponentType());
@@ -358,7 +358,13 @@ public class CalhambequeManager {
 
     private static void sendMount(PlayerRef playerRefComp, Vector3f seat, int carNetId) {
         Vector3f anchor = CalhambequeGeometry.mountAnchor(seat);
-        playerRefComp.getPacketHandler().write(new MountNPC(anchor.x, anchor.y, anchor.z, carNetId));
+        /*
+         * pre-release identifies the attachment by node name rather than carrying a raw offset in
+         * this packet. The car has no authored mount node, so the nullable anchor means "use the
+         * entity mount"; the server-side seat offset remains the source of truth for physics and
+         * exit placement.
+         */
+        playerRefComp.getPacketHandler().write(new MountNPC(null, carNetId));
     }
 
     /** Whether this player is sitting in a car (the plumbob is hidden meanwhile). */

@@ -48,7 +48,7 @@ import com.hypixel.hytale.server.core.modules.time.WorldTimeResource;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 
 import java.util.*;
 import java.util.function.Predicate;
@@ -1010,8 +1010,8 @@ public class InteractionManager {
                 if (entityRef.isValid()) {
                     Store<EntityStore> store = entityRef.getStore();
                     if (store != null && entityRef.isValid()) {
-                        NPCEntity npcEntity = store.getComponent(
-                                entityRef, Objects.requireNonNull(NPCEntity.getComponentType()));
+                        NPCComponent npcEntity = store.getComponent(
+                                entityRef, Objects.requireNonNull(NPCComponent.getComponentType()));
                         if (npcEntity != null && npcEntity.getRoleName() != null
                                 && npcEntity.getRoleName().toLowerCase(Locale.ROOT).contains("child")) {
                             return true;

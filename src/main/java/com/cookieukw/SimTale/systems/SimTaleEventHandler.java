@@ -44,7 +44,7 @@ import com.cookieukw.SimTale.core.WorldUtil;
 import com.hypixel.hytale.server.core.universe.Universe;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import org.joml.Vector3d;
 import org.joml.Vector3i;
 
@@ -70,10 +70,6 @@ public class SimTaleEventHandler implements Consumer<PlayerMouseButtonEvent> {
         the only way to tell those two apart: it fires on literally anything this handler
         receives, filtered or not.
         */
-        LOGGER.atInfo().log("SimTale Debug: PlayerMouseButtonEvent received - button=" +
-                (event.getMouseButton() == null ? "null" : event.getMouseButton().mouseButtonType
-                        + "/" + event.getMouseButton().state));
-
         if (event.getMouseButton() == null ||
             event.getMouseButton().mouseButtonType != MouseButtonType.Right ||
             event.getMouseButton().state != MouseButtonState.Pressed) {
@@ -113,32 +109,16 @@ public class SimTaleEventHandler implements Consumer<PlayerMouseButtonEvent> {
         failure that took two rounds of guessing to diagnose for the open-air click bug
         (testing_checklist.md #21) — this time the log is in from the start.
         */
-        if (crouchingForRelease || carryingSomeone) {
-            LOGGER.atInfo().log("SimTale Debug: carry release attempt - crouching=" + crouchingForRelease
-                    + ", carryingSomeone=" + carryingSomeone);
-        }
         if (crouchingForRelease && carryingSomeone) {
             boolean putDownOk = ChildCarryHelper.putDown(carryStore, playerRef, playerRefComp);
-            LOGGER.atInfo().log("SimTale Debug: ChildCarryHelper.putDown returned " + putDownOk);
             if (putDownOk) {
                 event.setCancelled(true);
             }
             return;
         }
 
-        LOGGER.atInfo().log("SimTale Debug: PlayerMouseButtonEvent fired!");
-        ItemStack heldItemTest = InventoryComponent.getItemInHand(playerRef.getStore(), playerRef);
-        if (heldItemTest != null) {
-            LOGGER.atInfo().log("SimTale Debug: Held item is: " + heldItemTest.getItemId());
-        } else {
-            LOGGER.atInfo().log("SimTale Debug: Held item is null or has no ID");
-        }
-
         // Place Baby Item on Block Click
         ItemStack heldItem = InventoryComponent.getItemInHand(playerRef.getStore(), playerRef);
-        if (heldItem != null) {
-            LOGGER.atInfo().log("SimTale Debug: Right-clicked holding item with ID: " + heldItem.getItemId());
-        }
 
         if (heldItem != null && heldItem.getItemId().equals("Baby")) {
             Vector3i targetBlock = event.getTargetBlock();
@@ -242,7 +222,7 @@ public class SimTaleEventHandler implements Consumer<PlayerMouseButtonEvent> {
         // Check if player clicked a Calhambeque car
         CalhambequeComponent carComp = store.getComponent(targetRef, SimTale.CALHAMBEQUE_COMPONENT_TYPE);
         if (carComp == null) {
-            NPCEntity npcComp = store.getComponent(targetRef, Objects.requireNonNull(NPCEntity.getComponentType()));
+            NPCComponent npcComp = store.getComponent(targetRef, Objects.requireNonNull(NPCComponent.getComponentType()));
             if (npcComp != null && npcComp.getRoleName() != null && npcComp.getRoleName().contains("Calhambeque")) {
                 carComp = new CalhambequeComponent();
                 store.putComponent(targetRef, SimTale.CALHAMBEQUE_COMPONENT_TYPE, carComp);

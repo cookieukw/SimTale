@@ -16,7 +16,7 @@ import com.hypixel.hytale.server.core.modules.entity.component.ActiveAnimationCo
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 
 import org.joml.Vector3d;
 import org.joml.Vector3i;
@@ -88,7 +88,7 @@ public class NPCMovementHelper {
             ai.lastLeashPos = new Vector3d(effectiveTarget);
             ai.lastLeashTick = world.getTick();
             
-            NPCEntity npcEntity = ref.getStore().getComponent(ref, Objects.requireNonNull(NPCEntity.getComponentType()));
+            NPCComponent npcEntity = ref.getStore().getComponent(ref, Objects.requireNonNull(NPCComponent.getComponentType()));
             if (npcEntity != null) {
                 npcEntity.setLeashPoint(new Vector3d(effectiveTarget.x, effectiveTarget.y, effectiveTarget.z));
                 StateSupport stateSupport = StateSupport.get(ref, ref.getStore());
@@ -120,7 +120,7 @@ public class NPCMovementHelper {
             ai.lastLeashPos = new Vector3d(pos);
         }
 
-        NPCEntity npcEntity = npcRef.getStore().getComponent(npcRef, Objects.requireNonNull(NPCEntity.getComponentType()));
+        NPCComponent npcEntity = npcRef.getStore().getComponent(npcRef, Objects.requireNonNull(NPCComponent.getComponentType()));
         if (npcEntity != null) {
             npcEntity.setLeashPoint(new Vector3d(pos));
         }
@@ -130,7 +130,7 @@ public class NPCMovementHelper {
         ai.lastLeashPos = null;
         ai.lastLeashTick = 0;
 
-        NPCEntity npcEntity = npcRef.getStore().getComponent(npcRef, Objects.requireNonNull(NPCEntity.getComponentType()));
+        NPCComponent npcEntity = npcRef.getStore().getComponent(npcRef, Objects.requireNonNull(NPCComponent.getComponentType()));
         if (npcEntity != null) {
             TransformComponent transform = npcRef.getStore().getComponent(npcRef, TransformComponent.getComponentType());
             if (transform != null) {

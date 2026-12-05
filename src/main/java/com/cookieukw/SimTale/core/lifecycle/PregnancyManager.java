@@ -24,7 +24,7 @@ import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.inventory.container.CombinedItemContainer;
 import com.hypixel.hytale.server.core.inventory.transaction.ItemStackTransaction;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.core.modules.entitystats.EntityStatMap;
 import com.hypixel.hytale.server.core.modules.entitystats.EntityStatValue;
 import com.hypixel.hytale.server.core.modules.entitystats.asset.DefaultEntityStatTypes;
@@ -43,7 +43,7 @@ public class PregnancyManager {
         }
 
         if (mother.entityRef != null) {
-            NPCEntity npcEntity = mother.entityRef.getStore().getComponent(mother.entityRef, Objects.requireNonNull(NPCEntity.getComponentType()));
+            NPCComponent npcEntity = mother.entityRef.getStore().getComponent(mother.entityRef, Objects.requireNonNull(NPCComponent.getComponentType()));
             if (npcEntity != null && npcEntity.getRoleName() != null && npcEntity.getRoleName().toLowerCase().contains("child")) {
                 LOGGER.atWarning().log("SimTale: Pregnancy cancelled. NPC " + mother.name + " is a child!");
                 return false;
@@ -208,7 +208,7 @@ public class PregnancyManager {
      * ({@code PlayerMovementManagerSystems$AssignmentSystem}, confirmed via bytecode). An NPC
      * never has it, so the call is a silent no-op for every pregnant NPC. There is also no
      * public setter anywhere for an NPC's own movement speed multiplier
-     * ({@code NPCEntity} only exposes a getter and a cache-invalidator).
+     * ({@code NPCComponent} only exposes a getter and a cache-invalidator).
      *
      * <p>These two methods back a purely visual approximation instead: on a "paused" tick,
      * {@code NPCMovementHelper.moveTo} re-pins the NPC's leash to her own current position rather
