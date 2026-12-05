@@ -150,7 +150,7 @@ As ferramentas e os itens com receita podem ser craftados em suas respectivas ba
 
 ### Ícones dos Itens
 
-![Teste de Gravidez](/img/PregnancyTest.png) ![Projeto de Casa](/img/HouseBlueprint.png) ![Livro do Estalajadeiro](/img/InnkeepersLedger.png) ![Lupa do Intendente](/img/QuartermastersGlass.png) ![Diário do Inspetor](/img/InspectorsJournal.png) ![Contrato de Imigração](/img/ImmigrationContract.png) ![Sino da Cidade](/img/TownBell.png) ![Aliança de Casamento](/img/WeddingRing.png) ![Bebê](/img/Baby.png) ![Bolo de Aniversário](/img/BirthdayCake.png) ![Moeda de Cobre](/img/SimTale_Coin_Copper.png) ![Moeda de Tório](/img/SimTale_Coin_Thorium.png) ![Moeda de Ouro](/img/SimTale_Coin_Gold.png) ![Porquinho](/img/SimTale_PiggyBank.png)
+![Teste de Gravidez](/img/PregnancyTest.png) ![Projeto de Casa](/img/HouseBlueprint.png) ![Livro do Estalajadeiro](/img/InnkeepersLedger.png) ![Lupa do Intendente](/img/QuartermastersGlass.png) ![Diário do Inspetor](/img/InspectorsJournal.png) ![Contrato de Imigração](/img/ImmigrationContract.png) ![Sino da Cidade](/img/TownBell.png) ![Aliança de Casamento](/img/WeddingRing.png) ![Bebê](/img/Baby.png) ![Bolo de Aniversário](/img/BirthdayCake.png) ![Banheira SimTale](/img/SimTale_Bathtub.png) ![Moeda de Cobre](/img/SimTale_Coin_Copper.png) ![Moeda de Tório](/img/SimTale_Coin_Thorium.png) ![Moeda de Ouro](/img/SimTale_Coin_Gold.png) ![Porquinho](/img/SimTale_PiggyBank.png)
 
 ## Projeto de Casa (House Blueprint)
 

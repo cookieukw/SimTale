@@ -162,7 +162,7 @@ Craftable tools and items use their respective workstations. The Baby is generat
 
 ### Item Icons
 
-![Pregnancy Test](/img/PregnancyTest.png) ![House Blueprint](/img/HouseBlueprint.png) ![Innkeeper Ledger](/img/InnkeepersLedger.png) ![Quartermaster Glass](/img/QuartermastersGlass.png) ![Inspector's Journal](/img/InspectorsJournal.png) ![Immigration Contract](/img/ImmigrationContract.png) ![Town Bell](/img/TownBell.png) ![Wedding Ring](/img/WeddingRing.png) ![Baby](/img/Baby.png) ![Birthday Cake](/img/BirthdayCake.png) ![Copper Coin](/img/SimTale_Coin_Copper.png) ![Thorium Coin](/img/SimTale_Coin_Thorium.png) ![Gold Coin](/img/SimTale_Coin_Gold.png) ![Piggy Bank](/img/SimTale_PiggyBank.png)
+![Pregnancy Test](/img/PregnancyTest.png) ![House Blueprint](/img/HouseBlueprint.png) ![Innkeeper Ledger](/img/InnkeepersLedger.png) ![Quartermaster Glass](/img/QuartermastersGlass.png) ![Inspector's Journal](/img/InspectorsJournal.png) ![Immigration Contract](/img/ImmigrationContract.png) ![Town Bell](/img/TownBell.png) ![Wedding Ring](/img/WeddingRing.png) ![Baby](/img/Baby.png) ![Birthday Cake](/img/BirthdayCake.png) ![SimTale Bathtub](/img/SimTale_Bathtub.png) ![Copper Coin](/img/SimTale_Coin_Copper.png) ![Thorium Coin](/img/SimTale_Coin_Thorium.png) ![Gold Coin](/img/SimTale_Coin_Gold.png) ![Piggy Bank](/img/SimTale_PiggyBank.png)
 
 ## House Blueprint
 

@@ -1000,7 +1000,7 @@ As ferramentas e os itens com receita podem ser craftados em suas respectivas ba
 
 #### Ícones dos Itens
 
-![Teste de Gravidez](wiki/static/img/PregnancyTest.png) ![Projeto de Casa](wiki/static/img/HouseBlueprint.png) ![Livro do Estalajadeiro](wiki/static/img/InnkeepersLedger.png) ![Lupa do Intendente](wiki/static/img/QuartermastersGlass.png) ![Diário do Inspetor](wiki/static/img/InspectorsJournal.png) ![Contrato de Imigração](wiki/static/img/ImmigrationContract.png) ![Sino da Cidade](wiki/static/img/TownBell.png) ![Aliança de Casamento](wiki/static/img/WeddingRing.png) ![Bebê](wiki/static/img/Baby.png) ![Bolo de Aniversário](wiki/static/img/BirthdayCake.png)
+![Teste de Gravidez](wiki/static/img/PregnancyTest.png) ![Projeto de Casa](wiki/static/img/HouseBlueprint.png) ![Livro do Estalajadeiro](wiki/static/img/InnkeepersLedger.png) ![Lupa do Intendente](wiki/static/img/QuartermastersGlass.png) ![Diário do Inspetor](wiki/static/img/InspectorsJournal.png) ![Contrato de Imigração](wiki/static/img/ImmigrationContract.png) ![Sino da Cidade](wiki/static/img/TownBell.png) ![Aliança de Casamento](wiki/static/img/WeddingRing.png) ![Bebê](wiki/static/img/Baby.png) ![Bolo de Aniversário](wiki/static/img/BirthdayCake.png) ![Banheira SimTale](wiki/static/img/SimTale_Bathtub.png)
 
 ### Projeto de Casa (House Blueprint)
 
