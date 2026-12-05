@@ -29,7 +29,7 @@ import com.cookieukw.SimTale.ai.RoutineAIComponent.TaskType;
 import com.cookieukw.SimTale.core.Profession;
 import com.cookieukw.SimTale.core.NeedsHelper;
 import com.cookieukw.SimTale.core.ConstructionSiteComponent;
-import com.hypixel.hytale.server.npc.components.NPCComponent;
+import com.hypixel.hytale.server.npc.entities.NPCEntity;
 
 import org.joml.Vector3d;
 import org.joml.Vector3i;
@@ -611,7 +611,7 @@ final class RoutineSleepHelpers {
 
 
                 
-                NPCComponent npcEntityComponent = store.getComponent(ref, Objects.requireNonNull(NPCComponent.getComponentType()));
+                NPCEntity npcEntityComponent = store.getComponent(ref, Objects.requireNonNull(NPCEntity.getComponentType()));
                 if (npcEntityComponent != null) {
                     StateSupport stateSupport = StateSupport.get(ref, store);
                     stateSupport.setState(ref, "Idle", null, store);

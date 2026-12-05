@@ -15,6 +15,7 @@ import com.hypixel.hytale.component.CommandBuffer;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.component.system.EntityEventSystem;
+import com.hypixel.hytale.logger.HytaleLogger;
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.entity.UUIDComponent;
@@ -51,6 +52,11 @@ import javax.annotation.Nonnull;
  */
 public class BedPlaceBlockEventSystem extends EntityEventSystem<EntityStore, PlaceBlockEvent> {
     private static final SimLog LOGGER = SimLog.forClass(BedPlaceBlockEventSystem.class);
+    /* Unconditional (not gated behind /simtale debug) — temporary, to confirm handle() itself is
+    being invoked at all before chasing anything further downstream.
+    */
+    private static final HytaleLogger RAW_LOGGER = HytaleLogger.forEnclosingClass();
+
     public BedPlaceBlockEventSystem() {
         super(PlaceBlockEvent.class);
     }
@@ -69,6 +75,8 @@ public class BedPlaceBlockEventSystem extends EntityEventSystem<EntityStore, Pla
     public void handle(int index, @Nonnull ArchetypeChunk<EntityStore> chunk,
             @Nonnull Store<EntityStore> store, @Nonnull CommandBuffer<EntityStore> commandBuffer,
             @Nonnull PlaceBlockEvent event) {
+        RAW_LOGGER.atInfo().log("SimTale Debug: BedPlaceBlockEventSystem.handle() fired, targetBlock=" + event.getTargetBlock());
+
         Vector3i pos = event.getTargetBlock();
 
         World world = store.getExternalData().getWorld();

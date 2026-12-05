@@ -28,7 +28,7 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.Universe;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.components.NPCComponent;
+import com.hypixel.hytale.server.npc.entities.NPCEntity;
 import org.joml.Vector3d;
 import org.joml.Vector3i;
 
@@ -200,11 +200,11 @@ public class NPCSocialHelper {
             NPCMovementHelper.clearMoveTarget(targetRef, targetAi);
 
             // Pin leash points so vanilla idle doesn't yank them away
-            NPCComponent myNpcEntity = store.getComponent(ref, Objects.requireNonNull(NPCComponent.getComponentType()));
+            NPCEntity myNpcEntity = store.getComponent(ref, Objects.requireNonNull(NPCEntity.getComponentType()));
             if (myNpcEntity != null) {
                 myNpcEntity.setLeashPoint(new Vector3d(myPos.x, myPos.y, myPos.z));
             }
-            NPCComponent targetNpcEntity = store.getComponent(targetRef, Objects.requireNonNull(NPCComponent.getComponentType()));
+            NPCEntity targetNpcEntity = store.getComponent(targetRef, Objects.requireNonNull(NPCEntity.getComponentType()));
             if (targetNpcEntity != null) {
                 targetNpcEntity.setLeashPoint(new Vector3d(targetPos.x, targetPos.y, targetPos.z));
             }

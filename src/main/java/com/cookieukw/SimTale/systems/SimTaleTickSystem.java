@@ -38,7 +38,7 @@ import com.hypixel.hytale.server.core.universe.Universe;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.components.SpawnMarkerReference;
-import com.hypixel.hytale.server.npc.components.NPCComponent;
+import com.hypixel.hytale.server.npc.entities.NPCEntity;
 import org.checkerframework.checker.nullness.compatqual.NullableDecl;
 import org.joml.Vector3d;
 
@@ -60,7 +60,7 @@ public class SimTaleTickSystem extends EntityTickingSystem<EntityStore> {
     @Override
 
     public Query<EntityStore> getQuery() {
-        return NPCComponent.getComponentType();
+        return NPCEntity.getComponentType();
     }
 
     @Override
@@ -68,7 +68,7 @@ public class SimTaleTickSystem extends EntityTickingSystem<EntityStore> {
                      @Nonnull Store<EntityStore> store, @Nonnull CommandBuffer<EntityStore> commandBuffer) {
 
         SimNPCComponent npc = chunk.getComponent(index, SimTale.SIM_NPC_COMPONENT_TYPE);
-        NPCComponent npcEntity = chunk.getComponent(index, Objects.requireNonNull(NPCComponent.getComponentType()));
+        NPCEntity npcEntity = chunk.getComponent(index, Objects.requireNonNull(NPCEntity.getComponentType()));
         if (npcEntity == null || npcEntity.getRoleName() == null || !npcEntity.getRoleName().startsWith("SimTale_")) {
             return;
         }
