@@ -49,7 +49,7 @@ import com.cookieukw.SimTale.core.WorldUtil;
 import com.hypixel.hytale.server.core.universe.Universe;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import org.joml.Vector3d;
 import com.hypixel.hytale.server.core.entity.entities.player.windows.ContainerWindow;
 import com.hypixel.hytale.server.core.inventory.container.ItemContainer;
@@ -561,8 +561,8 @@ public class NPCInteractionPage extends InteractiveCustomUIPage<String> {
         // --- Child Verification to Hide Flirt Button ---
         boolean isChild = false;
         if (npc.entityRef != null) {
-            NPCEntity npcEntity = 
-                store.getComponent(npc.entityRef, Objects.requireNonNull(NPCEntity.getComponentType()));
+            NPCComponent npcEntity =
+                store.getComponent(npc.entityRef, Objects.requireNonNull(NPCComponent.getComponentType()));
             if (npcEntity != null && npcEntity.getRoleName() != null && npcEntity.getRoleName().toLowerCase().contains("child")) {
                 isChild = true;
             }

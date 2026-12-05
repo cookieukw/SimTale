@@ -284,9 +284,9 @@ public final class VillageManager {
         */
         LongSet trackerChunks = new LongOpenHashSet(chunks);
         world.execute(() -> {
-            for (var player : world.getPlayers()) {
-                if (player != null && player.getWorldMapTracker() != null) {
-                    player.getWorldMapTracker().clearChunks(trackerChunks);
+            for (var playerRef : world.getPlayerRefs()) {
+                if (playerRef != null && playerRef.getWorldMapTracker() != null) {
+                    playerRef.getWorldMapTracker().clearChunks(trackerChunks);
                 }
             }
         });

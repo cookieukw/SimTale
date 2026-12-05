@@ -8,7 +8,6 @@ import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.component.CommandBuffer;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
-import com.hypixel.hytale.logger.HytaleLogger;
 import com.hypixel.hytale.protocol.InteractionState;
 import com.hypixel.hytale.protocol.InteractionType;
 import com.hypixel.hytale.server.core.Message;
@@ -26,8 +25,6 @@ import javax.annotation.Nonnull;
 
 public class SimTaleCheckPregnancyInteraction extends SimpleInstantInteraction {
 
-    private static final HytaleLogger LOGGER = HytaleLogger.forEnclosingClass();
-    
     public static final BuilderCodec<SimTaleCheckPregnancyInteraction> CODEC =
             BuilderCodec.builder(
                     SimTaleCheckPregnancyInteraction.class,
@@ -39,7 +36,6 @@ public class SimTaleCheckPregnancyInteraction extends SimpleInstantInteraction {
 
     @Override
     protected void firstRun(@Nonnull InteractionType type, @Nonnull InteractionContext context, @Nonnull CooldownHandler cooldownHandler) {
-        LOGGER.atInfo().log("SimTale Debug: SimTaleCheckPregnancyInteraction firstRun executed!");
         Ref<EntityStore> playerRef = context.getEntity();
         CommandBuffer<EntityStore> commandBuffer = context.getCommandBuffer();
         

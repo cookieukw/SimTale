@@ -6,6 +6,7 @@ import com.cookieukw.SimTale.systems.SimNpcPlayerListHelper;
 import com.cookieukw.SimTale.systems.SimTaleMarkerProvider;
 import com.hypixel.hytale.server.core.universe.Universe;
 import com.hypixel.hytale.server.core.universe.world.World;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.cookieukw.SimTale.ai.AiConfig;
 import com.cookieukw.SimTale.ai.AiConfigManager;
 import com.cookieukw.SimTale.config.SimTaleConfigManager;
@@ -65,7 +66,7 @@ import com.hypixel.hytale.server.core.plugin.JavaPlugin;
 import com.hypixel.hytale.server.core.plugin.JavaPluginInit;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.interactions.UseNPCInteraction;
-import com.hypixel.hytale.protocol.packets.interaction.DismountNPC;
+import com.hypixel.hytale.protocol.packets.interaction.Dismount;
 import com.hypixel.hytale.server.core.io.adapter.PacketAdapters;
 import com.hypixel.hytale.server.core.io.adapter.PacketFilter;
 import com.hypixel.hytale.server.core.io.adapter.PlayerPacketWatcher;
@@ -325,7 +326,12 @@ public class SimTale extends JavaPlugin {
 
         this.getEventRegistry().registerGlobal(EntityRemoveEvent.class, event -> {
             if (event == null || event.getEntity() == null) return;
-            UUID entityUuid = event.getEntity().getUuid();
+            Ref<EntityStore> entityRef = event.getEntity().getReference();
+            if (entityRef == null || !entityRef.isValid()) return;
+            UUIDComponent uuidComponent = entityRef.getStore().getComponent(
+                    entityRef, UUIDComponent.getComponentType());
+            if (uuidComponent == null) return;
+            UUID entityUuid = uuidComponent.getUuid();
             if (entityUuid == null) return;
 
             SimNPCComponent removed = findNpc(entityUuid);
@@ -334,7 +340,7 @@ public class SimTale extends JavaPlugin {
                 boolean worldStillActive = removedWorld != null && removedWorld.getPlayerCount() > 0;
 
                 RoutineAIComponent removedAi = null;
-                Ref<EntityStore> removedRef = event.getEntity().getReference();
+                Ref<EntityStore> removedRef = entityRef;
                 if (removedRef != null && removedRef.isValid()) {
                     removedAi = removedRef.getStore().getComponent(removedRef, ROUTINE_AI_COMPONENT_TYPE);
                 }
@@ -374,10 +380,10 @@ public class SimTale extends JavaPlugin {
         SimTaleItemRegistry.init();
 
         /* Getting out of the Calhambeque: the client answers jump / the dismount key with a
-        DismountNPC packet, which the engine's own handler ignores for our cars (see
+        Dismount packet, which the engine's own handler ignores for our cars (see
         CalhambequeManager). Watching it here is what lets the player leave the car. */
         carDismountWatcher = PacketAdapters.registerInbound((PlayerPacketWatcher) (playerRef, packet) -> {
-            if (packet instanceof DismountNPC) {
+            if (packet instanceof Dismount) {
                 CalhambequeManager.onClientDismount(playerRef);
             }
         });
