@@ -1,13 +1,12 @@
 name: Wiki
 
-# Builds the Docusaurus wiki and publishes it to GitHub Pages.
+# Builds the Docusaurus wiki as a CI validation.
 #
 # Fires on changes under wiki/, and also on README.md/CURSEFORGE.md (EN and PT-BR) — those mirror
 # large chunks of the wiki by hand (jobs-and-hobbies' trigger-item table is one example), and they
 # have drifted out of sync with the real code before. Re-publishing the site on a README-only
-# change doesn't change the built output, but keeps the deploy timestamp/history a signal that the
-# docs were actually touched. The manual trigger is there for the first run and for re-publishing
-# after changing repository settings, which does not touch any file.
+# change doesn't change the built output, but still verifies that the documentation remains valid.
+# The manual trigger is useful for checking the build after dependency or configuration changes.
 on:
   push:
     branches: [main]
@@ -20,16 +19,13 @@ on:
       - 'CURSEFORGE-pt-BR.md'
   workflow_dispatch:
 
-# Pages needs these; the default GITHUB_TOKEN has neither.
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
-# A second push while the first is still deploying should win, not queue behind it.
+# A second push while the first build is running should replace the older build.
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: wiki-build
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -57,19 +53,3 @@ jobs:
       - run: pnpm install --frozen-lockfile --ignore-workspace
 
       - run: pnpm --ignore-workspace build
-
-      - uses: actions/configure-pages@v5
-
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: wiki/build
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
