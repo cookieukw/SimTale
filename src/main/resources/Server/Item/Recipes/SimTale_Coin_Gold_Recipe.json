@@ -7,7 +7,7 @@
   ],
   "PrimaryOutput": {
     "ItemId": "SimTale_Coin_Gold",
-    "Quantity": 100
+      "Quantity": 10
   },
   "BenchRequirement": [
     {

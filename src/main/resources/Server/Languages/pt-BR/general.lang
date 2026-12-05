@@ -224,3 +224,5 @@ item.simtale_coin_gold.name = Moeda de Ouro
 item.simtale_coin_gold.description = Uma moeda de ouro, vale 100 moedas de tório.
 item.simtale_piggy_bank.name = Porquinho
 item.simtale_piggy_bank.description = Guarda moedas e deixa o mercador descontar das suas economias.
+item.simtale_guide.name = Guia SimTale
+item.simtale_guide.description = Um guia prático para a vila do SimTale.

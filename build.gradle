@@ -130,6 +130,22 @@ tasks.register('checkLocalesStrict', Exec) {
     commandLine 'python3', script.absolutePath, '--strict'
 }
 
+tasks.register('checkItemAssets', Exec) {
+    group = 'verification'
+    description = 'Valida assets e traducoes declarados pelos itens'
+    def script = file("$projectDir/tools/check_item_assets.py")
+    onlyIf { script.exists() }
+    commandLine 'python3', script.absolutePath
+}
+
+tasks.register('checkEconomy', Exec) {
+    group = 'verification'
+    description = 'Valida as conversoes sem perda de barras e moedas'
+    def script = file("$projectDir/tools/check_economy.py")
+    onlyIf { script.exists() }
+    commandLine 'python3', script.absolutePath
+}
+
 tasks.register('syncCosmetics') {
     doLast {
         def localProps = new Properties()
@@ -180,6 +196,8 @@ tasks.named('processResources') {
     dependsOn 'syncCosmetics'
     dependsOn 'checkUi'
     dependsOn 'checkLocales'
+    dependsOn 'checkItemAssets'
+    dependsOn 'checkEconomy'
 }
 
 tasks.register('deploy') {

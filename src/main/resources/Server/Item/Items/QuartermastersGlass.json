@@ -1,7 +1,7 @@
 {
   "TranslationProperties": {
-    "Name": "general.item.quartermasters_glass.name",
-    "Description": "general.item.quartermasters_glass.description"
+    "Name": "item.quartermasters_glass.name",
+    "Description": "item.quartermasters_glass.description"
   },
   "Icon": "Icons/Items/QuartermastersGlass.png",
   "Model": "Resources/QuartermastersGlass/QuartermastersGlass.blockymodel",
@@ -11,5 +11,17 @@
   "MaxStack": 1,
   "Interactions": {
     "Secondary": "RuneCore_GenericItemUse"
+  },
+  "IconProperties": {
+    "Scale": 0.9,
+    "Rotation": [
+      22.5,
+      45,
+      22.5
+    ],
+    "Translation": [
+      -2,
+      0
+    ]
   }
 }

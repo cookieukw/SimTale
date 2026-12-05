@@ -1,7 +1,7 @@
 {
   "TranslationProperties": {
-    "Name": "general.item.pregnancy_test.name",
-    "Description": "general.item.pregnancy_test.description"
+    "Name": "item.pregnancy_test.name",
+    "Description": "item.pregnancy_test.description"
   },
   "Icon": "Icons/Items/PregnancyTest.png",
   "Model": "Resources/PregnancyTest/PregnancyTest.blockymodel",
@@ -11,5 +11,17 @@
   "MaxStack": 10,
   "Interactions": {
     "Secondary": "SimTale_CheckPregnancy"
+  },
+  "IconProperties": {
+    "Scale": 1.6,
+    "Rotation": [
+      22.5,
+      45,
+      22.5
+    ],
+    "Translation": [
+      0,
+      0
+    ]
   }
 }
