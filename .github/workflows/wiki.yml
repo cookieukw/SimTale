@@ -52,9 +52,11 @@ jobs:
 
       # Frozen lockfile on purpose: a wiki that builds in CI but not locally, or the reverse, is a
       # slow problem to notice.
-      - run: pnpm install --frozen-lockfile
+      # The repository root has its own pnpm configuration, while the wiki keeps an independent
+      # lockfile. Ignore the root workspace so this job installs and builds the wiki only.
+      - run: pnpm install --frozen-lockfile --ignore-workspace
 
-      - run: pnpm build
+      - run: pnpm --ignore-workspace build
 
       - uses: actions/configure-pages@v5
 
