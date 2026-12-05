@@ -29,7 +29,7 @@ import com.cookieukw.SimTale.ai.RoutineAIComponent.TaskType;
 import com.cookieukw.SimTale.core.Profession;
 import com.cookieukw.SimTale.core.NeedsHelper;
 import com.cookieukw.SimTale.core.ConstructionSiteComponent;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 
 import org.joml.Vector3d;
 import org.joml.Vector3i;
@@ -337,7 +337,11 @@ final class RoutineSleepHelpers {
                 return true;
             }
 
-            Vector3i bedPos = new Vector3i(npc.bedLocation.x, npc.bedLocation.y, npc.bedLocation.z);
+            /* Persisted saves from before furniture anchors were normalized may point at one of
+             * the bed's filler blocks. Resolve it before choosing an approach side; otherwise the
+             * nearest "side" can be a wall or the lateral edge of the room. */
+            Vector3i storedBedPos = new Vector3i(npc.bedLocation.x, npc.bedLocation.y, npc.bedLocation.z);
+            Vector3i bedPos = FurnitureAnchorHelper.anchorOf(world, storedBedPos);
 
             // Validate bed still exists by checking the actual world block, and self-heal BedRegistry if missing
             Ref<ChunkStore> bedSecRef = world.getChunkStore().getChunkSectionReferenceAtBlock(bedPos.x, bedPos.y, bedPos.z);
@@ -536,27 +540,14 @@ final class RoutineSleepHelpers {
                 return true;
             }
 
-            /* Shelter uses the sleep pose/mount, but must not run the ordinary daytime wake rule.
-            Otherwise every alarm cycle gets stuck in MOVING_TO_BED -> SLEEPING -> WAKING ->
-            civilian evacuation, making the NPC visibly pop upright on the mattress. Check for the
-            threat on the same staggered cadence as the guard scan; once the hostile leaves, normal
-            sleep completion/waking resumes. */
+            boolean sleepPeriodClosed = !NPCSleepHelper.isSleepPeriod(npc, world);
+
             if (ai.shelteringFromHostiles) {
-                if (NPCGuardHelper.shouldPollHostileThreat(npc, world.getTick())) {
-                    TransformComponent transform = store.getComponent(ref, TransformComponent.getComponentType());
-                    if (transform == null || !NPCGuardHelper.hasHostileThreat(
-                            npc, transform.getPosition(), world, store)) {
-                        ai.shelteringFromHostiles = false;
-                        RoutineAISystem.LOGGER.info("[SimTale] NPC '{}' left shelter; no hostile remains nearby",
-                                npc.name);
-                    }
-                }
-                if (ai.shelteringFromHostiles) {
-                    if (world.getTick() % 40 == 0) {
-                        NPCMovementHelper.setSleepingState(ref, store, commandBuffer, true);
-                    }
-                    return true;
-                }
+                /* Legacy saves may still contain a sleeping task plus the old alarm flag. The
+                 * civilian-defense pass now converts that combination to MOVING_TO_SHELTER or
+                 * FLEEING_TO_GUARD before this method runs; never let the old flag create a
+                 * permanent bed shelter if it survives one extra tick. */
+                ai.shelteringFromHostiles = false;
             }
 
             NeedsHelper.setNeed(store, npc.entityRef, NeedsHelper.ENERGY_ID, Math.min(100f, NeedsHelper.getNeed(store, npc.entityRef, NeedsHelper.ENERGY_ID) + 0.045f));
@@ -583,7 +574,6 @@ final class RoutineSleepHelpers {
             otherwise it would pop out of bed in the middle of the night as soon as energy
             filled up. An exhaustion nap still ends on the old rule.
             */
-            boolean sleepPeriodClosed = !NPCSleepHelper.isSleepPeriod(npc, world);
             boolean doneSleeping;
             if (ai.sleepingOnSchedule) {
                 doneSleeping = sleepPeriodClosed;
@@ -621,7 +611,7 @@ final class RoutineSleepHelpers {
 
 
                 
-                NPCEntity npcEntityComponent = store.getComponent(ref, Objects.requireNonNull(NPCEntity.getComponentType()));
+                NPCComponent npcEntityComponent = store.getComponent(ref, Objects.requireNonNull(NPCComponent.getComponentType()));
                 if (npcEntityComponent != null) {
                     StateSupport stateSupport = StateSupport.get(ref, store);
                     stateSupport.setState(ref, "Idle", null, store);

@@ -19,11 +19,14 @@ import com.hypixel.hytale.logger.HytaleLogger;
 import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.modules.entity.component.PersistentDisplayName;
+import com.hypixel.hytale.server.core.modules.entity.component.PersistentModel;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.hypixel.hytale.server.core.asset.type.model.config.Model.ModelReference;
 import com.cookieukw.SimTale.systems.BedRegistry;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -274,6 +277,21 @@ public class SimNPCPersistence {
         data.jobsCompleted = component.jobsCompleted;
         data.deathCause = component.lastDamageCause;
 
+        /* A role id is not enough to reconstruct a resident's appearance after respawn: the
+         * generated role contains the face, hair and skin variant. Keep the actual model reference
+         * and its attachments alongside the social record. */
+        if (component.entityRef != null && component.entityRef.isValid()) {
+            PersistentModel persistentModel = component.entityRef.getStore().getComponent(
+                    component.entityRef, PersistentModel.getComponentType());
+            if (persistentModel != null && persistentModel.getModelReference() != null) {
+                ModelReference model = persistentModel.getModelReference();
+                data.modelAssetId = model.getModelAssetId();
+                data.modelScale = model.getScale() > 0.0f ? model.getScale() : 1.0f;
+                data.modelAttachments = model.getRandomAttachmentIds() != null
+                        ? new HashMap<>(model.getRandomAttachmentIds()) : new HashMap<>();
+            }
+        }
+
         /* Needs live in EntityStatMap, not in the component. Snapshot them here so they survive
         even when the engine does not carry the stat map across a restart. If the live ref is
         unavailable (a detached component used by a command), keep the snapshot already loaded
@@ -285,6 +303,24 @@ public class SimNPCPersistence {
         }
 
         worldShell().core(SimNPCData.class).preserve(component.entityId.toString(), data);
+    }
+
+    /**
+     * Reapplies visual fields after a revival's structural model write has landed. The normal
+     * component save can run before {@code applyModel} executes on the world thread, so the
+     * archived visual identity gets a small dedicated write instead of being overwritten by the
+     * freshly rolled fallback model.
+     */
+    public static void saveVisualData(UUID entityId, String modelAssetId, float modelScale,
+                                      Map<String, String> modelAttachments) {
+        if (entityId == null || modelAssetId == null || modelAssetId.isBlank()) return;
+        SimNPCData data = loadData(entityId);
+        if (data == null) return;
+        data.modelAssetId = modelAssetId;
+        data.modelScale = modelScale > 0.0f ? modelScale : 1.0f;
+        data.modelAttachments = modelAttachments != null
+                ? new HashMap<>(modelAttachments) : new HashMap<>();
+        saveData(data);
     }
 
     public static void loadNPC(SimNPCComponent component) {

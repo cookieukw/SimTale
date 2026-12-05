@@ -26,6 +26,9 @@ During instantiation, each NPC is assigned randomized properties for personality
 ## What an NPC does on its own
 
 - **Sleeps at night.** When night falls, it drops whatever it is doing and heads for its own bed. NPCs with the "Lazy" trait go to sleep earlier (when energy drops below 60). Guards run the opposite shift: awake at night, asleep during the day.
+- **Responds to danger.** When a hostile is detected, ordinary residents go inside their own home
+  without going to bed. If the hostile gets close enough to pursue them, they leave and run to the
+  nearest available guard.
 - **Eats when hungry.** Looks for food in the chests of the house it lives in (within a 24-block radius), and picks the best one: cooked food beats raw meat, and it avoids what it hates.
 - **Lives in a house.** Claims a bed and treats that place as its own. 
 - **Belongs to a village.** Houses built near each other form one, worked out from the buildings themselves. NPCs without a house stay near the village center instead of wandering off.

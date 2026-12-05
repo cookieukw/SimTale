@@ -223,3 +223,5 @@ item.simtale_coin_gold.name = Gold Coin
 item.simtale_coin_gold.description = A gold coin, worth 100 thorium coins.
 item.simtale_piggy_bank.name = Piggy Bank
 item.simtale_piggy_bank.description = Stores coins and lets merchants draw from your savings.
+item.simtale_guide.name = SimTale Guide
+item.simtale_guide.description = A practical guide to the SimTale village.

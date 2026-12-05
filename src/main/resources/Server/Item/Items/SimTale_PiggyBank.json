@@ -1,7 +1,7 @@
 {
   "TranslationProperties": {
-    "Name": "general.item.simtale_piggy_bank.name",
-    "Description": "general.item.simtale_piggy_bank.description"
+    "Name": "item.simtale_piggy_bank.name",
+    "Description": "item.simtale_piggy_bank.description"
   },
   "Icon": "Icons/Items/SimTale_PiggyBank.png",
   "Model": "Resources/SimTale_PiggyBank/SimTale_PiggyBank.blockymodel",

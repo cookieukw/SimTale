@@ -1,7 +1,7 @@
 {
   "TranslationProperties": {
-    "Name": "general.item.immigration_contract.name",
-    "Description": "general.item.immigration_contract.description"
+    "Name": "item.immigration_contract.name",
+    "Description": "item.immigration_contract.description"
   },
   "Icon": "Icons/Items/ImmigrationContract.png",
   "Model": "Resources/ImmigrationContract/ImmigrationContract.blockymodel",
@@ -12,5 +12,17 @@
   "Consumable": true,
   "Interactions": {
     "Secondary": "RuneCore_GenericItemUse"
+  },
+  "IconProperties": {
+    "Scale": 0.8,
+    "Rotation": [
+      22.5,
+      306,
+      22.5
+    ],
+    "Translation": [
+      0,
+      0
+    ]
   }
 }

@@ -132,6 +132,20 @@ public final class SimNPCRevival {
         SimNPCPersistence.applyArchivedData(npc, data);
         data.bedLocation = oldBed;
 
+        /* Normal residents used to have their visual variant only in Hytale's entity model, not
+         * in SimTaleData. Restore it when available; old records safely keep the freshly selected
+         * fallback and acquire persistence on their next save. */
+        if (data.modelAssetId != null && !data.modelAssetId.isBlank()) {
+            float visualScale = data.modelScale > 0.0f ? data.modelScale : 1.0f;
+            SimNPCFactory.applyModel(store, ref, data.modelAssetId, visualScale, data.modelAttachments);
+            UUID visualId = newId;
+            World visualWorld = world;
+            if (visualWorld != null) {
+                visualWorld.execute(() -> SimNPCPersistence.saveVisualData(
+                        visualId, data.modelAssetId, visualScale, data.modelAttachments));
+            }
+        }
+
         if (growth != null) {
             FamilyBonds.linkToFamily(npc, growth);
             LifecycleManager.applyVisualScale(ref, growth.currentScale);

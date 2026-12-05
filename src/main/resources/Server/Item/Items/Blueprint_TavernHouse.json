@@ -6,7 +6,6 @@
   "Categories": [
     "Blocks.Deco"
   ],
-  "Icon": "Icons/ItemsGenerated/Furniture_InConstruction_Sign.png",
   "BlockType": {
     "BlockParticleSetId": "Wood",
     "BlockSoundSetId": "Wood",

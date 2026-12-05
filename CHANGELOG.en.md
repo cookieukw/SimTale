@@ -1,5 +1,49 @@
 # Changelog
 
+## Next release — since 1.5.0
+
+### NPCs, appearance and revival
+
+- NPC visual identity is now persisted with its model, scale and attachments, preventing a revival
+  from rolling a different appearance when those fields are available.
+- Revival now reapplies the stored appearance after the replacement entity receives its structural
+  UUID.
+- Non-farmer NPCs found standing on crops are moved to a safe adjacent block without changing the
+  revival's initial height.
+- Hytale population markers are continuously removed from SimTale NPCs, preventing despawns caused
+  by the native spawn lifecycle.
+
+### Village defense and sleep
+
+- Ordinary residents no longer sleep in their beds during a hostile alarm: they walk to the
+  interior side of their own house and remain sheltered without mounting the bed.
+- If the hostile gets close enough to pursue the resident, the resident leaves the house and runs
+  to the nearest available guard instead of locking the monster inside the home.
+- Clock-jump wake-up is no longer blocked by a stale shelter state.
+- Bed and furniture navigation now prefers a recorded interior position, preventing NPCs from
+  approaching furniture from outside a house wall.
+
+### Economy, items and stability
+
+- Bar and coin recipes are now lossless: Copper and Thorium Bars become 100 coins of their metal,
+  Gold Bars become 10 Gold Coins, and the reverse recipes return the corresponding bar.
+- Updated item models, icons, translations and scales for the current pre-release API, including
+  the Piggy Bank interface.
+- Updated compatibility with the current pre-release API for NPC components, dismounting, UUID
+  lookup and child carrying.
+- Added automated validation for item assets, translations and economy conversions.
+
+## [1.5.0] — 2026-11-20
+
+- Added the SimTale Guide as an interactive book with chapters, navigation, translations and page
+  open, close and turn sound effects.
+- Updated the Inspector's Journal, Pregnancy Test, Quartermaster's Glass and Innkeeper's Ledger
+  models.
+- Rebuilt the Piggy Bank, its texture and the coin icons.
+- The Piggy Bank now requires 1,000 Gold Coins, 25 Gold Bars, 4 Softwood Planks and 2 Copper Bars.
+- Corrected the House Blueprint recipe and documentation to use Old Scroll instead of the
+  non-craftable map.
+
 ## [1.4.2] — 2026-11-19
 
 - Fixed a `PlumbobSystem` crash when entering the Forgotten Temple or switching worlds: cached
@@ -161,9 +205,9 @@ while the travelling merchant was being developed; its changes ship here.
 - Added `SimTale_Coin` (copper), `SimTale_Coin_Thorium` and `SimTale_Coin_Gold`, with 3D models
   and icons. One hundred copper coins equal one thorium coin; one hundred thorium coins equal one
   gold coin.
-- Bar conversion recipes: one copper bar becomes 100 copper coins, one thorium bar becomes 100
-  thorium coins, and one gold bar becomes 100 gold coins. The exchange recipes turn 100 copper
-  into one thorium and 100 thorium into one gold.
+- Bar conversion recipes are lossless: one copper bar becomes 100 copper coins, one thorium bar
+  becomes 100 thorium coins, and one gold bar becomes 10 gold coins. The reverse recipes return
+  100 copper, 100 thorium or 10 gold coins to their respective bars.
 - Added the Piggy Bank item and its deposit screen. Coins deposited there are used automatically
   by the merchant when the inventory does not carry enough, and sale proceeds overflow into
   savings when the inventory is full.

@@ -11,7 +11,7 @@ title: Persistence
 |---|---|---|
 | ECS codec on `SimNPCComponent` | `EntityId` and `Name` only | — |
 | Entity `EntityStatMap` | Live needs, when the engine carries it across a restart | Fallback below |
-| Caskara, shell `simtale` | Personality, relationships, family, house, job and a **needs snapshot** | Everything else |
+| Caskara, shell `simtale` | Personality, relationships, family, house, job, visual identity and a **needs snapshot** | Everything else |
 
 Anything not in the codec and not in the Caskara record is gone on reload.
 
@@ -110,6 +110,11 @@ a new place that holds one, add it to `remapReferences` in the same commit.
 
 The bed is deliberately excluded from the restore and handled afterwards: it is reclaimed only if it
 still exists and is still free, so a revival never evicts whoever moved in while she was dead.
+
+A identidade visual é restaurada separadamente do registro social. `SimNPCData` guarda o ID do
+modelo, a escala e o mapa de attachments aleatórios, e o revival reaplica esses campos depois que
+a nova entidade é criada. Registros antigos sem esses campos mantêm a aparência fallback existente e
+recebem os dados visuais no próximo salvamento em jogo.
 
 ## No migration
 

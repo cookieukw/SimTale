@@ -48,8 +48,9 @@ public final class SimTaleGuidePage extends InteractiveCustomUIPage<String> {
             playedOpenSound = true;
             playSound("SimTale/GuideBookOpen", playerRef, store);
         }
-        cmd.set("#Previous.Visible", page > 0);
-        cmd.set("#Next.Visible", page < LAST_PAGE);
+        cmd.set("#Previous.Disabled", page == 0);
+        cmd.set("#Next.Disabled", page == LAST_PAGE);
+        cmd.set("#LeftFolio.TextSpans", Message.raw(String.format("%02d", page * 2 + 1)));
         events.addEventBinding(CustomUIEventBindingType.Activating, "#Previous",
                 new EventData().append("action", "previous"), false);
         events.addEventBinding(CustomUIEventBindingType.Activating, "#Next",

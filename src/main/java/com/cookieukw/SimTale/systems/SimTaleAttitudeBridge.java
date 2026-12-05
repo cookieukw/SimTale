@@ -10,7 +10,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.blackboard.Blackboard;
 import com.hypixel.hytale.server.npc.blackboard.view.attitude.AttitudeView;
 import com.hypixel.hytale.server.npc.blackboard.view.attitude.IAttitudeProvider;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.support.WorldSupport;
 
 import java.util.Collections;
@@ -66,7 +66,7 @@ public final class SimTaleAttitudeBridge {
 
         // SimTale NPCs should not become hostile to each other through this bridge.
         if (accessor.getComponent(attackerRef, SimTale.SIM_NPC_COMPONENT_TYPE) != null
-                || accessor.getComponent(attackerRef, NPCEntity.getComponentType()) == null) {
+                || accessor.getComponent(attackerRef, NPCComponent.getComponentType()) == null) {
             return null;
         }
 

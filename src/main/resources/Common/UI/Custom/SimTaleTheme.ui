@@ -80,6 +80,7 @@ $Game = "Common.ui";
 
 // ---------------------------------------------------------------- button tints
 @BtnTintPrimary     = #C29654; // Warm Antique Gold
+@BtnTintDeposit     = #7D5A2C; // Darker gold for readable deposit text
 @BtnTintSecondary   = #4A5D73; // Muted Steel / Slate
 @BtnTintTertiary    = #26303D; // Dark Iron / Slate
 @BtnTintDestructive = #9E372E; // Muted Crimson / Danger
@@ -102,6 +103,14 @@ $Game = "Common.ui";
   Default:  (Background: (TexturePath: "Common/Buttons/Primary_Square.png", Border: 12, Color: @BtnTintPrimary)),
   Hovered:  (Background: (TexturePath: "Common/Buttons/Primary_Square_Hovered.png", Border: 12, Color: @BtnTintPrimary)),
   Pressed:  (Background: (TexturePath: "Common/Buttons/Primary_Square_Pressed.png", Border: 12, Color: @BtnTintPrimary)),
+  Disabled: (Background: (TexturePath: "Common/Buttons/Disabled.png", Border: 12)),
+  Sounds: $Game.@ButtonSounds,
+);
+
+@BtnDeposit = ButtonStyle(
+  Default:  (Background: (TexturePath: "Common/Buttons/Primary_Square.png", Border: 12, Color: @BtnTintDeposit)),
+  Hovered:  (Background: (TexturePath: "Common/Buttons/Primary_Square_Hovered.png", Border: 12, Color: @BtnTintDeposit)),
+  Pressed:  (Background: (TexturePath: "Common/Buttons/Primary_Square_Pressed.png", Border: 12, Color: @BtnTintDeposit)),
   Disabled: (Background: (TexturePath: "Common/Buttons/Disabled.png", Border: 12)),
   Sounds: $Game.@ButtonSounds,
 );

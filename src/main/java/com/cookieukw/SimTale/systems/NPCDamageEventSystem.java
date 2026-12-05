@@ -32,7 +32,7 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.Universe;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import org.joml.Vector3d;
 
 import javax.annotation.Nonnull;
@@ -71,7 +71,7 @@ public class NPCDamageEventSystem extends DamageEventSystem {
             return;
         }
 
-        DamageCause cause = event.getCause();
+        DamageCause cause = DamageCause.getAssetMap().getAsset(event.getDamageCauseIndex());
         String causeId = cause != null && cause.getId() != null ? cause.getId() : "";
 
         /* Suffocation and drowning are pathfinding accidents, not combat. Left alone they dealt
@@ -242,7 +242,7 @@ public class NPCDamageEventSystem extends DamageEventSystem {
                     if (!name.isBlank()) return "por " + name;
                 }
 
-                NPCEntity npcEntity = store.getComponent(attackerRef, NPCEntity.getComponentType());
+                NPCComponent npcEntity = store.getComponent(attackerRef, NPCComponent.getComponentType());
                 if (npcEntity != null && npcEntity.getRoleName() != null && !npcEntity.getRoleName().isBlank()) {
                     return "por " + npcEntity.getRoleName().replace('_', ' ');
                 }

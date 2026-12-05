@@ -16,6 +16,7 @@ RoutineAISystem (tick per NPC)
     ├── NPCWorkHelper    → MOVING_TO_WORK, FARMING, HUNTING, FISHING, CHOPPING, EXPEDITION, PLANTING, MOVING_TO_DEPOSIT, MOVING_TO_SEEDS
     ├── NPCSocialHelper  → MOVING_TO_SOCIALIZE, SOCIALIZING, WANDERING
     ├── NPCLeisureHelper → FINDING_LEISURE, MOVING_TO_LEISURE, DOING_HOBBY
+    ├── NPCGuardHelper   → MOVING_TO_FIGHT, FIGHTING, MOVING_TO_SHELTER, SHELTERING, FLEEING_TO_GUARD
     └── (inline)         → FINDING_BATH, MOVING_TO_BATH, BATHING, FINDING_CONSTRUCTION, MOVING_TO_CONSTRUCTION, BUILDING
 ```
 
@@ -23,7 +24,7 @@ Query: `SimTale.SIM_NPC_COMPONENT_TYPE`.
 
 ## Interrupts
 
-Two conditions can drop whatever the NPC is doing.
+Three conditions can drop whatever the NPC is doing.
 
 ### Sleep
 
@@ -48,6 +49,14 @@ not fight the night schedule: a hungry NPC goes to bed and eats after waking. `/
 is the exception — `forcedByDebug` survives for the whole feeding chain
 (`FINDING_FOOD`/`MOVING_TO_FOOD`/`EATING`), so the sleep interrupt cannot pull her away mid-walk.
 Every other forced debug task still clears the flag on the next tick.
+
+### Hostile defense
+
+`NPCGuardHelper` roda antes dos handlers normais de sono e ociosidade. Um alarme civil entra em
+`MOVING_TO_SHELTER` e depois `SHELTERING`, estados separados dos estados de cama que não montam o
+NPC. Se o hostil estiver perto o suficiente para perseguir o morador, a tarefa muda para
+`FLEEING_TO_GUARD` e segue o guarda disponível mais próximo. Guardas continuam usando
+`MOVING_TO_FIGHT`/`FIGHTING`.
 
 ## Three guards every interrupt (and heavy search) needs
 

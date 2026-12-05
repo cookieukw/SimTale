@@ -65,6 +65,11 @@ esqueletos, zumbis, ghouls, wraiths, lobisomens, hounds desbotados, cavaleiros d
 **trorks**, goblins, scaraks, outlanders, hederas e fen stalkers. Guardas ocupados, dormindo ou em outra tarefa são ignorados, para
 um guarda mais próximo mas indisponível não gastar uma das duas vagas de resposta.
 
+Moradores comuns usam o alarme de outra forma: vão para o lado interno da própria casa e ficam ali
+sem dormir. Se o hostil se aproximar o suficiente para persegui-los, eles saem e correm para o
+guarda disponível mais próximo. Eles não lutam contra o bicho nem permanecem na cama enquanto ele
+está dentro da casa.
+
 Um arco ou besta continua tornando o NPC um **Caçador**, não um Guarda — essa checagem roda
 primeiro, então nada mudou para o Caçador.
 

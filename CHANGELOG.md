@@ -1,5 +1,51 @@
 # Changelog
 
+## Próxima versão — desde a 1.5.0
+
+### NPCs, aparência e revival
+
+- A aparência visual dos NPCs agora é persistida com modelo, escala e attachments, evitando que um
+  revival sorteie uma aparência diferente quando esses dados já estão disponíveis.
+- Corrigida a restauração de aparência durante o revival, inclusive quando a nova entidade recebe
+  um UUID estrutural diferente.
+- NPCs que ficam presos sobre plantações, sem serem fazendeiros trabalhando, são movidos para um
+  bloco adjacente seguro sem alterar a altura inicial do revival.
+- Marcadores de população do Hytale são removidos continuamente dos NPCs do SimTale, evitando
+  desaparecimentos causados pelo ciclo nativo de spawn.
+
+### Defesa da vila e sono
+
+- Moradores comuns não dormem mais na cama durante um alarme de hostis: eles caminham para o lado
+  interno da própria casa e permanecem abrigados sem montar na cama.
+- Se o hostil se aproximar o suficiente para perseguir o morador, ele sai da casa e corre para o
+  guarda disponível mais próximo, evitando ficar trancado com o monstro dentro da residência.
+- O despertar por mudança de horário não fica mais bloqueado por um estado antigo de abrigo.
+- O caminho até camas e móveis prefere uma posição registrada no interior da casa, evitando que o
+  NPC tente chegar pelo lado de fora da parede.
+
+### Economia, itens e estabilidade
+
+- Corrigidas as receitas de barras e moedas para conversões sem perda: barras de cobre e tório
+  viram 100 moedas do metal; uma barra de ouro vira 10 moedas de ouro; as conversões inversas
+  retornam a barra correspondente.
+- Atualizados modelos, ícones, traduções e escalas de itens para a API atual da pre-release,
+  incluindo a interface do Porquinho.
+- Corrigida a compatibilidade com a API pre-release atual para componentes de NPC, desmontagem,
+  carregamento de UUID e transporte de crianças.
+- Adicionadas validações automatizadas para assets de itens, traduções e conversões da economia.
+
+## [1.5.0] — 2026-11-20
+
+- Adicionado o Guia do SimTale como livro interativo com capítulos, navegação, traduções e efeitos
+  sonoros de abertura, fechamento e troca de páginas.
+- Atualizados os modelos de ferramentas: Diário do Inspetor, Teste de Gravidez, Lupa do Intendente
+  e Livro do Estalajadeiro.
+- Reformulados o Porquinho, suas texturas e ícones de moedas.
+- O Porquinho agora exige 1.000 moedas de ouro, 25 barras de ouro, 4 tábuas de madeira macia e
+  2 barras de cobre.
+- Corrigidas as receitas e a documentação do Projeto de Casa para usar Pergaminho Antigo em vez
+  do mapa não craftável.
+
 ## [1.4.2] — 2026-11-19
 
 - Corrigido um crash no `PlumbobSystem` ao entrar no Forgotten Temple ou trocar de mundo: o cristal
@@ -166,9 +212,10 @@ usado durante o desenvolvimento do mercador viajante; as mudanças dela estão i
 - Adicionadas `SimTale_Coin` (cobre), `SimTale_Coin_Thorium` e `SimTale_Coin_Gold`, com modelos 3D
   e ícones. Cem moedas de cobre equivalem a uma moeda de tório; cem moedas de tório equivalem a
   uma moeda de ouro.
-- Receitas de conversão de barras: uma barra de cobre vira 100 moedas de cobre, uma barra de tório
-  vira 100 moedas de tório e uma barra de ouro vira 100 moedas de ouro. As receitas de troca
-  convertem 100 moedas de cobre em uma de tório e 100 de tório em uma de ouro.
+- As receitas de conversão de barras não têm perda: uma barra de cobre vira 100 moedas de cobre,
+  uma barra de tório vira 100 moedas de tório e uma barra de ouro vira 10 moedas de ouro. As
+  receitas inversas devolvem 100 moedas de cobre, 100 de tório ou 10 de ouro para suas respectivas
+  barras.
 - Adicionado o item Porquinho e sua tela de depósito/saque. As moedas guardadas são usadas
   automaticamente pelo mercador quando o inventário não tem o suficiente, e o troco de vendas
   transborda para a poupança quando o inventário está cheio.

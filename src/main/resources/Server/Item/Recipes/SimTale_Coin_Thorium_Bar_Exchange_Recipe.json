@@ -1,0 +1,22 @@
+{
+  "Input": [
+    {
+      "ItemId": "SimTale_Coin_Thorium",
+      "Quantity": 100
+    }
+  ],
+  "PrimaryOutput": {
+    "ItemId": "Ingredient_Bar_Thorium",
+    "Quantity": 1
+  },
+  "BenchRequirement": [
+    {
+      "Id": "Workbench",
+      "Type": "Crafting",
+      "Categories": [
+        "Workbench_Tools"
+      ]
+    }
+  ],
+  "TimeSeconds": 1
+}

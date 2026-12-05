@@ -18,6 +18,7 @@ import com.hypixel.hytale.server.core.modules.entity.component.TransformComponen
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
+import org.joml.Vector3i;
 
 public class HouseManager {
     private static final SimLog LOGGER = SimLog.forClass(HouseManager.class);
@@ -822,6 +823,20 @@ public class HouseManager {
             if (houseId != null) return houseId;
         }
         return null;
+    }
+
+    /**
+     * Whether a block is part of the recorded walkable interior of a house.
+     *
+     * <p>Furniture has several valid standing sides. Picking the geometrically nearest side can
+     * choose the outside of a wall, which is exactly how an NPC ended up staring at the side of a
+     * house instead of entering it. The movement helper uses this as a preference, never as the
+     * only path test.
+     */
+    public static boolean isInteriorBlock(World world, Vector3i pos) {
+        if (pos == null) return false;
+        HouseBlockPos key = new HouseBlockPos(pos.x, pos.y, pos.z);
+        return indexes(world).blockToHouseId.containsKey(key);
     }
 
     private static UUID getBedOwnerUuid(HouseBlockPos pos) {

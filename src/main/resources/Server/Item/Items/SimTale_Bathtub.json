@@ -1,7 +1,7 @@
 {
   "TranslationProperties": {
-    "Name": "general.item.simtale_bathtub.name",
-    "Description": "general.item.simtale_bathtub.description"
+    "Name": "item.simtale_bathtub.name",
+    "Description": "item.simtale_bathtub.description"
   },
   "PlayerAnimationsId": "Block",
   "Categories": [
@@ -53,7 +53,7 @@
     "ParticleColor": "#E8E1D1",
     "TextureComputedColor": "#E8E1D1"
   },
-  "Scale": 0.5,
+  "Scale": 0.8,
   "MaxStack": 1,
   "ItemLevel": 8,
   "ItemSoundSetId": "ISS_Blocks_Stone",
@@ -64,5 +64,7 @@
     "Family": [
       "SimTale"
     ]
-  }
+  },
+  "Model": "Resources/SimTale_Bathtub/SimTale_Bathtub.blockymodel",
+  "Texture": "Resources/SimTale_Bathtub/SimTale_Bathtub_Texture.png"
 }

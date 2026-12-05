@@ -33,6 +33,9 @@ During instantiation, each NPC is assigned randomized properties for personality
 ## What an NPC does on its own
 
 - **Sleeps at night.** When night falls, it drops whatever it is doing and heads for its own bed. NPCs with the "Lazy" trait go to sleep earlier (when energy drops below 60). Guards run the opposite shift: awake at night, asleep during the day.
+- **Responds to danger.** When a hostile is detected, ordinary residents go to the interior of their
+  own home without going to bed. If the hostile gets close enough to pursue them, they leave and run
+  to the nearest available guard.
 - **Eats when hungry.** Looks for food in the chests of the house it lives in (within a 24-block radius), and picks the best one: cooked food beats raw meat, and it avoids what it hates.
 - **Lives in a house.** Claims a bed and treats that place as its own.
 - **Belongs to a village.** Houses built near each other form one, worked out from the buildings themselves. NPCs without a house stay near the village center instead of wandering off.
@@ -401,6 +404,9 @@ A village is more than a place to sleep — it is a protected area.
 - **Guards are stronger.** Guards receive double maximum health, +50 armour, +10 physical damage
   and 25% damage reduction. They chase and kill hostile mobs — including animals such as spiders,
   bears, cave spiders, dire wolves and wild boars, not only skeletons and other humanoid enemies.
+- **Residents take cover.** During a hostile alarm, ordinary residents shelter inside their home
+  without sleeping. A hostile that enters the home area makes them leave and flee to the nearest
+  guard, so they do not trap themselves indoors with the mob.
 - **The player regenerates.** Entering the village grants a regeneration effect, refreshed while
   you remain inside.
 - **Global chests.** Chests placed inside the village but outside any house become global storage:
@@ -749,6 +755,9 @@ own, walks to it, performs the soul-collection ritual, leaves a gravestone and r
 cleanly. Interacting with the Reaper mid-ritual while holding an <img src="wiki/static/img/Ingredient_Voidheart.png" width="20" align="absmiddle" /> `Ingredient_Voidheart` cancels the
 collection and revives the NPC.
 
+When visual identity has been saved, revival also restores the resident's model, scale and
+attachments instead of rolling a new appearance.
+
 ![NPC bleeding after death](wiki/static/img/npc_bleeding.png)
 
 ![The Grim Reaper](wiki/static/img/grim_reaper.png)
@@ -908,8 +917,11 @@ quantities stay fixed for the whole visit and survive a reload.
   (`SimTale_Coin`) is the base currency.
 - 100 copper coins = 1 **Thorium Coin** (`SimTale_Coin_Thorium`); 100 thorium coins = 1
   **Gold Coin** (`SimTale_Coin_Gold`).
-- One bar of each metal converts into 100 coins of that metal; 100 coins convert into one coin of
-  the next tier.
+- One Copper Bar converts into 100 Copper Coins, and 100 Copper Coins convert back into one Copper
+  Bar.
+- One Thorium Bar converts into 100 Thorium Coins, and 100 Thorium Coins convert back into one
+  Thorium Bar.
+- One Gold Bar converts into 10 Gold Coins, and 10 Gold Coins convert back into one Gold Bar.
 - The **Piggy Bank** stores coins and is used automatically by the merchant when your inventory is
   short.
 - Gold is no longer purely decorative: gold-brick walls, beams, pillars, roofs, stairs, smooth,

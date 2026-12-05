@@ -2,7 +2,7 @@ package com.cookieukw.SimTale.core.lifecycle;
 
 import com.cookieukw.SimTale.core.Profession;
 import com.cookieukw.SimTale.core.SimNPCComponent;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 
 import java.util.Locale;
 
@@ -48,8 +48,8 @@ public final class WorkEligibility {
         }
 
         if (npc.entityRef != null && npc.entityRef.isValid()) {
-            NPCEntity npcEntity = npc.entityRef.getStore()
-                    .getComponent(npc.entityRef, NPCEntity.getComponentType());
+            NPCComponent npcEntity = npc.entityRef.getStore()
+                    .getComponent(npc.entityRef, NPCComponent.getComponentType());
             if (npcEntity != null && npcEntity.getRoleName() != null) {
                 return npcEntity.getRoleName().toLowerCase(Locale.ROOT).contains("child");
             }

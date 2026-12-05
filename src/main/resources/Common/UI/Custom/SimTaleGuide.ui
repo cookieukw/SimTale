@@ -14,34 +14,40 @@ Group {
     Group #LeftPage {
       Anchor: (Width: 370, Height: 504, Right: 10);
       Background: #F3E7CB;
+      LayoutMode: Top;
       Padding: (Horizontal: 24, Vertical: 22);
 
       Label #LeftTitle {
-        Anchor: (Height: 58, Bottom: 8);
+        Anchor: (Height: 62, Bottom: 12);
         Style: (...$T.@TitleStyle, FontSize: 25, TextColor: #352317, Wrap: true);
       }
       Label #LeftText {
-        Anchor: (Top: 98, Bottom: 18);
+        FlexWeight: 1;
         Style: (...$T.@BodyStyle, FontSize: 16, TextColor: #493426, Wrap: true);
+      }
+      Label #LeftFolio {
+        Anchor: (Height: 20, Top: 12);
+        Style: (...$T.@CaptionStyle, FontSize: 12, TextColor: #806044);
       }
     }
 
     Group #RightPage {
       Anchor: (Width: 370, Height: 504);
       Background: #F3E7CB;
+      LayoutMode: Top;
       Padding: (Horizontal: 24, Vertical: 22);
 
       Label #RightTitle {
-        Anchor: (Height: 58, Bottom: 8);
+        Anchor: (Height: 62, Bottom: 12);
         Style: (...$T.@TitleStyle, FontSize: 25, TextColor: #352317, Wrap: true);
       }
       Label #RightText {
-        Anchor: (Top: 82, Bottom: 70);
+        FlexWeight: 1;
         Style: (...$T.@BodyStyle, FontSize: 16, TextColor: #493426, Wrap: true);
       }
 
       Group #Nav {
-        Anchor: (Height: 44, Bottom: 0);
+        Anchor: (Height: 44, Top: 16);
         LayoutMode: Left;
         Button #Previous {
           Anchor: (Width: 105, Height: 42, Right: 8);

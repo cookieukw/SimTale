@@ -1,7 +1,7 @@
 {
   "TranslationProperties": {
-    "Name": "general.item.baby.name",
-    "Description": "general.item.baby.description"
+    "Name": "item.baby.name",
+    "Description": "item.baby.description"
   },
   "Icon": "Icons/Items/Baby.png",
   "Quality": "Epic",

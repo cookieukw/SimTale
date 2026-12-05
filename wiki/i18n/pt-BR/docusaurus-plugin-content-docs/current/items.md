@@ -74,7 +74,13 @@ Barras de metal podem ser transformadas em moedas na Bancada de Trabalho:
 
 - 1 Barra de Cobre → 100 Moedas de Cobre
 - 1 Barra de Tório → 100 Moedas de Tório
-- 1 Barra de Ouro → 100 Moedas de Ouro
+- 1 Barra de Ouro → 10 Moedas de Ouro
+
+As conversões inversas também estão disponíveis na Bancada de Trabalho, sem perda:
+
+- 100 Moedas de Cobre → 1 Barra de Cobre
+- 100 Moedas de Tório → 1 Barra de Tório
+- 10 Moedas de Ouro → 1 Barra de Ouro
 
 As próprias moedas podem ser trocadas para cima:
 
@@ -98,7 +104,7 @@ O mercador dá troco automaticamente. Se uma compra custa 16 cobre e você paga 
   <img src="/img/SimTale_PiggyBank.png" width="128" style={{imageRendering: 'pixelated'}} />
 </div>
 
-O <img src="/img/SimTale_PiggyBank.png" width="24" align="absmiddle"/> **Porquinho** é um item de mão. Clique com o botão direito para depositar todas as moedas do inventário, ou sacar 100, 1.000 ou tudo.
+O <img src="/img/SimTale_PiggyBank.png" width="24" align="absmiddle"/> **Porquinho** é um móvel colocável. Coloque-o no mundo e interaja com ele para depositar todas as moedas do inventário, ou sacar 100, 1.000 ou tudo.
 
 O saldo fica salvo por jogador e por mundo. Quando você abre o mercador e não tem moedas suficientes no inventário, ele desconta a diferença direto do Porquinho — sem precisar sacar antes. Se uma venda encher o inventário, o pagamento vai para as economias em vez de sumir.
 
@@ -136,11 +142,11 @@ As ferramentas e os itens com receita podem ser craftados em suas respectivas ba
 | **Sino da Cidade** | <img src="/img/Bench_WorkBench.png" width="24" align="absmiddle"/> Bancada de Trabalho (Workbench) | 3x Barra de Ouro (Gold Bar), 2x <img src="/img/Wood_Softwood_Planks.png" width="24" align="absmiddle"/> Tábuas de Madeira Macia (Softwood Planks) |
 | **100 Moedas de Cobre** | <img src="/img/Bench_WorkBench.png" width="24" align="absmiddle"/> Bancada de Trabalho | 1x <img src="/img/Ingredient_Copper_Bar.png" width="24" align="absmiddle"/> Barra de Cobre |
 | **100 Moedas de Tório** | <img src="/img/Bench_WorkBench.png" width="24" align="absmiddle"/> Bancada de Trabalho | 1x <img src="/img/Ingredient_Bar_Thorium.png" width="24" align="absmiddle"/> Barra de Tório |
-| **100 Moedas de Ouro** | <img src="/img/Bench_WorkBench.png" width="24" align="absmiddle"/> Bancada de Trabalho | 1x <img src="/img/Ingredient_Bar_Gold.png" width="24" align="absmiddle"/> Barra de Ouro |
+| **10 Moedas de Ouro** | <img src="/img/Bench_WorkBench.png" width="24" align="absmiddle"/> Bancada de Trabalho | 1x <img src="/img/Ingredient_Bar_Gold.png" width="24" align="absmiddle"/> Barra de Ouro |
 | **1 Moeda de Tório** | <img src="/img/Bench_WorkBench.png" width="24" align="absmiddle"/> Bancada de Trabalho | 100x <img src="/img/SimTale_Coin_Copper.png" width="24" align="absmiddle"/> Moedas de Cobre |
 | **1 Moeda de Ouro** | <img src="/img/Bench_WorkBench.png" width="24" align="absmiddle"/> Bancada de Trabalho | 100x <img src="/img/SimTale_Coin_Thorium.png" width="24" align="absmiddle"/> Moedas de Tório |
 | **Porquinho** | <img src="/img/Bench_WorkBench.png" width="24" align="absmiddle"/> Bancada de Trabalho | 4x <img src="/img/Wood_Softwood_Planks.png" width="24" align="absmiddle"/> Tábuas de Madeira Macia, 2x <img src="/img/Ingredient_Bar_Copper.png" width="24" align="absmiddle"/> Barras de Cobre, 1.000x <img src="/img/SimTale_Coin_Gold.png" width="24" align="absmiddle"/> Moedas de Ouro, 25x <img src="/img/Ingredient_Bar_Gold.png" width="24" align="absmiddle"/> Barras de Ouro |
-| **Bolo de Aniversário** | Bancada de Culinária (Cookingbench) | 1x <img src="/img/Food_Pie_Apple.png" width="24" align="absmiddle"/> Torta de Maçã (`Food_Pie_Apple`), 1x <img src="/img/Build_Lightsource_Orange.png" width="24" align="absmiddle"/> Fonte de Luz / Vela Laranja (`Build_Lightsource_Orange`) |
+| **Bolo de Aniversário** | Bancada de Culinária (Cookingbench) | 1x <img src="/img/Food_Pie_Apple.png" width="24" align="absmiddle"/> Torta de Maçã, 1x <img src="/img/Build_Lightsource_Orange.png" width="24" align="absmiddle"/> Fonte de Luz / Vela Laranja |
 
 ### Ícones dos Itens
 
@@ -162,7 +168,7 @@ Uma ferramenta de verificação não deve alterar o que ela verifica. Se o proje
 
 A única coisa que ele faz com perfeição: ele sabe exatamente a qual cama você se refere. Checar apenas por proximidade deixa de ser bom o suficiente no momento em que duas casas dividem uma parede.
 
-## As três lentes
+## Ferramentas de consulta
 
 <div align="center">
   <img src="/img/InnkeepersLedger.png" width="128" style={{imageRendering: 'pixelated', margin: '0 10px'}} />
@@ -170,7 +176,7 @@ A única coisa que ele faz com perfeição: ele sabe exatamente a qual cama voc�
   <img src="/img/InspectorsJournal.png" width="128" style={{imageRendering: 'pixelated', margin: '0 10px'}} />
 </div>
 
-O Livro (Ledger), a Lupa (Glass) e o Diário (Journal) são visões apenas de leitura dos dados que o mod já guarda. Os dois primeiros abrem as telas de visão geral de camas e baús.
+O Livro (Ledger), a Lupa (Glass) e o Diário (Journal) são três ferramentas de consulta apenas de leitura dos dados que o mod já guarda. Os dois primeiros abrem as telas de visão geral de camas e baús.
 
 :::warning Por que não há botão de Teleporte neles
 Os registros de camas e baús contêm cada entrada existente no mundo. Um item craftável com um botão de teleporte ao lado de cada entrada não seria uma ferramenta de vila, seria a viagem rápida mais quebrada do jogo. O mesmo raciocínio, embora menos dramático, vale para os botões de Desvincular e Remover: esses itens são lentes, nunca alavancas.
