@@ -19,13 +19,13 @@ During instantiation, each NPC is assigned randomized properties for personality
 > - 🔮 [RuneCore](https://www.curseforge.com/hytale/mods/runecore)
 > - 🛡️ [Caskara](https://www.curseforge.com/hytale/mods/caskara)
 </br>
-<p align="center">
-  <img src="https://simtale.kukkie.org/img/variant_1.png" width="49%" />
-  <img src="https://simtale.kukkie.org/img/variant_2.png" width="49%" />
+<div align="center">
+  <img src="https://simtale.kukkie.org/img/variant_1.png" width="48%" />
+  <img src="https://simtale.kukkie.org/img/variant_2.png" width="48%" />
   <br />
-  <img src="https://simtale.kukkie.org/img/variant_3.png" width="49%" />
-  <img src="https://simtale.kukkie.org/img/variant_4.png" width="49%" />
-</p>
+  <img src="https://simtale.kukkie.org/img/variant_3.png" width="48%" />
+  <img src="https://simtale.kukkie.org/img/variant_4.png" width="48%" />
+</div>
 
 ## What an NPC does on its own
 
@@ -43,7 +43,9 @@ During instantiation, each NPC is assigned randomized properties for personality
 - **Starves.** If hunger drops below 5, it cries, stops working entirely, and drops all tasks until someone feeds it. It does not die of hunger — death is reserved for aging and disease.
 - **Dies.** When an NPC reaches the end of their life, they enter a dying state. The Grim Reaper spawns to conduct the ceremony and collect their soul.
 
-![Grim Reaper Ceremony](https://simtale.kukkie.org/img/reaper_ceremony.png)
+<div align="center">
+  <img src="https://simtale.kukkie.org/img/reaper_ceremony.png" alt="Grim Reaper Ceremony" />
+</div>
 
 > **Nota:** Documentation in progress
 > The mod is in testing and has no public release. Behaviour described here may change between
@@ -80,7 +82,9 @@ An NPC without a house wanders aimlessly and never sleeps properly. The minimum 
 
 To verify your build, point a <img src="https://simtale.kukkie.org/img/HouseBlueprint.png" width="24" align="absmiddle"/> **House Blueprint** at the bed.
 
-![House Blueprint](https://simtale.kukkie.org/img/HouseBlueprint.png)
+<div align="center">
+  <img src="https://simtale.kukkie.org/img/HouseBlueprint.png" alt="House Blueprint" />
+</div>
 
 The tool tells you whether the structure is valid and what is missing. Details in
 [Building a house](#building-a-house).
@@ -91,7 +95,9 @@ Once the house is ready, the NPC walks to the bed and registers that place as he
 
 Use the <img src="https://simtale.kukkie.org/img/InnkeepersLedger.png" width="24" align="absmiddle"/> **Innkeeper's Ledger** to check who lives where.
 
-![Innkeeper Ledger](https://simtale.kukkie.org/img/InnkeepersLedger.png)
+<div align="center">
+  <img src="https://simtale.kukkie.org/img/InnkeepersLedger.png" alt="Innkeeper Ledger" />
+</div>
 
 ### 4. Put out food & Communal Village Storage
 
@@ -104,7 +110,9 @@ You can also designate **Communal Village Chests** using `/simtale chestshare`! 
 
 See what they can actually reach by using the <img src="https://simtale.kukkie.org/img/QuartermastersGlass.png" width="24" align="absmiddle"/> **Quartermaster's Glass** or typing `/simtale villagestock`.
 
-![Quartermaster Glass](https://simtale.kukkie.org/img/QuartermastersGlass.png)
+<div align="center">
+  <img src="https://simtale.kukkie.org/img/QuartermastersGlass.png" alt="Quartermaster Glass" />
+</div>
 
 It lists every registered chest, the house it belongs to, and how much food is inside.
 
@@ -175,7 +183,9 @@ cap exists so an open cave is not mistaken for a mansion. (Unless you are trying
 
 Point a **House Blueprint** at a registered bed.
 
-![House Blueprint](https://simtale.kukkie.org/img/HouseBlueprint.png)
+<div align="center">
+  <img src="https://simtale.kukkie.org/img/HouseBlueprint.png" alt="House Blueprint" />
+</div>
 
 The tool will tell you whether the structure passed and, when it did not, **what is missing**. It also
 reports how many interior blocks were visited, and how many doors and chests were found.
@@ -257,10 +267,10 @@ Exhaustion is still a separate trigger: an NPC that runs out of energy during th
 and wakes when rested.
 
 <br />
-<p align="center">
+<div align="center">
   <img src="https://simtale.kukkie.org/img/npc_seated_child_sleeping.png" width="48%" alt="NPC seated while child sleeps" />
   <img src="https://simtale.kukkie.org/img/child_sitting_chair.png" width="48%" alt="Child NPC sitting on a chair" />
-</p>
+</div>
 
 
 > **Tip:** Skipping the night wakes them
@@ -329,10 +339,10 @@ A village is more than a place to sleep — it is a protected area.
 - **Global chests.** Chests placed inside the village but outside any house become global storage:
   any resident can take food from them, and workers deposit surplus there.
 
-<p align="center">
-  <img src="https://simtale.kukkie.org/img/village_safe_zone_water.png" width="49%" />
-  <img src="https://simtale.kukkie.org/img/village_global_chests.png" width="49%" />
-</p>
+<div align="center">
+  <img src="https://simtale.kukkie.org/img/village_safe_zone_water.png" width="48%" />
+  <img src="https://simtale.kukkie.org/img/village_global_chests.png" width="48%" />
+</div>
 
 The safe zone and regeneration can be disabled in `simtale-config.json` with
 `villageSafeZoneEnabled` and `villageRegenEnabled`.
@@ -389,10 +399,10 @@ yellow below 50, orange below 25, red below 5. At 5, the NPC cries and abandons 
 - **Emote & Thought Bubbles**: Animated 3D bubbles featuring 36 kawaii emoji icons appear above NPCs to express emotions, daily routine states (sleepy, hungry, playing), reactions to gifts, and conversations.
 - **NPC-to-NPC Conversations**: NPCs greet and chat with each other with contextual topics (farming, sleep, food, gossip) when their paths cross. Features post-conversation cooldowns (40–60s) so villagers don't stay glued together, and allows them to take leisurely strolls across village streets (up to 48 blocks) while keeping 1.15m of personal space.
 
-<p align="center">
-  <img src="https://simtale.kukkie.org/img/player_interacting_children.png" width="49%" alt="Player interacting with children" />
-  <img src="https://simtale.kukkie.org/img/children_playing.png" width="49%" alt="Children interacting and playing together" />
-</p>
+<div align="center">
+  <img src="https://simtale.kukkie.org/img/player_interacting_children.png" width="48%" alt="Player interacting with children" />
+  <img src="https://simtale.kukkie.org/img/children_playing.png" width="48%" alt="Children interacting and playing together" />
+</div>
 
 
 ### Gifts
@@ -425,7 +435,9 @@ The <img src="https://simtale.kukkie.org/img/Baby.png" width="24" align="absmidd
 To propose to an NPC, you must gift them a **Wedding Ring**. (One Ring to rule them all... wait, wrong franchise).
 The proposal will only be accepted if your relationship with them is at least **80 Romance** and **70 Friendship**. If accepted, the NPC will become your spouse.
 
-![Wedding Ring](https://simtale.kukkie.org/img/WeddingRing.png)
+<div align="center">
+  <img src="https://simtale.kukkie.org/img/WeddingRing.png" alt="Wedding Ring" />
+</div>
 
 ### Talking with AI
 
@@ -649,7 +661,9 @@ Player pregnancy also exists and follows its own path.
 At the end of gestation the baby is born as an **item** that goes into the inventory. You carry the
 baby around, and can hand it to the other parent.
 
-![Baby Item](https://simtale.kukkie.org/img/Baby.png)
+<div align="center">
+  <img src="https://simtale.kukkie.org/img/Baby.png" alt="Baby Item" />
+</div>
 
 ### Growth stages
 
@@ -678,9 +692,13 @@ collection and revives the NPC.
 When visual identity has been saved, revival also restores the resident's model, scale and
 attachments instead of rolling a new appearance.
 
-![NPC bleeding after death](https://simtale.kukkie.org/img/npc_bleeding.png)
+<div align="center">
+  <img src="https://simtale.kukkie.org/img/npc_bleeding.png" alt="NPC bleeding after death" />
+</div>
 
-![Grim Reaper Ceremony](https://simtale.kukkie.org/img/reaper_ceremony.png)
+<div align="center">
+  <img src="https://simtale.kukkie.org/img/reaper_ceremony.png" alt="Grim Reaper Ceremony" />
+</div>
 
 > **Nota:** Nothing kills an NPC yet
 > Hunger deliberately does not kill. Starving NPCs simply cry and stop working. Aging and disease are not implemented yet.
@@ -826,15 +844,15 @@ quantities stay fixed for the whole visit and survive a reload.
   **Piggy Bank**.
 - Sale change comes back as smaller coins, or goes into the Piggy Bank when your inventory is full.
 
-<p align="center">
+<div align="center">
   <img src="https://simtale.kukkie.org/img/merchant_gold_trade.png" width="70%" />
-</p>
+</div>
 
 #### Coins, the Piggy Bank and gold
 
-<p align="center">
+<div align="center">
   <img src="https://simtale.kukkie.org/img/SimTale_PiggyBank.png" width="128" style="image-rendering: pixelated;" alt="Piggy Bank" />
-</p>
+</div>
 
 - <img src="https://simtale.kukkie.org/img/SimTale_Coin_Copper.png" width="20" align="absmiddle" />
   **Copper Coin** (`SimTale_Coin`) is the base currency.
@@ -1034,7 +1052,9 @@ No. A village forms automatically when you build houses close to each other (aro
 
 Married NPCs that share a home can have babies. Babies need care, and you (or the parents) can carry them on your shoulders or back while performing other tasks. You are not limited to carrying one at a time, either — children can be stacked, up to ten of them at once, one on top of another.
 
-![Carrying several children at once](https://simtale.kukkie.org/img/child_carry_stack.png)
+<div align="center">
+  <img src="https://simtale.kukkie.org/img/child_carry_stack.png" alt="Carrying several children at once" />
+</div>
 
 #### How do I put a child down?
 

@@ -14,13 +14,13 @@ O mod inclui **800 variantes visuais distintas** de NPCs:
 
 Durante a instanciação, cada NPC recebe propriedades aleatórias de personalidade, traços, hobbies e preferências de itens.
 
-<p align="center">
-  <img src="https://simtale.kukkie.org/img/variant_1.png" width="49%" />
-  <img src="https://simtale.kukkie.org/img/variant_2.png" width="49%" />
+<div align="center">
+  <img src="https://simtale.kukkie.org/img/variant_1.png" width="48%" />
+  <img src="https://simtale.kukkie.org/img/variant_2.png" width="48%" />
   <br />
-  <img src="https://simtale.kukkie.org/img/variant_3.png" width="49%" />
-  <img src="https://simtale.kukkie.org/img/variant_4.png" width="49%" />
-</p>
+  <img src="https://simtale.kukkie.org/img/variant_3.png" width="48%" />
+  <img src="https://simtale.kukkie.org/img/variant_4.png" width="48%" />
+</div>
 
 ## O que um NPC faz sozinho
 
@@ -38,7 +38,9 @@ Durante a instanciação, cada NPC recebe propriedades aleatórias de personalid
 - **Passa fome.** Se a fome cair abaixo de 5, ele chora, para de trabalhar totalmente e abandona todas as tarefas até que alguém o alimente. Ele não morre de fome — a morte é reservada para envelhecimento e doenças.
 - **Morre.** Quando um NPC chega ao fim da vida, ele entra em estado de morte. A Ceifadora (Grim Reaper) aparece para conduzir a cerimônia e coletar sua alma.
 
-![Grim Reaper Ceremony](https://simtale.kukkie.org/img/reaper_ceremony.png)
+<div align="center">
+  <img src="https://simtale.kukkie.org/img/reaper_ceremony.png" alt="Grim Reaper Ceremony" />
+</div>
 
 > **Nota:** Documentação em andamento
 > O mod está em fase de testes e não tem um lançamento público. O comportamento descrito aqui pode mudar entre versões, e algumas partes ainda não foram validadas no jogo — onde for o caso, a página informará.
@@ -74,7 +76,9 @@ Um NPC sem casa vaga sem rumo e nunca dorme direito. O mínimo que conta como um
 
 Para verificar sua construção, aponte um <img src="https://simtale.kukkie.org/img/HouseBlueprint.png" width="24" align="absmiddle"/> **Projeto de Casa** (House Blueprint) para a cama.
 
-![Projeto de Casa](https://simtale.kukkie.org/img/HouseBlueprint.png)
+<div align="center">
+  <img src="https://simtale.kukkie.org/img/HouseBlueprint.png" alt="Projeto de Casa" />
+</div>
 
 A ferramenta dirá se a estrutura é válida e o que está faltando. Detalhes em
 [Construindo uma casa](#building-a-house).
@@ -85,7 +89,9 @@ Assim que a casa estiver pronta, o NPC caminhará até a cama e registrará aque
 
 Use o <img src="https://simtale.kukkie.org/img/InnkeepersLedger.png" width="24" align="absmiddle"/> **Livro do Estalajadeiro** (Innkeeper's Ledger) para verificar quem mora onde.
 
-![Livro do Estalajadeiro](https://simtale.kukkie.org/img/InnkeepersLedger.png)
+<div align="center">
+  <img src="https://simtale.kukkie.org/img/InnkeepersLedger.png" alt="Livro do Estalajadeiro" />
+</div>
 
 ### 4. Coloque comida & Estoque Comunitário da Vila
 
@@ -98,7 +104,9 @@ Você também pode criar **Baús Compartilhados da Vila** usando `/simtale chest
 
 Veja o que eles realmente conseguem alcançar usando a <img src="https://simtale.kukkie.org/img/QuartermastersGlass.png" width="24" align="absmiddle"/> **Lupa do Intendente** (Quartermaster's Glass) ou digitando `/simtale villagestock`.
 
-![Lupa do Intendente](https://simtale.kukkie.org/img/QuartermastersGlass.png)
+<div align="center">
+  <img src="https://simtale.kukkie.org/img/QuartermastersGlass.png" alt="Lupa do Intendente" />
+</div>
 
 Ela lista cada baú registrado, a que casa ele pertence e quanta comida tem dentro.
 
@@ -169,7 +177,9 @@ limite existe para que uma caverna aberta não seja confundida com uma mansão. 
 
 Aponte um **Projeto de Casa** (House Blueprint) para uma cama registrada.
 
-![Projeto de Casa](https://simtale.kukkie.org/img/HouseBlueprint.png)
+<div align="center">
+  <img src="https://simtale.kukkie.org/img/HouseBlueprint.png" alt="Projeto de Casa" />
+</div>
 
 A ferramenta dirá se a estrutura passou e, se não, **o que está faltando**. Ela também
 relata quantos blocos do interior foram visitados, e quantas portas e baús foram encontrados.
@@ -250,10 +260,10 @@ A exaustão ainda é um gatilho separado: um NPC que fica sem energia durante o 
 e acorda quando estiver descansado.
 
 <br />
-<p align="center">
+<div align="center">
   <img src="https://simtale.kukkie.org/img/npc_seated_child_sleeping.png" width="48%" alt="NPC sentado enquanto uma criança dorme" />
   <img src="https://simtale.kukkie.org/img/child_sitting_chair.png" width="48%" alt="Criança NPC sentada na cadeira" />
-</p>
+</div>
 
 
 > **Dica:** Pular a noite os acorda
@@ -323,10 +333,10 @@ Uma vila é mais do que um lugar para dormir — é uma área protegida.
 - **Baús globais.** Baús colocados dentro da vila, mas fora de qualquer casa, viram estoque global:
   qualquer morador pode retirar comida deles, e trabalhadores depositam o excedente ali.
 
-<p align="center">
-  <img src="https://simtale.kukkie.org/img/village_safe_zone_water.png" width="49%" />
-  <img src="https://simtale.kukkie.org/img/village_global_chests.png" width="49%" />
-</p>
+<div align="center">
+  <img src="https://simtale.kukkie.org/img/village_safe_zone_water.png" width="48%" />
+  <img src="https://simtale.kukkie.org/img/village_global_chests.png" width="48%" />
+</div>
 
 A zona segura e a regeneração podem ser desativadas no `simtale-config.json` com
 `villageSafeZoneEnabled` e `villageRegenEnabled`.
@@ -382,10 +392,10 @@ As cores na barra de fome seguem os limites que a rotina realmente usa: verde ac
 - **Balões de Pensamento e Reações (Thought Bubbles)**: Balões 3D animados com mais de 36 emojis kawaii aparecem acima dos NPCs para expressar sentimentos, rotinas diárias (sono, fome, brincadeiras), reações a presentes e conversas.
 - **Conversas entre NPCs**: NPCs conversam entre si com temas dinâmicos (trabalho, cansaço, comida, fofocas) quando se encontram na vila. Conta com tempo de recarga pós-conversa (40 a 60s) para evitar que fiquem aglomerados, permite passeios pelas ruas da vila (até 48 blocos) e preserva 1,15m de espaço pessoal entre eles.
 
-<p align="center">
-  <img src="https://simtale.kukkie.org/img/player_interacting_children.png" width="49%" alt="Jogador interagindo com crianças" />
-  <img src="https://simtale.kukkie.org/img/children_playing.png" width="49%" alt="Crianças interagindo e brincando juntas" />
-</p>
+<div align="center">
+  <img src="https://simtale.kukkie.org/img/player_interacting_children.png" width="48%" alt="Jogador interagindo com crianças" />
+  <img src="https://simtale.kukkie.org/img/children_playing.png" width="48%" alt="Crianças interagindo e brincando juntas" />
+</div>
 
 
 ### Presentes
@@ -418,7 +428,9 @@ O <img src="https://simtale.kukkie.org/img/Baby.png" width="24" align="absmiddle
 Para pedir um NPC em casamento, você deve dar de presente uma **Aliança de Casamento** (Wedding Ring). (Um Anel para a todos governar... não, espera, franquia errada).
 O pedido só será aceito se o relacionamento de vocês tiver pelo menos **80 de Romance** e **70 de Amizade**. Se aceito, o NPC se tornará seu cônjuge.
 
-![Aliança de Casamento](https://simtale.kukkie.org/img/WeddingRing.png)
+<div align="center">
+  <img src="https://simtale.kukkie.org/img/WeddingRing.png" alt="Aliança de Casamento" />
+</div>
 
 ### Conversando com IA
 
@@ -640,7 +652,9 @@ A gravidez para o jogador também existe e segue um caminho próprio.
 No fim da gestação, o bebê nasce como um **item** que vai para o inventário. Você carrega o
 bebê por aí, e pode entregá-lo para o outro pai/mãe.
 
-![Item Bebê](https://simtale.kukkie.org/img/Baby.png)
+<div align="center">
+  <img src="https://simtale.kukkie.org/img/Baby.png" alt="Item Bebê" />
+</div>
 
 ### Fases de crescimento
 
@@ -669,9 +683,13 @@ coleta e revive o NPC.
 Quando a identidade visual foi salva, o revival também restaura o modelo, a escala e os attachments
 do morador em vez de sortear uma aparência nova.
 
-![NPC sangrando após a morte](https://simtale.kukkie.org/img/npc_bleeding.png)
+<div align="center">
+  <img src="https://simtale.kukkie.org/img/npc_bleeding.png" alt="NPC sangrando após a morte" />
+</div>
 
-![Grim Reaper Ceremony](https://simtale.kukkie.org/img/reaper_ceremony.png)
+<div align="center">
+  <img src="https://simtale.kukkie.org/img/reaper_ceremony.png" alt="Grim Reaper Ceremony" />
+</div>
 
 > **Nota:** Nada mata um NPC ainda
 > A fome, de propósito, não mata. NPCs famintos apenas choram e param de trabalhar. Envelhecimento e doenças ainda não foram implementados.
@@ -820,15 +838,15 @@ tem um. Estoque, preços e quantidades ficam fixos durante toda a visita e sobre
   **Porquinho**.
 - O troco volta em moedas menores, ou vai para o Porquinho quando o inventário está cheio.
 
-<p align="center">
+<div align="center">
   <img src="https://simtale.kukkie.org/img/merchant_gold_trade.png" width="70%" />
-</p>
+</div>
 
 #### Moedas, Porquinho e ouro
 
-<p align="center">
+<div align="center">
   <img src="https://simtale.kukkie.org/img/SimTale_PiggyBank.png" width="128" style="image-rendering: pixelated;" alt="Porquinho" />
-</p>
+</div>
 
 - <img src="https://simtale.kukkie.org/img/SimTale_Coin_Copper.png" width="20" align="absmiddle" />
   **Moeda de Cobre** (`SimTale_Coin`) é a moeda base.
@@ -1028,7 +1046,9 @@ Não. Uma vila se forma automaticamente quando você constrói casas próximas u
 
 NPCs casados que moram juntos podem ter filhos. Os bebês precisam de cuidados, e você (ou os pais) podem carregá-los nos ombros ou nas costas enquanto realizam outras tarefas. Não há limite de carregar apenas uma por vez: é possível empilhar até dez crianças ao mesmo tempo, uma em cima da outra.
 
-![Várias crianças carregadas ao mesmo tempo](https://simtale.kukkie.org/img/child_carry_stack.png)
+<div align="center">
+  <img src="https://simtale.kukkie.org/img/child_carry_stack.png" alt="Várias crianças carregadas ao mesmo tempo" />
+</div>
 
 #### Como faço para colocar a criança de volta no chão?
 
