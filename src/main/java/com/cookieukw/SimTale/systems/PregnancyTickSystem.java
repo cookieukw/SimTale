@@ -14,7 +14,7 @@ import com.hypixel.hytale.logger.HytaleLogger;
 import com.cookieukw.SimTale.core.WorldUtil;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.components.NPCComponent;
+import com.hypixel.hytale.server.npc.entities.NPCEntity;
 import org.checkerframework.checker.nullness.compatqual.NullableDecl;
 
 import javax.annotation.Nonnull;
@@ -31,7 +31,7 @@ public class PregnancyTickSystem extends EntityTickingSystem<EntityStore> {
     @NullableDecl
     @Override
     public Query<EntityStore> getQuery() {
-        return NPCComponent.getComponentType();
+        return NPCEntity.getComponentType();
     }
 
     @Override

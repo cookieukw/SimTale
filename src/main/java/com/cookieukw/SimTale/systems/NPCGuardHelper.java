@@ -30,7 +30,7 @@ import com.hypixel.hytale.server.core.modules.entitystats.EntityStatValue;
 import com.hypixel.hytale.server.core.modules.entitystats.asset.DefaultEntityStatTypes;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.components.NPCComponent;
+import com.hypixel.hytale.server.npc.entities.NPCEntity;
 import com.hypixel.hytale.server.npc.movement.controllers.MotionController;
 import com.hypixel.hytale.server.npc.movement.controllers.MotionControllerWalk;
 import org.joml.Vector3d;
@@ -693,7 +693,7 @@ public class NPCGuardHelper {
      * guard actually run rather than merely turning up after a long walk.
      */
     private static void setChaseSpeed(Ref<EntityStore> ref, boolean chasing, Store<EntityStore> store) {
-        NPCComponent npcEntity = store.getComponent(ref, NPCComponent.getComponentType());
+        NPCEntity npcEntity = store.getComponent(ref, NPCEntity.getComponentType());
         if (npcEntity == null || npcEntity.getRole() == null) return;
         MotionController controller = npcEntity.getRole().getActiveMotionController();
 

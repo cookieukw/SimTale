@@ -14,7 +14,7 @@ import com.hypixel.hytale.builtin.mounts.MountedComponent;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.protocol.AnimationSlot;
-import com.hypixel.hytale.protocol.MovementControllerType;
+import com.hypixel.hytale.protocol.MountController;
 import com.hypixel.hytale.protocol.MovementStates;
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.entity.AnimationUtils;
@@ -245,9 +245,8 @@ public final class ChildCarryHelper {
             the mount itself, is what makes the message finally match reality.
             */
             if (!childRef.isValid() || !carrier.isValid()) return;
-            MountedComponent mounted = MountedComponent.forEntity(
-                    carrier, 0, null, new Vector3f(0f, ridingHeight, 0f),
-                    MovementControllerType.Minecart);
+            MountedComponent mounted = new MountedComponent(
+                    carrier, new Vector3f(0f, ridingHeight, 0f), MountController.Minecart);
             store.putComponent(childRef, MountedComponent.getComponentType(), mounted);
 
             /* Her collision box has to stop catching hits while she is up there — but the
@@ -439,9 +438,8 @@ public final class ChildCarryHelper {
                     && !(current.getAttachmentOffset() != null
                             && Math.abs(current.getAttachmentOffset().y() - target) < 0.01f)) {
                 store.putComponent(npc.entityRef, MountedComponent.getComponentType(),
-                        MountedComponent.forEntity(
-                                carrier, 0, null, new Vector3f(0f, target, 0f),
-                                MovementControllerType.Minecart));
+                        new MountedComponent(carrier, new Vector3f(0f, target, 0f),
+                                MountController.Minecart));
             }
 
             Box parkedBox = npc.entityId != null ? PARKED_BOXES.get(npc.entityId) : null;
