@@ -1007,7 +1007,7 @@ Craftable tools and items use their respective workstations. The Baby is generat
 
 #### Item Icons
 
-![Pregnancy Test](wiki/static/img/PregnancyTest.png) ![House Blueprint](wiki/static/img/HouseBlueprint.png) ![Innkeeper Ledger](wiki/static/img/InnkeepersLedger.png) ![Quartermaster Glass](wiki/static/img/QuartermastersGlass.png) ![Inspector's Journal](wiki/static/img/InspectorsJournal.png) ![Immigration Contract](wiki/static/img/ImmigrationContract.png) ![Town Bell](wiki/static/img/TownBell.png) ![Wedding Ring](wiki/static/img/WeddingRing.png) ![Baby](wiki/static/img/Baby.png) ![Birthday Cake](wiki/static/img/BirthdayCake.png)
+![Pregnancy Test](wiki/static/img/PregnancyTest.png) ![House Blueprint](wiki/static/img/HouseBlueprint.png) ![Innkeeper Ledger](wiki/static/img/InnkeepersLedger.png) ![Quartermaster Glass](wiki/static/img/QuartermastersGlass.png) ![Inspector's Journal](wiki/static/img/InspectorsJournal.png) ![Immigration Contract](wiki/static/img/ImmigrationContract.png) ![Town Bell](wiki/static/img/TownBell.png) ![Wedding Ring](wiki/static/img/WeddingRing.png) ![Baby](wiki/static/img/Baby.png) ![Birthday Cake](wiki/static/img/BirthdayCake.png) ![SimTale Bathtub](wiki/static/img/SimTale_Bathtub.png)
 
 ### House Blueprint
 

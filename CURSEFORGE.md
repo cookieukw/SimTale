@@ -940,7 +940,7 @@ Craftable tools and items use their respective workstations. The Baby is generat
 
 #### Item Icons
 
-![Pregnancy Test](https://simtale.kukkie.org/img/PregnancyTest.png) ![House Blueprint](https://simtale.kukkie.org/img/HouseBlueprint.png) ![Innkeeper Ledger](https://simtale.kukkie.org/img/InnkeepersLedger.png) ![Quartermaster Glass](https://simtale.kukkie.org/img/QuartermastersGlass.png) ![Inspector's Journal](https://simtale.kukkie.org/img/InspectorsJournal.png) ![Immigration Contract](https://simtale.kukkie.org/img/ImmigrationContract.png) ![Town Bell](https://simtale.kukkie.org/img/TownBell.png) ![Wedding Ring](https://simtale.kukkie.org/img/WeddingRing.png) ![Baby](https://simtale.kukkie.org/img/Baby.png) ![Birthday Cake](https://simtale.kukkie.org/img/BirthdayCake.png) ![Piggy Bank](https://simtale.kukkie.org/img/SimTale_PiggyBank.png)
+![Pregnancy Test](https://simtale.kukkie.org/img/PregnancyTest.png) ![House Blueprint](https://simtale.kukkie.org/img/HouseBlueprint.png) ![Innkeeper Ledger](https://simtale.kukkie.org/img/InnkeepersLedger.png) ![Quartermaster Glass](https://simtale.kukkie.org/img/QuartermastersGlass.png) ![Inspector's Journal](https://simtale.kukkie.org/img/InspectorsJournal.png) ![Immigration Contract](https://simtale.kukkie.org/img/ImmigrationContract.png) ![Town Bell](https://simtale.kukkie.org/img/TownBell.png) ![Wedding Ring](https://simtale.kukkie.org/img/WeddingRing.png) ![Baby](https://simtale.kukkie.org/img/Baby.png) ![Birthday Cake](https://simtale.kukkie.org/img/BirthdayCake.png) ![SimTale Bathtub](https://simtale.kukkie.org/img/SimTale_Bathtub.png) ![Piggy Bank](https://simtale.kukkie.org/img/SimTale_PiggyBank.png)
 
 ### House Blueprint
 
