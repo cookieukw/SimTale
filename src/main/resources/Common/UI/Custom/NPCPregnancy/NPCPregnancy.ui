@@ -13,15 +13,28 @@ Group {
   SceneBlur {}
 
   Group #MainPanel {
-    Anchor: (Width: 560, Height: 640);
+    Anchor: (Width: 680, Height: 720);
     LayoutMode: Top;
     Background: $T.@PanelSurface;
     Padding: (Top: 24, Bottom: 22, Horizontal: $T.@GutterOuter);
 
-    Label #SubjectName {
-      Text: "—";
-      Anchor: (Height: 42, Bottom: 2);
-      Style: $T.@TitleStyle;
+    Group {
+      Anchor: (Height: 50, Bottom: 2);
+      LayoutMode: Left;
+      Group {
+        Anchor: (Width: 42, Height: 42, Right: 12);
+        Background: (TexturePath: "../SimTale/Icons/color/pregnancy.png");
+      }
+      Label #SubjectName {
+        Text: "—";
+        FlexWeight: 1;
+        Anchor: (Height: 46);
+        Style: (...$T.@TitleStyle, FontSize: 24, HorizontalAlignment: Start);
+      }
+      Group {
+        Anchor: (Width: 42, Height: 42, Left: 12);
+        Background: (TexturePath: "../SimTale/Icons/color/pregnancy.png");
+      }
     }
     Label #SubTitle {
       Text: %ui.pregnancy.subtitle;
@@ -56,9 +69,13 @@ Group {
       Group {
         Anchor: (Height: 26, Bottom: $T.@RowGap);
         LayoutMode: Left;
+        Group {
+          Anchor: (Width: 26, Height: 26, Right: 10);
+          Background: (TexturePath: "../NPCInteraction/Icons/color/profile/relationship.png");
+        }
         Label {
           Text: %ui.pregnancy.captionFather;
-          Anchor: (Width: 150, Height: 26);
+          Anchor: (Width: 130, Height: 26);
           Style: (...$T.@BodyStyle, FontSize: 14, TextColor: $T.@TextMuted);
         }
         Label #FatherName {
@@ -72,9 +89,13 @@ Group {
       Group {
         Anchor: (Height: 26, Bottom: 12);
         LayoutMode: Left;
+        Group {
+          Anchor: (Width: 26, Height: 26, Right: 10);
+          Background: (TexturePath: "../SimTale/Icons/color/calendar-heart.png");
+        }
         Label {
           Text: %ui.pregnancy.captionDays;
-          Anchor: (Width: 150, Height: 26);
+          Anchor: (Width: 130, Height: 26);
           Style: (...$T.@BodyStyle, FontSize: 14, TextColor: $T.@TextMuted);
         }
         Label #ElapsedDays {
@@ -116,9 +137,13 @@ Group {
       Group {
         Anchor: (Height: 26, Bottom: 12);
         LayoutMode: Left;
+        Group {
+          Anchor: (Width: 26, Height: 26, Right: 10);
+          Background: (TexturePath: "../SimTale/Icons/color/calendar-heart.png");
+        }
         Label {
           Text: %ui.pregnancy.captionRemaining;
-          Anchor: (Width: 150, Height: 26);
+          Anchor: (Width: 130, Height: 26);
           Style: (...$T.@BodyStyle, FontSize: 14, TextColor: $T.@TextMuted);
         }
         Label #TimeRemaining {
@@ -146,9 +171,13 @@ Group {
       Group {
         Anchor: (Height: 26);
         LayoutMode: Left;
+        Group {
+          Anchor: (Width: 26, Height: 26, Right: 10);
+          Background: (TexturePath: "../SimTale/Icons/color/family.png");
+        }
         Label {
           Text: %ui.pregnancy.captionChildren;
-          Anchor: (Width: 150, Height: 26);
+          Anchor: (Width: 130, Height: 26);
           Style: (...$T.@BodyStyle, FontSize: 14, TextColor: $T.@TextMuted);
         }
         Label #TotalChildren {
@@ -163,21 +192,33 @@ Group {
     // Only one of these is visible at a time; Java flips them.
     Button #BackButton {
       Anchor: (Height: $T.@ButtonH, Top: $T.@SectionGap);
-      Style: $T.@BtnNeutral;
+      Style: $T.@BtnProfession;
+      LayoutMode: Left;
       Visible: true;
+      Group {
+        Anchor: (Width: 24, Height: 24, Left: 18, Right: 8);
+        Background: (TexturePath: "../SimTale/Icons/white/back.png");
+      }
       Label #BackButtonText {
         Text: %ui.pregnancy.back;
-        Anchor: (Full: 0);
+        FlexWeight: 1;
+        Anchor: (Height: $T.@ButtonH, Right: 48);
         Style: $T.@ButtonLabelStyle;
       }
     }
     Button #CloseButton {
       Anchor: (Height: $T.@ButtonH, Top: $T.@SectionGap);
-      Style: $T.@BtnNeutral;
+      Style: $T.@BtnProfession;
+      LayoutMode: Left;
       Visible: false;
+      Group {
+        Anchor: (Width: 24, Height: 24, Left: 18, Right: 8);
+        Background: (TexturePath: "../SimTale/Icons/white/close.png");
+      }
       Label #CloseButtonText {
         Text: %ui.pregnancy.close;
-        Anchor: (Full: 0);
+        FlexWeight: 1;
+        Anchor: (Height: $T.@ButtonH, Right: 48);
         Style: $T.@ButtonLabelStyle;
       }
     }
