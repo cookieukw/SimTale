@@ -218,9 +218,6 @@ public class SimTaleItemRegistry {
                 openPage(player, playerRef, (_, _) ->
                         new SimChestDebugPage(playerRef, player, 0, true)));
 
-        RuneCoreItemManager.register("SimTale_PiggyBank", (player, playerRef) ->
-                openPage(player, playerRef, (_, _) -> new PiggyBankPage(playerRef, player)));
-        
         RuneCoreItemManager.register("BirthdayCake", (_, playerRef) -> {
             Ref<EntityStore> pRef = playerRef.getReference();
             if (pRef == null || !pRef.isValid()) return;
@@ -331,6 +328,10 @@ public class SimTaleItemRegistry {
             if (!pRef.isValid()) return;
             player.getPageManager().openCustomPage(pRef, store, factory.create(pRef, store));
         });
+    }
+
+    public static void openPiggyBank(Player player, PlayerRef playerRef) {
+        openPage(player, playerRef, (_, _) -> new PiggyBankPage(playerRef, player));
     }
 
     @FunctionalInterface
