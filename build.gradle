@@ -110,6 +110,22 @@ tasks.register('checkUi', Exec) {
     }
 }
 
+def generatedUiIconsDir = layout.buildDirectory.dir('generated/ui-icons')
+tasks.register('generateUiIcons', Exec) {
+    group = 'build'
+    description = 'Converte os SVGs das UIs em PNGs temporarios incluidos no mod'
+
+    def script = file("$projectDir/tools/build_ui_icons.py")
+    inputs.files(fileTree("$projectDir/src/main/ui-icons") { include '**/*.svg' })
+    inputs.files(fileTree("$projectDir/src/main/resources/Common/UI/Custom") { include '**/*.ui' })
+    outputs.dir(generatedUiIconsDir)
+    commandLine 'python3', script.absolutePath, '--output', generatedUiIconsDir.get().asFile.absolutePath
+}
+
+tasks.named('checkUi') {
+    dependsOn 'generateUiIcons'
+}
+
 tasks.register('checkLocales', Exec) {
     group = 'verification'
     description = 'Valida completude, placeholders e sintaxe dos arquivos .lang'
@@ -194,10 +210,12 @@ tasks.register('syncCosmetics') {
 
 tasks.named('processResources') {
     dependsOn 'syncCosmetics'
+    dependsOn 'generateUiIcons'
     dependsOn 'checkUi'
     dependsOn 'checkLocales'
     dependsOn 'checkItemAssets'
     dependsOn 'checkEconomy'
+    from(generatedUiIconsDir)
 }
 
 tasks.register('deploy') {
