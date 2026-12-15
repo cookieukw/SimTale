@@ -1078,3 +1078,15 @@ English.
 
 Translations are synchronized through Crowdin. If you would like to help with a language, open an
 issue or a pull request on [GitHub](https://github.com/cookieukw/SimTale).
+
+## Icon credits
+
+Seven icons are based on Font Awesome Free 6.7.2 by Fonticons, Inc.: `bed`, `carry`
+(`hands-holding-child`), `link`, `unlink` (`link-slash`), `piggy-bank`,
+`profession-farmer` (`seedling`), and `profession-fisherman` (`fish`). Licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The icons were recolored, resized,
+centered, and exported; their original geometry was retained. No Font Awesome font files are
+distributed.
+
+Source links and full license text: [`licenses/SIMTALE-ICON-ATTRIBUTION.md`](licenses/SIMTALE-ICON-ATTRIBUTION.md)
+and [`licenses/FONT-AWESOME-LICENSE.txt`](licenses/FONT-AWESOME-LICENSE.txt).

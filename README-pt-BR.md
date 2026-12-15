@@ -1167,3 +1167,16 @@ e `npm run crowdin:sync`.
 
 > **Cuidado:** enviar traduções pode sobrescrever textos mais novos e ainda não aprovados no
 > Crowdin. Prefira enviar um único locale quando você alterou só aquele idioma.
+
+## Créditos dos ícones
+
+Sete ícones são baseados no Font Awesome Free 6.7.2, da Fonticons, Inc.: `bed`, `carry`
+(`hands-holding-child`), `link`, `unlink` (`link-slash`), `piggy-bank`,
+`profession-farmer` (`seedling`) e `profession-fisherman` (`fish`). Eles estão licenciados sob
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Os ícones foram recoloridos,
+redimensionados, centralizados e exportados; a geometria original foi mantida. Nenhuma fonte
+tipográfica do Font Awesome é distribuída.
+
+Veja [`licenses/SIMTALE-ICON-ATTRIBUTION.md`](licenses/SIMTALE-ICON-ATTRIBUTION.md) para os links
+das fontes e [`licenses/FONT-AWESOME-LICENSE.txt`](licenses/FONT-AWESOME-LICENSE.txt) para o texto
+da licença.

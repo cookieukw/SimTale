@@ -1175,3 +1175,15 @@ and `npm run crowdin:sync`.
 
 > **Caution:** uploading translations can overwrite newer unapproved text in Crowdin. Prefer
 > uploading a single locale when you only changed that language.
+
+## Icon credits
+
+Seven icons are based on Font Awesome Free 6.7.2 by Fonticons, Inc.: `bed`, `carry`
+(`hands-holding-child`), `link`, `unlink` (`link-slash`), `piggy-bank`,
+`profession-farmer` (`seedling`), and `profession-fisherman` (`fish`). They are licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The icons were recolored, resized,
+centered, and exported; their original geometry was retained. No Font Awesome font files are
+distributed.
+
+See [`licenses/SIMTALE-ICON-ATTRIBUTION.md`](licenses/SIMTALE-ICON-ATTRIBUTION.md) for source links
+and [`licenses/FONT-AWESOME-LICENSE.txt`](licenses/FONT-AWESOME-LICENSE.txt) for the license text.
