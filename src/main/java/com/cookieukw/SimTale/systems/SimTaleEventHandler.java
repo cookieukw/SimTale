@@ -19,6 +19,7 @@ import com.cookieukw.SimTale.core.lifecycle.FamilyBonds;
 import com.cookieukw.SimTale.db.SimNPCPersistence;
 import com.cookieukw.SimTale.logic.MerchantInteractionHelper;
 import com.cookieukw.SimTale.logic.NPCInteractionPage;
+import com.cookieukw.SimTale.logic.SimTaleItemRegistry;
 import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.component.ComponentAccessor;
 import com.hypixel.hytale.component.Ref;
@@ -115,6 +116,18 @@ public class SimTaleEventHandler implements Consumer<PlayerMouseButtonEvent> {
                 event.setCancelled(true);
             }
             return;
+        }
+
+        // Open the piggy bank only when the placed block itself is clicked.
+        Vector3i clickedBlock = event.getTargetBlock();
+        if (clickedBlock != null) {
+            BlockType clickedType = NPCMovementHelper.getBlockTypeSafe(
+                    world, clickedBlock.x, clickedBlock.y, clickedBlock.z);
+            if (clickedType != null && "SimTale_PiggyBank".equals(clickedType.getId())) {
+                SimTaleItemRegistry.openPiggyBank(player, playerRefComp);
+                event.setCancelled(true);
+                return;
+            }
         }
 
         // Place Baby Item on Block Click

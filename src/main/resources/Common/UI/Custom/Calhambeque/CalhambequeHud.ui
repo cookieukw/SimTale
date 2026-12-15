@@ -1,0 +1,76 @@
+// SimTale Calhambeque driving overlay.
+// The controls are shown as a compact instrument panel; only the live speed has text.
+Group #CarHud {
+  Anchor: (Full: 0);
+  HitTestVisible: false;
+
+  Group #DrivingPanel {
+    Anchor: (Width: 520, Height: 310, Right: 24, Bottom: 24);
+    Background: #101820(0.78);
+    Padding: (Horizontal: 14, Vertical: 12);
+
+    Label #CarSpeed {
+      Anchor: (Top: 8, Right: 12, Width: 150, Height: 34);
+      Style: (FontSize: 22, FontName: "Secondary", TextColor: #F0D18A,
+              HorizontalAlignment: End);
+      Text: "0 km/h";
+    }
+
+    Group #SteeringWheelCenter {
+      Anchor: (Width: 156, Height: 156, Left: 12, Top: 62);
+      Background: (TexturePath: "SteeringWheelCenter.png");
+    }
+    Group #SteeringWheelLeft {
+      Anchor: (Width: 156, Height: 156, Left: 12, Top: 62);
+      Background: (TexturePath: "SteeringWheelLeft.png");
+      Visible: false;
+    }
+    Group #SteeringWheelRight {
+      Anchor: (Width: 156, Height: 156, Left: 12, Top: 62);
+      Background: (TexturePath: "SteeringWheelRight.png");
+      Visible: false;
+    }
+
+    Group #GearShifterDrive {
+      Anchor: (Width: 62, Height: 186, Left: 198, Top: 52);
+      Background: (TexturePath: "GearShifterDrive.png");
+    }
+    Group #GearShifterReverse {
+      Anchor: (Width: 62, Height: 186, Left: 198, Top: 52);
+      Background: (TexturePath: "GearShifterReverse.png");
+      Visible: false;
+    }
+
+    Group #ClutchPedal {
+      Anchor: (Width: 46, Height: 68, Left: 300, Top: 174);
+      Background: (TexturePath: "ClutchPedal.png");
+    }
+    Group #BrakePedalNormal {
+      Anchor: (Width: 42, Height: 82, Left: 354, Top: 159);
+      Background: (TexturePath: "BrakePedalNormal.png");
+    }
+    Group #BrakePedalPressed {
+      Anchor: (Width: 42, Height: 82, Left: 354, Top: 159);
+      Background: (TexturePath: "BrakePedalPressed.png");
+      Visible: false;
+    }
+    Group #AcceleratorPedalNormal {
+      Anchor: (Width: 53, Height: 75, Left: 406, Top: 164);
+      Background: (TexturePath: "AcceleratorPedalNormal.png");
+    }
+    Group #AcceleratorPedalPressed {
+      Anchor: (Width: 53, Height: 75, Left: 406, Top: 164);
+      Background: (TexturePath: "AcceleratorPedalPressed.png");
+      Visible: false;
+    }
+    Group #HandbrakeNormal {
+      Anchor: (Width: 38, Height: 82, Left: 458, Top: 159);
+      Background: (TexturePath: "HandbrakeNormal.png");
+    }
+    Group #HandbrakePressed {
+      Anchor: (Width: 38, Height: 82, Left: 458, Top: 159);
+      Background: (TexturePath: "HandbrakePressed.png");
+      Visible: false;
+    }
+  }
+}

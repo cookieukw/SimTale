@@ -1,0 +1,19 @@
+{
+  "Layers": [
+    {
+      "Files": [
+        "Sounds/SimTale/Calhambeque/horn_01.ogg",
+        "Sounds/SimTale/Calhambeque/horn_02.ogg",
+        "Sounds/SimTale/Calhambeque/horn_03.ogg",
+        "Sounds/SimTale/Calhambeque/horn_04.ogg"
+      ],
+      "RoundRobinHistorySize": 4,
+      "Volume": 0.0
+    }
+  ],
+  "Volume": 0.0,
+  "MaxInstance": 2,
+  "PreventSoundInterruption": false,
+  "MaxDistance": 32.0,
+  "StartAttenuationDistance": 3.0
+}

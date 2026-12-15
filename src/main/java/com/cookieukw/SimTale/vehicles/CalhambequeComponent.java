@@ -38,7 +38,19 @@ public class CalhambequeComponent implements Component<EntityStore> {
     public float steerAngle = 0f;
     public float velocityY = 0f;
     public boolean engineRunning = false;
+    public boolean headlightsOn = false;
+    /** Held native input state; deliberately not persisted across a save/reload. */
+    public boolean acceleratorHeld = false;
+    public boolean brakeHeld = false;
+    public boolean steerLeftHeld = false;
+    public boolean steerRightHeld = false;
+    public boolean handbrakeHeld = false;
+    public boolean hornHeld = false;
     public long lastHonkTick = 0L;
+    public long lastEngineSoundTick = Long.MIN_VALUE;
+    public long lastBrakeSoundTick = Long.MIN_VALUE;
+    public String engineSoundMode = null;
+    public boolean reverseGearEngaged = false;
     public String currentAnim = null;
 
     /*
@@ -68,7 +80,20 @@ public class CalhambequeComponent implements Component<EntityStore> {
         copy.steerAngle = this.steerAngle;
         copy.velocityY = this.velocityY;
         copy.engineRunning = this.engineRunning;
+        copy.headlightsOn = this.headlightsOn;
         copy.lastHonkTick = this.lastHonkTick;
         return copy;
+    }
+
+    public void clearInputState() {
+        acceleratorHeld = false;
+        brakeHeld = false;
+        steerLeftHeld = false;
+        steerRightHeld = false;
+        handbrakeHeld = false;
+        hornHeld = false;
+        steerAngle = 0f;
+        engineSoundMode = null;
+        reverseGearEngaged = false;
     }
 }

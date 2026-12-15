@@ -35,6 +35,8 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.component.RemoveReason;
 import com.hypixel.hytale.server.core.inventory.container.ItemContainer;
+import com.hypixel.hytale.server.core.inventory.container.CombinedItemContainer;
+import com.hypixel.hytale.server.core.inventory.InventoryComponent;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
 import org.joml.Vector3i;
 import javax.annotation.Nonnull;
@@ -139,6 +141,7 @@ public class SimTaleCommand extends AbstractPlayerCommand {
         this.addSubCommand(new CarSeatSubCommand());
         this.addSubCommand(new CatSubCommand());
         this.addSubCommand(new MerchantCommand());
+        this.addSubCommand(new GiveAllItemsSubCommand());
     }
 
     @Override
@@ -149,10 +152,66 @@ public class SimTaleCommand extends AbstractPlayerCommand {
     }
 
     private static void sendUsage(CommandContext ctx) {
-        ctx.sendMessage(Message.raw("Usage: /simtale <spawn|interact|debug|tpall|clearall|clearmerchants|forcespawn|forcesleep|forcesocial|forceplay|testflirt|testshove|testgreet|forcepreg|forcebirth|setstage|marry|debugbeds|pregnancy|debugnear|setmood|search|toggleai|housecheck|chestcheck|chaircheck|despawnnearest|respawnmissing|forceeat|forcework|forceplant|setgender|camdebug|unstick|npcstate|forcebabyswap|forcekill|aistatus|setprofession|rescan|growbaby|forceplacebaby|forceconstruct|graveyard|putdown|costume|car|cat>"));
+        ctx.sendMessage(Message.raw("Usage: /simtale <spawn|interact|debug|tpall|clearall|clearmerchants|forcespawn|forcesleep|forcesocial|forceplay|testflirt|testshove|testgreet|forcepreg|forcebirth|setstage|marry|debugbeds|pregnancy|debugnear|setmood|search|toggleai|housecheck|chestcheck|chaircheck|despawnnearest|respawnmissing|forceeat|forcework|forceplant|setgender|camdebug|unstick|npcstate|forcebabyswap|forcekill|aistatus|setprofession|rescan|growbaby|forceplacebaby|forceconstruct|graveyard|putdown|costume|car|cat|items>"));
     }
 
     // --- SUBCOMMANDS ---
+
+    private static final class GiveAllItemsSubCommand extends AbstractPlayerCommand {
+        private static final List<String> MOD_ITEM_IDS = List.of(
+                "Baby",
+                "BirthdayCake",
+                "Blueprint_TavernHouse",
+                "Green_Block_Preview",
+                "HouseBlueprint",
+                "ImmigrationContract",
+                "InnkeepersLedger",
+                "InspectorsJournal",
+                "PregnancyTest",
+                "QuartermastersGlass",
+                "Red_Block_Preview",
+                "SimTale_Bathtub",
+                "SimTale_Calhambeque",
+                "SimTale_Coin",
+                "SimTale_Coin_Gold",
+                "SimTale_Coin_Thorium",
+                "SimTaleGuide",
+                "SimTale_PiggyBank",
+                "SimTale_WhiteCat",
+                "TownBell",
+                "WeddingRing"
+        );
+
+        private GiveAllItemsSubCommand() {
+            super("items", "Gives you one of every SimTale item");
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext ctx, @Nonnull Store<EntityStore> store,
+                @Nonnull Ref<EntityStore> ref, @Nonnull PlayerRef playerRef, @Nonnull World world) {
+            CombinedItemContainer inventory = InventoryComponent.getCombined(
+                    store, ref, InventoryComponent.HOTBAR_FIRST);
+            if (inventory == null) {
+                ctx.sendMessage(Message.raw("[SimTale] Não consegui acessar seu inventário."));
+                return;
+            }
+
+            List<ItemStack> items = new ArrayList<>(MOD_ITEM_IDS.size());
+            for (String itemId : MOD_ITEM_IDS) {
+                items.add(new ItemStack(itemId, 1));
+            }
+
+            if (!inventory.canAddItemStacks(items)) {
+                ctx.sendMessage(Message.raw("[SimTale] Libere espaço no inventário para receber "
+                        + items.size() + " itens."));
+                return;
+            }
+
+            inventory.addItemStacks(items);
+            ctx.sendMessage(Message.raw("[SimTale] Você recebeu os " + items.size()
+                    + " itens do mod."));
+        }
+    }
 
     /**
      * PROTOTYPE (13/09, with automatic trigger added later in the same session): seasonal event
@@ -319,8 +378,8 @@ public class SimTaleCommand extends AbstractPlayerCommand {
         private final RequiredArg<String> percentArg;
 
         public CarScaleSubCommand() {
-            super("carscale", "Resizes every Calhambeque, in percent (350 = 3.5x)");
-            this.percentArg = this.withRequiredArg("percent", "100 a 1000 (padrão 350)", ArgTypes.STRING);
+            super("carscale", "Resizes every Calhambeque, in percent (220 = default)");
+            this.percentArg = this.withRequiredArg("percent", "100 a 1000 (padrão 220)", ArgTypes.STRING);
         }
 
         @Override

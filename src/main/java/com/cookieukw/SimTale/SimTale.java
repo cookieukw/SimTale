@@ -61,15 +61,12 @@ import com.hypixel.hytale.server.core.event.events.entity.EntityRemoveEvent;
 import com.hypixel.hytale.server.core.event.events.player.PlayerChatEvent;
 import com.hypixel.hytale.server.core.event.events.player.PlayerMouseButtonEvent;
 import com.hypixel.hytale.server.core.event.events.player.PlayerReadyEvent;
+import com.hypixel.hytale.server.core.event.events.player.PlayerInputActionEvent;
 import com.hypixel.hytale.server.core.modules.interaction.interaction.config.Interaction;
 import com.hypixel.hytale.server.core.plugin.JavaPlugin;
 import com.hypixel.hytale.server.core.plugin.JavaPluginInit;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.interactions.UseNPCInteraction;
-import com.hypixel.hytale.protocol.packets.interaction.Dismount;
-import com.hypixel.hytale.server.core.io.adapter.PacketAdapters;
-import com.hypixel.hytale.server.core.io.adapter.PacketFilter;
-import com.hypixel.hytale.server.core.io.adapter.PlayerPacketWatcher;
 
 import java.util.List;
 import java.util.Locale;
@@ -97,7 +94,6 @@ public class SimTale extends JavaPlugin {
     public static ComponentType<EntityStore, SimPlayerComponent> SIM_PLAYER_COMPONENT_TYPE;
     public static ComponentType<EntityStore, CalhambequeComponent> CALHAMBEQUE_COMPONENT_TYPE;
     public static ComponentType<EntityStore, MerchantVisitorComponent> MERCHANT_VISITOR_COMPONENT_TYPE;
-    private PacketFilter carDismountWatcher;
     /**
      * Iteration view of the tracked NPCs. Mutate it only through {@link #trackNpc},
      * {@link #untrackNpc}, {@link #untrackNpcById} and {@link #clearActiveNpcs} — direct
@@ -379,23 +375,105 @@ public class SimTale extends JavaPlugin {
 
         SimTaleItemRegistry.init();
 
-        /* Getting out of the Calhambeque: the client answers jump / the dismount key with a
-        Dismount packet, which the engine's own handler ignores for our cars (see
-        CalhambequeManager). Watching it here is what lets the player leave the car. */
-        carDismountWatcher = PacketAdapters.registerInbound((PlayerPacketWatcher) (playerRef, packet) -> {
-            if (packet instanceof Dismount) {
-                CalhambequeManager.onClientDismount(playerRef);
-            }
-        });
+        /*
+         * Native pre-release input actions. Held actions are represented by Started plus
+         * Completed/Canceled, so a lost focus/menu event cannot leave W, A, S, D or Space stuck.
+         */
+        this.registerInputAction(PlayerInputActionEvent.Started.class,
+                CalhambequeManager.ACTION_ACCELERATE,
+                event -> CalhambequeManager.handleInputAction(
+                        event.getPlayerRefComponent(), CalhambequeManager.ACTION_ACCELERATE, true, true));
+        this.registerInputAction(PlayerInputActionEvent.Completed.class,
+                CalhambequeManager.ACTION_ACCELERATE,
+                event -> CalhambequeManager.handleInputAction(
+                        event.getPlayerRefComponent(), CalhambequeManager.ACTION_ACCELERATE, false, false));
+        this.registerInputAction(PlayerInputActionEvent.Canceled.class,
+                CalhambequeManager.ACTION_ACCELERATE,
+                event -> CalhambequeManager.handleInputAction(
+                        event.getPlayerRefComponent(), CalhambequeManager.ACTION_ACCELERATE, false, false));
+
+        this.registerInputAction(PlayerInputActionEvent.Started.class,
+                CalhambequeManager.ACTION_BRAKE,
+                event -> CalhambequeManager.handleInputAction(
+                        event.getPlayerRefComponent(), CalhambequeManager.ACTION_BRAKE, true, true));
+        this.registerInputAction(PlayerInputActionEvent.Completed.class,
+                CalhambequeManager.ACTION_BRAKE,
+                event -> CalhambequeManager.handleInputAction(
+                        event.getPlayerRefComponent(), CalhambequeManager.ACTION_BRAKE, false, false));
+        this.registerInputAction(PlayerInputActionEvent.Canceled.class,
+                CalhambequeManager.ACTION_BRAKE,
+                event -> CalhambequeManager.handleInputAction(
+                        event.getPlayerRefComponent(), CalhambequeManager.ACTION_BRAKE, false, false));
+
+        this.registerInputAction(PlayerInputActionEvent.Started.class,
+                CalhambequeManager.ACTION_STEER_LEFT,
+                event -> CalhambequeManager.handleInputAction(
+                        event.getPlayerRefComponent(), CalhambequeManager.ACTION_STEER_LEFT, true, true));
+        this.registerInputAction(PlayerInputActionEvent.Completed.class,
+                CalhambequeManager.ACTION_STEER_LEFT,
+                event -> CalhambequeManager.handleInputAction(
+                        event.getPlayerRefComponent(), CalhambequeManager.ACTION_STEER_LEFT, false, false));
+        this.registerInputAction(PlayerInputActionEvent.Canceled.class,
+                CalhambequeManager.ACTION_STEER_LEFT,
+                event -> CalhambequeManager.handleInputAction(
+                        event.getPlayerRefComponent(), CalhambequeManager.ACTION_STEER_LEFT, false, false));
+
+        this.registerInputAction(PlayerInputActionEvent.Started.class,
+                CalhambequeManager.ACTION_STEER_RIGHT,
+                event -> CalhambequeManager.handleInputAction(
+                        event.getPlayerRefComponent(), CalhambequeManager.ACTION_STEER_RIGHT, true, true));
+        this.registerInputAction(PlayerInputActionEvent.Completed.class,
+                CalhambequeManager.ACTION_STEER_RIGHT,
+                event -> CalhambequeManager.handleInputAction(
+                        event.getPlayerRefComponent(), CalhambequeManager.ACTION_STEER_RIGHT, false, false));
+        this.registerInputAction(PlayerInputActionEvent.Canceled.class,
+                CalhambequeManager.ACTION_STEER_RIGHT,
+                event -> CalhambequeManager.handleInputAction(
+                        event.getPlayerRefComponent(), CalhambequeManager.ACTION_STEER_RIGHT, false, false));
+
+        this.registerInputAction(PlayerInputActionEvent.Started.class,
+                CalhambequeManager.ACTION_HANDBRAKE,
+                event -> CalhambequeManager.handleInputAction(
+                        event.getPlayerRefComponent(), CalhambequeManager.ACTION_HANDBRAKE, true, true));
+        this.registerInputAction(PlayerInputActionEvent.Completed.class,
+                CalhambequeManager.ACTION_HANDBRAKE,
+                event -> CalhambequeManager.handleInputAction(
+                        event.getPlayerRefComponent(), CalhambequeManager.ACTION_HANDBRAKE, false, false));
+        this.registerInputAction(PlayerInputActionEvent.Canceled.class,
+                CalhambequeManager.ACTION_HANDBRAKE,
+                event -> CalhambequeManager.handleInputAction(
+                        event.getPlayerRefComponent(), CalhambequeManager.ACTION_HANDBRAKE, false, false));
+
+        this.registerInputAction(PlayerInputActionEvent.Started.class,
+                CalhambequeManager.ACTION_ENGINE,
+                event -> CalhambequeManager.handleInputAction(
+                        event.getPlayerRefComponent(), CalhambequeManager.ACTION_ENGINE, true, true));
+        this.registerInputAction(PlayerInputActionEvent.Started.class,
+                CalhambequeManager.ACTION_LIGHTS,
+                event -> CalhambequeManager.handleInputAction(
+                        event.getPlayerRefComponent(), CalhambequeManager.ACTION_LIGHTS, true, true));
+        this.registerInputAction(PlayerInputActionEvent.Started.class,
+                CalhambequeManager.ACTION_HORN,
+                event -> CalhambequeManager.handleInputAction(
+                        event.getPlayerRefComponent(), CalhambequeManager.ACTION_HORN, true, true));
+        this.registerInputAction(PlayerInputActionEvent.Completed.class,
+                CalhambequeManager.ACTION_HORN,
+                event -> CalhambequeManager.handleInputAction(
+                        event.getPlayerRefComponent(), CalhambequeManager.ACTION_HORN, false, false));
+        this.registerInputAction(PlayerInputActionEvent.Canceled.class,
+                CalhambequeManager.ACTION_HORN,
+                event -> CalhambequeManager.handleInputAction(
+                        event.getPlayerRefComponent(), CalhambequeManager.ACTION_HORN, false, false));
+        this.registerInputAction(PlayerInputActionEvent.Started.class,
+                CalhambequeManager.ACTION_EXIT,
+                event -> CalhambequeManager.handleInputAction(
+                        event.getPlayerRefComponent(), CalhambequeManager.ACTION_EXIT, true, true));
+
     }
 
     @Override
     protected void shutdown() {
         shuttingDown = true;
-        if (carDismountWatcher != null) {
-            PacketAdapters.deregisterInbound(carDismountWatcher);
-            carDismountWatcher = null;
-        }
     }
 
     /** @return the first non-blank value, or {@code null} when both are blank/absent. */
