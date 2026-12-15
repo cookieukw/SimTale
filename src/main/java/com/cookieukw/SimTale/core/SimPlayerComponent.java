@@ -13,6 +13,8 @@ public class SimPlayerComponent implements Component<EntityStore> {
     public UUID playerUuid;
     public Gender gender;
     public PregnancyComponent pregnancy;
+    /** Last SimTale Guide spread opened, retained across sessions. */
+    public int guidePage;
 
     public SimPlayerComponent() {
     }
@@ -29,6 +31,7 @@ public class SimPlayerComponent implements Component<EntityStore> {
     @Override
     public SimPlayerComponent clone() {
         SimPlayerComponent clone = new SimPlayerComponent(this.playerUuid, this.gender);
+        clone.guidePage = this.guidePage;
         if (this.pregnancy != null) {
             clone.pregnancy = new PregnancyComponent();
             clone.pregnancy.pregnant = this.pregnancy.pregnant;

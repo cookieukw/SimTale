@@ -18,10 +18,18 @@ Group {
         Anchor: (Width: 44, Height: 44, Right: 12);
         Background: (TexturePath: "SimTale/Icons/color/guide-book.png");
       }
-      Label {
-        Text: %ui.guide.title;
-        Anchor: (Width: 460, Height: 48);
-        Style: (...$T.@TitleStyle, FontSize: 27, TextColor: $T.@TextGold);
+      Group {
+        Anchor: (Width: 460, Height: 54);
+        LayoutMode: Top;
+        Label {
+          Text: %ui.guide.title;
+          Anchor: (Height: 32);
+          Style: (...$T.@TitleStyle, FontSize: 25, TextColor: $T.@TextGold);
+        }
+        Label #Chapter {
+          Anchor: (Height: 18);
+          Style: (...$T.@CaptionStyle, FontSize: 12, TextColor: $T.@TextMuted);
+        }
       }
       Group {
         Anchor: (Width: 44, Height: 44, Left: 12);
@@ -43,9 +51,19 @@ Group {
         Group {
           Anchor: (Height: 42, Bottom: 12);
           LayoutMode: Left;
-          Group {
+          Group #LeftTopicIcon {
             Anchor: (Width: 34, Height: 34, Right: 10);
-            Background: (TexturePath: "SimTale/Icons/color/guide-book.png");
+            Group #LeftTopic0 { Anchor: (Full: 0); Background: (TexturePath: "SimTale/Icons/color/family.png"); Visible: false; }
+            Group #LeftTopic1 { Anchor: (Full: 0); Background: (TexturePath: "NPCInteraction/Icons/color/profile/location.png"); Visible: false; }
+            Group #LeftTopic2 { Anchor: (Full: 0); Background: (TexturePath: "SimTale/Icons/color/bed.png"); Visible: false; }
+            Group #LeftTopic3 { Anchor: (Full: 0); Background: (TexturePath: "NPCInteraction/Icons/color/needs/hunger.png"); Visible: false; }
+            Group #LeftTopic4 { Anchor: (Full: 0); Background: (TexturePath: "NPCInteraction/Icons/color/actions/chat.png"); Visible: false; }
+            Group #LeftTopic5 { Anchor: (Full: 0); Background: (TexturePath: "NPCInteraction/Icons/color/actions/flirt-heart.png"); Visible: false; }
+            Group #LeftTopic6 { Anchor: (Full: 0); Background: (TexturePath: "SimTale/Icons/color/pregnancy.png"); Visible: false; }
+            Group #LeftTopic7 { Anchor: (Full: 0); Background: (TexturePath: "NPCInteraction/Icons/color/profile/profession.png"); Visible: false; }
+            Group #LeftTopic8 { Anchor: (Full: 0); Background: (TexturePath: "NPCInteraction/Icons/color/profile/location.png"); Visible: false; }
+            Group #LeftTopic9 { Anchor: (Full: 0); Background: (TexturePath: "SimTale/Icons/color/guide-book.png"); Visible: false; }
+            Group #LeftTopic10 { Anchor: (Full: 0); Background: (TexturePath: "SimTale/Icons/color/coin-stack.png"); Visible: false; }
           }
           Label #LeftTitle {
             FlexWeight: 1;
@@ -61,10 +79,13 @@ Group {
           Anchor: (Height: 34, Top: 12);
           LayoutMode: Left;
           Group { FlexWeight: 1; }
-          Label #LeftFolio {
+          Group {
             Anchor: (Width: 48, Height: 30);
             Background: $T.@InsetSurface;
-            Style: (...$T.@CaptionStyle, FontSize: 13, TextColor: $T.@TextGold);
+            Label #LeftFolio {
+              Anchor: (Full: 0);
+              Style: (...$T.@CaptionStyle, FontSize: 13, TextColor: $T.@TextGold, HorizontalAlignment: Center);
+            }
           }
         }
       }
@@ -79,9 +100,19 @@ Group {
         Group {
           Anchor: (Height: 42, Bottom: 12);
           LayoutMode: Left;
-          Group {
+          Group #RightTopicIcon {
             Anchor: (Width: 34, Height: 34, Right: 10);
-            Background: (TexturePath: "SimTale/Icons/color/guide-book.png");
+            Group #RightTopic0 { Anchor: (Full: 0); Background: (TexturePath: "NPCInteraction/Icons/color/actions/chat.png"); Visible: false; }
+            Group #RightTopic1 { Anchor: (Full: 0); Background: (TexturePath: "NPCInteraction/Icons/color/profile/location.png"); Visible: false; }
+            Group #RightTopic2 { Anchor: (Full: 0); Background: (TexturePath: "SimTale/Icons/color/storage-chest.png"); Visible: false; }
+            Group #RightTopic3 { Anchor: (Full: 0); Background: (TexturePath: "SimTale/Icons/color/bathtub.png"); Visible: false; }
+            Group #RightTopic4 { Anchor: (Full: 0); Background: (TexturePath: "NPCInteraction/Icons/color/actions/gift.png"); Visible: false; }
+            Group #RightTopic5 { Anchor: (Full: 0); Background: (TexturePath: "SimTale/Icons/color/family.png"); Visible: false; }
+            Group #RightTopic6 { Anchor: (Full: 0); Background: (TexturePath: "NPCInteraction/Icons/color/profile/children.png"); Visible: false; }
+            Group #RightTopic7 { Anchor: (Full: 0); Background: (TexturePath: "NPCInteraction/Icons/color/profile/profession-guard.png"); Visible: false; }
+            Group #RightTopic8 { Anchor: (Full: 0); Background: (TexturePath: "NPCInteraction/Icons/color/profile/profession-guard.png"); Visible: false; }
+            Group #RightTopic9 { Anchor: (Full: 0); Background: (TexturePath: "SimTale/Icons/color/storage-chest.png"); Visible: false; }
+            Group #RightTopic10 { Anchor: (Full: 0); Background: (TexturePath: "SimTale/Icons/color/merchant-stall.png"); Visible: false; }
           }
           Label #RightTitle {
             FlexWeight: 1;
@@ -92,6 +123,20 @@ Group {
         Label #RightText {
           FlexWeight: 1;
           Style: (...$T.@BodyStyle, FontSize: 15, TextColor: $T.@TextPrimary, Wrap: true, VerticalAlignment: Start);
+        }
+
+        Group {
+          Anchor: (Height: 34, Top: 12);
+          LayoutMode: Left;
+          Group { FlexWeight: 1; }
+          Group {
+            Anchor: (Width: 48, Height: 30);
+            Background: $T.@InsetSurface;
+            Label #RightFolio {
+              Anchor: (Full: 0);
+              Style: (...$T.@CaptionStyle, FontSize: 13, TextColor: $T.@TextGold, HorizontalAlignment: Center);
+            }
+          }
         }
 
         Group #Nav {

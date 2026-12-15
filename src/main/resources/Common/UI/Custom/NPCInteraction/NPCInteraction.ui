@@ -100,7 +100,7 @@ Group {
     }
 
     Label #CitizenSubtitle {
-      Text: "PERFIL DO CIDADÃO";
+      Text: %ui.citizen.profile;
       Anchor: (Height: 24, Bottom: 0);
       Style: (...$T.@SectionHeaderStyle, FontSize: 13, TextColor: #D9C6A7, HorizontalAlignment: Center);
       Visible: false;
@@ -734,7 +734,7 @@ Group {
           }
 
           Label #TradeButtonText {
-            Text: "Trade";
+            Text: %ui.button.trade;
             Anchor: (Left: 42, Right: 8, Height: 40);
             Style: (...$T.@ButtonLabelStyle, FontSize: 15);
           }

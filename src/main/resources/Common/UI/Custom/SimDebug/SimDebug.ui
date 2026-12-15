@@ -188,7 +188,7 @@ Group {
         Label { Text: %ui.simdebug.btnPrev; Anchor: (Full: 0); Style: (...$T.@ButtonLabelStyle, FontSize: 14); }
       }
       Label #NpcIndex {
-        Text: "1 / 1";
+        Text: "";
         Anchor: (Width: 238, Height: @DebugBtnH, Right: 10);
         Style: (...$T.@BodyStrong, HorizontalAlignment: Center);
       }

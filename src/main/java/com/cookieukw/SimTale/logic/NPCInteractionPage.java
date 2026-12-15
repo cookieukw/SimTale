@@ -760,7 +760,7 @@ public class NPCInteractionPage extends InteractiveCustomUIPage<String> {
             RoutineAIComponent reaperAi = store.getComponent(npc.entityRef, SimTale.ROUTINE_AI_COMPONENT_TYPE);
             if (reaperAi != null && reaperAi.currentTask == TaskType.REAPING && reaperAi.dyingEntityId != null) {
                 if (Math.random() < 0.5) {
-                    playerRefComp.sendMessage(Message.raw("Grim Reaper nodded. The life was spared... this time."));
+                    playerRefComp.sendMessage(Message.translation("ui.reaper.spared"));
                     World w = WorldUtil.fromEntityRef(storeRef);
                     if (w != null) {
                         Ref<EntityStore> dyingRef = w.getEntityStore().getRefFromUUID(reaperAi.dyingEntityId);
@@ -786,7 +786,7 @@ public class NPCInteractionPage extends InteractiveCustomUIPage<String> {
                         }
                     }
                 } else {
-                    playerRefComp.sendMessage(Message.raw("Grim Reaper coldly ignored you..."));
+                    playerRefComp.sendMessage(Message.translation("ui.reaper.ignored"));
                     reaperAi.reapTimer = 0;
                     store.putComponent(npc.entityRef, SimTale.ROUTINE_AI_COMPONENT_TYPE, reaperAi);
                 }
