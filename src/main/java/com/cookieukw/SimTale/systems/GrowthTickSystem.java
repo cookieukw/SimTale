@@ -84,7 +84,14 @@ public class GrowthTickSystem extends EntityTickingSystem<EntityStore> {
             if (child.stage != GrowthStage.BABY && !child.isAdult()) {
                 Ref<EntityStore> childRef = world.getEntityStore().getRefFromUUID(child.childId);
                 if (childRef != null && childRef.isValid()) {
+                    SimNPCComponent childNpc = store.getComponent(childRef, SimTale.SIM_NPC_COMPONENT_TYPE);
                     RoutineAIComponent ai = store.getComponent(childRef, SimTale.ROUTINE_AI_COMPONENT_TYPE);
+                    // Interaction pages temporarily set the task to IDLE. Do not interpret that
+                    // forced idle state as permission to leash the child toward a parent while
+                    // the page has frozen them in place.
+                    if (childNpc != null && childNpc.isInteractingViaUI) {
+                        continue;
+                    }
                     /* Same protection RoutineAISystem's own sleep/hunger interrupts already give
                     SITTING/MOVING_TO_CHAIR (exitSitting first) and the child-play states
                     (inChildPlay) -- this system reaches the same RoutineAIComponent from outside
