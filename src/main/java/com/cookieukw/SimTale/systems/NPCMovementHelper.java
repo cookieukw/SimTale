@@ -413,11 +413,36 @@ public class NPCMovementHelper {
             if (bx == target.x && by == target.y && bz == target.z) continue;
 
             BlockType block = getBlockTypeSafe(world, bx, by, bz);
-            if (isPassable(block)) continue;
+            if (isPassable(block) || (block != null && CropRegistry.isCropId(block.getId()))) continue;
 
             return false;
         }
         return true;
+    }
+
+    /**
+     * Picks a stroll destination on open ground with an unobstructed walking line.
+     * Crops are passable along the route; they are not valid destinations to stand on.
+     */
+    public static Vector3i findWanderTarget(World world, Vector3d origin, double centerX,
+            double centerZ, double minRadius, double maxRadius, int attempts) {
+        if (world == null || origin == null || attempts <= 0 || maxRadius < minRadius) {
+            return null;
+        }
+
+        int y = (int) Math.floor(origin.y);
+        for (int i = 0; i < attempts; i++) {
+            double angle = Math.random() * Math.PI * 2.0;
+            double radius = minRadius + Math.random() * (maxRadius - minRadius);
+            Vector3i candidate = new Vector3i(
+                    (int) Math.floor(centerX + Math.cos(angle) * radius),
+                    y,
+                    (int) Math.floor(centerZ + Math.sin(angle) * radius));
+            if (isStandable(candidate, world) && hasClearPath(world, origin, candidate)) {
+                return candidate;
+            }
+        }
+        return null;
     }
 
     public static BlockType getBlockTypeSafe(World world, int x, int y, int z) {
@@ -525,40 +550,4 @@ public class NPCMovementHelper {
         return isAir(below);
     }
 
-    /**
-     * Moves a non-farmer resident off a crop tile when the vanilla pathfinder has left her
-     * standing on the plant. Farmers deliberately stand on their work target while harvesting or
-     * planting, so they are excluded by the caller.
-     *
-     * @return true when the entity was moved to an adjacent standable tile
-     */
-    public static boolean recoverFromCropTile(Ref<EntityStore> ref, SimNPCComponent npc,
-                                              World world, CommandBuffer<EntityStore> commandBuffer) {
-        if (ref == null || npc == null || world == null || commandBuffer == null || !ref.isValid()) return false;
-        TransformComponent transform = ref.getStore().getComponent(ref, TransformComponent.getComponentType());
-        if (transform == null) return false;
-
-        Vector3d current = transform.getPosition();
-        int x = (int) Math.floor(current.x);
-        int z = (int) Math.floor(current.z);
-        int yTop = (int) Math.floor(current.y);
-        Vector3i crop = null;
-        for (int y = yTop; y >= yTop - 3; y--) {
-            BlockType block = getBlockTypeSafe(world, x, y, z);
-            if (block != null && CropRegistry.isCropId(block.getId())) {
-                crop = new Vector3i(x, y, z);
-                break;
-            }
-        }
-        if (crop == null) return false;
-
-        Vector3i safe = findStandableBeside(crop, transform, world);
-        if (safe == null) return false;
-
-        transform.teleportPosition(new Vector3d(safe.x + 0.5, safe.y, safe.z + 0.5));
-        commandBuffer.replaceComponent(ref, TransformComponent.getComponentType(), transform);
-        LOGGER.warn("[SimTale] NPC '{}' was standing on crop {} — moved beside it to {}",
-                npc.name, crop, safe);
-        return true;
-    }
 }

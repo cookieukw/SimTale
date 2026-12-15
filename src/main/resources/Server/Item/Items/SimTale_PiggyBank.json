@@ -39,6 +39,9 @@
       ]
     },
     "VariantRotation": "NESW",
+    "Interactions": {
+      "Use": "SimTale_OpenPiggyBank"
+    },
     "ParticleColor": "#A85E35",
     "TextureComputedColor": "#A85E35"
   },

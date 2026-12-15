@@ -24,6 +24,7 @@ import com.cookieukw.SimTale.vehicles.CalhambequeComponent;
 import com.cookieukw.SimTale.vehicles.CalhambequeManager;
 import com.cookieukw.SimTale.vehicles.CalhambequePhysicsSystem;
 import com.cookieukw.SimTale.logic.SimTaleCheckPregnancyInteraction;
+import com.cookieukw.SimTale.logic.SimTaleOpenPiggyBankInteraction;
 import com.cookieukw.SimTale.logic.SimTaleUseNPCInteraction;
 import com.cookieukw.SimTale.logic.SimTaleItemRegistry;
 import com.cookieukw.SimTale.systems.BabyCareTickSystem;
@@ -44,7 +45,6 @@ import com.cookieukw.SimTale.systems.SimTaleTickSystem;
 import com.cookieukw.SimTale.systems.BedEntityRegistrySystem;
 import com.cookieukw.SimTale.systems.ChildPutDownSystem;
 import com.cookieukw.SimTale.systems.ChildCarryReleaseTickSystem;
-import com.cookieukw.SimTale.systems.PiggyBankUseSystem;
 import com.cookieukw.SimTale.systems.BedBlockEventSystem;
 import com.cookieukw.SimTale.systems.BedPlaceBlockEventSystem;
 import com.cookieukw.SimTale.systems.BabyBabbleSystem;
@@ -289,7 +289,6 @@ public class SimTale extends JavaPlugin {
         */
         this.getEntityStoreRegistry().registerSystem(new ChildPutDownSystem());
         this.getEntityStoreRegistry().registerSystem(new ChildCarryReleaseTickSystem());
-        this.getEntityStoreRegistry().registerSystem(new PiggyBankUseSystem());
         this.getEntityStoreRegistry().registerSystem(new NPCDamageEventSystem());
 
         /* Map markers are NOT registered here.
@@ -366,7 +365,8 @@ public class SimTale extends JavaPlugin {
         this.getCommandRegistry().registerCommand(new SimDebugCommand());
 
         Interaction.getAssetStore().loadAssets(DefaultAssetMap.DEFAULT_PACK_KEY, List.of(
-            new SimTaleUseNPCInteraction(UseNPCInteraction.DEFAULT_ID)
+            new SimTaleUseNPCInteraction(UseNPCInteraction.DEFAULT_ID),
+            new SimTaleOpenPiggyBankInteraction()
         ));
 
         Interaction.CODEC.register(
