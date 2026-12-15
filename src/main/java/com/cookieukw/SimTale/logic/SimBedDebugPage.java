@@ -174,11 +174,11 @@ public class SimBedDebugPage extends InteractiveCustomUIPage<String> {
 
                 if (owners.isEmpty()) {
                     cmd.set(rowSelector + " #Status.TextSpans", Message.translation("ui.debugbeds.statusFree"));
-                    cmd.set(rowSelector + " #Status.Style.TextColor", "#44ff88");
+                    cmd.set(rowSelector + " #Status.Style.TextColor", "#71B66C");
                 } else {
                     cmd.set(rowSelector + " #Status.TextSpans", Message.translation("ui.debugbeds.statusOwners")
                             .param("owners", String.join(", ", owners)));
-                    cmd.set(rowSelector + " #Status.Style.TextColor", "#ffaa55");
+                    cmd.set(rowSelector + " #Status.Style.TextColor", "#E6BA72");
                 }
 
 
@@ -206,6 +206,8 @@ public class SimBedDebugPage extends InteractiveCustomUIPage<String> {
                 .param("current", selectedIndex + 1)
                 .param("total", totalPages)
                 .param("count", beds.size()));
+        cmd.set("#BtnPrevPage.Disabled", selectedIndex == 0);
+        cmd.set("#BtnNextPage.Disabled", selectedIndex >= totalPages - 1);
         LOGGER.info("[SimTale] Bed debug page opened with {} registered beds", beds.size());
 
         // Register navigation buttons
