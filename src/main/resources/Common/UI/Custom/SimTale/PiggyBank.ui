@@ -1,0 +1,304 @@
+$Game = "../Common.ui";
+
+@Panel = PatchStyle(TexturePath: "Textures/Panel.png", Border: 16);
+@CardCopper = PatchStyle(TexturePath: "Textures/CardCopper.png", Border: 12);
+@CardSilver = PatchStyle(TexturePath: "Textures/CardSilver.png", Border: 12);
+@CardGold = PatchStyle(TexturePath: "Textures/CardGold.png", Border: 12);
+@Input = PatchStyle(TexturePath: "Textures/Input.png", Border: 12);
+
+@BtnNeutral = ButtonStyle(
+  Default: (Background: PatchStyle(TexturePath: "Textures/ButtonNeutralNormal.png", Border: 12)),
+  Hovered: (Background: PatchStyle(TexturePath: "Textures/ButtonNeutralHover.png", Border: 12)),
+  Pressed: (Background: PatchStyle(TexturePath: "Textures/ButtonNeutralPressed.png", Border: 12)),
+  Disabled: (Background: PatchStyle(TexturePath: "Textures/ButtonNeutralDisabled.png", Border: 12)),
+  Sounds: $Game.@ButtonSounds,
+);
+
+@BtnCopper = ButtonStyle(
+  Default: (Background: PatchStyle(TexturePath: "Textures/ButtonCopperNormal.png", Border: 12)),
+  Hovered: (Background: PatchStyle(TexturePath: "Textures/ButtonCopperHover.png", Border: 12)),
+  Pressed: (Background: PatchStyle(TexturePath: "Textures/ButtonCopperPressed.png", Border: 12)),
+  Disabled: (Background: PatchStyle(TexturePath: "Textures/ButtonCopperDisabled.png", Border: 12)),
+  Sounds: $Game.@ButtonSounds,
+);
+
+@BtnSilver = ButtonStyle(
+  Default: (Background: PatchStyle(TexturePath: "Textures/ButtonNeutralNormal.png", Border: 12)),
+  Hovered: (Background: PatchStyle(TexturePath: "Textures/ButtonNeutralHover.png", Border: 12)),
+  Pressed: (Background: PatchStyle(TexturePath: "Textures/ButtonNeutralPressed.png", Border: 12)),
+  Disabled: (Background: PatchStyle(TexturePath: "Textures/ButtonNeutralDisabled.png", Border: 12)),
+  Sounds: $Game.@ButtonSounds,
+);
+
+@BtnGold = ButtonStyle(
+  Default: (Background: PatchStyle(TexturePath: "Textures/ButtonAmberNormal.png", Border: 12)),
+  Hovered: (Background: PatchStyle(TexturePath: "Textures/ButtonAmberHover.png", Border: 12)),
+  Pressed: (Background: PatchStyle(TexturePath: "Textures/ButtonAmberPressed.png", Border: 12)),
+  Disabled: (Background: PatchStyle(TexturePath: "Textures/ButtonAmberDisabled.png", Border: 12)),
+  Sounds: $Game.@ButtonSounds,
+);
+
+@BtnGreen = ButtonStyle(
+  Default: (Background: PatchStyle(TexturePath: "Textures/ButtonGreenNormal.png", Border: 12)),
+  Hovered: (Background: PatchStyle(TexturePath: "Textures/ButtonGreenHover.png", Border: 12)),
+  Pressed: (Background: PatchStyle(TexturePath: "Textures/ButtonGreenPressed.png", Border: 12)),
+  Disabled: (Background: PatchStyle(TexturePath: "Textures/ButtonGreenDisabled.png", Border: 12)),
+  Sounds: $Game.@ButtonSounds,
+);
+
+@Title = (
+  FontSize: 30, TextColor: #EFE7DA, RenderBold: true, RenderUppercase: true,
+  HorizontalAlignment: Center, VerticalAlignment: Center
+);
+
+@SectionTitle = (
+  FontSize: 21, TextColor: #E6DFD3, RenderBold: true,
+  HorizontalAlignment: Start, VerticalAlignment: Center
+);
+
+@CoinName = (
+  FontSize: 17, TextColor: #E9E0D2, RenderBold: true,
+  HorizontalAlignment: Start, VerticalAlignment: Center
+);
+
+@CoinBalance = (
+  FontSize: 26, TextColor: #F3EDE2, RenderBold: true,
+  HorizontalAlignment: Start, VerticalAlignment: Center
+);
+
+@ButtonText = (
+  FontSize: 17, TextColor: #F2ECE2, RenderBold: true,
+  HorizontalAlignment: Center, VerticalAlignment: Center,
+  ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 12
+);
+
+Group {
+  LayoutMode: MiddleCenter;
+  Background: #080907(0.86);
+  SceneBlur {}
+
+  Group #PiggyPanel {
+    Anchor: (Width: 820, Height: 780);
+    LayoutMode: Top;
+    Background: @Panel;
+    Padding: (Horizontal: 28, Vertical: 24);
+
+    Group #TitleRow {
+      Anchor: (Height: 54, Bottom: 10);
+      LayoutMode: Center;
+      Group #PiggyIcon {
+        Anchor: (Width: 56, Height: 56, Right: 16);
+        Background: (TexturePath: "Icons/piggy-outline.png");
+      }
+      Label #Title {
+        Text: %ui.piggy.title;
+        Anchor: (Width: 280, Height: 52);
+        Style: @Title;
+      }
+    }
+
+    Group #DividerTop { Anchor: (Height: 1, Bottom: 14); Background: #6B6259; }
+
+    Label #BalanceHeading {
+      Text: %ui.piggy.saved;
+      Anchor: (Height: 32, Bottom: 8);
+      Style: @SectionTitle;
+    }
+
+    Group #CoinCards {
+      Anchor: (Height: 92, Bottom: 16);
+      LayoutMode: Left;
+
+      Group #CopperCard {
+        Anchor: (Width: 238, Height: 88, Right: 12);
+        LayoutMode: Left;
+        Background: @CardCopper;
+        Padding: (Horizontal: 14, Vertical: 10);
+        Group #CopperIcon {
+          Anchor: (Width: 54, Height: 54, Right: 12);
+          Background: (TexturePath: "Icons/coin-copper.png");
+        }
+        Group {
+          LayoutMode: Top;
+          FlexWeight: 1;
+          Label #CopperName { Text: %ui.piggy.coin.copper; Anchor: (Height: 28); Style: @CoinName; }
+          Label #CopperBalance { Text: "0"; Anchor: (Height: 34); Style: @CoinBalance; }
+        }
+      }
+
+      Group #ThoriumCard {
+        Anchor: (Width: 238, Height: 88, Right: 12);
+        LayoutMode: Left;
+        Background: @CardSilver;
+        Padding: (Horizontal: 14, Vertical: 10);
+        Group #ThoriumIcon {
+          Anchor: (Width: 54, Height: 54, Right: 12);
+          Background: (TexturePath: "Icons/coin-silver.png");
+        }
+        Group {
+          LayoutMode: Top;
+          FlexWeight: 1;
+          Label #ThoriumName { Text: %ui.piggy.coin.thorium; Anchor: (Height: 28); Style: @CoinName; }
+          Label #ThoriumBalance { Text: "0"; Anchor: (Height: 34); Style: @CoinBalance; }
+        }
+      }
+
+      Group #GoldCard {
+        Anchor: (Width: 238, Height: 88);
+        LayoutMode: Left;
+        Background: @CardGold;
+        Padding: (Horizontal: 14, Vertical: 10);
+        Group #GoldIcon {
+          Anchor: (Width: 54, Height: 54, Right: 12);
+          Background: (TexturePath: "Icons/coin-gold.png");
+        }
+        Group {
+          LayoutMode: Top;
+          FlexWeight: 1;
+          Label #GoldName { Text: %ui.piggy.coin.gold; Anchor: (Height: 28); Style: @CoinName; }
+          Label #GoldBalance { Text: "0"; Anchor: (Height: 34); Style: @CoinBalance; }
+        }
+      }
+    }
+
+    Group #DividerDeposit { Anchor: (Height: 1, Bottom: 14); Background: #6B6259; }
+
+    Group #DepositRow {
+      Anchor: (Height: 64, Bottom: 14);
+      LayoutMode: Left;
+      Group #DepositIcon {
+        Anchor: (Width: 42, Height: 42, Right: 12);
+        Background: (TexturePath: "Icons/deposit.png");
+      }
+      Label #DepositHeading {
+        Text: %ui.piggy.deposit.heading;
+        Anchor: (Width: 176, Height: 50);
+        Style: @SectionTitle;
+      }
+      Group { FlexWeight: 1; }
+      Button #BtnDepositAll {
+        Anchor: (Width: 370, Height: 58);
+        Style: @BtnGreen;
+        Label #DepositLabel {
+          Text: %ui.piggy.deposit;
+          Anchor: (Full: 0);
+          Style: @ButtonText;
+        }
+      }
+    }
+
+    Group #DividerWithdraw { Anchor: (Height: 1, Bottom: 12); Background: #6B6259; }
+
+    Group #WithdrawHeadingRow {
+      Anchor: (Height: 38, Bottom: 8);
+      LayoutMode: Left;
+      Group #WithdrawIcon {
+        Anchor: (Width: 40, Height: 40, Right: 12);
+        Background: (TexturePath: "Icons/withdraw.png");
+      }
+      Label #WithdrawHeading {
+        Text: %ui.piggy.withdraw;
+        Anchor: (Width: 220, Height: 38);
+        Style: @SectionTitle;
+      }
+    }
+
+    Group #WithdrawCards {
+      Anchor: (Height: 208, Bottom: 8);
+      LayoutMode: Left;
+
+      Group #CopperWithdrawCard {
+        Anchor: (Width: 238, Height: 202, Right: 12);
+        LayoutMode: Top;
+        Background: @CardCopper;
+        Padding: (Horizontal: 12, Vertical: 10);
+        Group #CopperWithdrawHeader {
+          Anchor: (Height: 42, Bottom: 8);
+          LayoutMode: Left;
+          Group { Anchor: (Width: 38, Height: 38, Right: 8); Background: (TexturePath: "Icons/coin-copper.png"); }
+          Label #CopperWithdrawName { Text: %ui.piggy.coin.copper; FlexWeight: 1; Anchor: (Height: 38); Style: @CoinName; }
+        }
+        Group #CopperSelector {
+          Anchor: (Height: 46, Bottom: 10);
+          LayoutMode: Center;
+          Button #CopperMinus { Anchor: (Width: 42, Height: 40, Right: 8); Style: @BtnNeutral; Label { Text: "−"; Anchor: (Full: 0); Style: @CoinName; } }
+          Label #CopperAmount { Text: "100"; Anchor: (Width: 90, Height: 40, Right: 8); Background: @Input; Style: (...@CoinBalance, FontSize: 21, HorizontalAlignment: Center); }
+          Button #CopperPlus { Anchor: (Width: 42, Height: 40); Style: @BtnNeutral; Label { Text: "+"; Anchor: (Full: 0); Style: @CoinName; } }
+        }
+        Button #BtnWithdrawCopper {
+          Anchor: (Height: 48);
+          Style: @BtnCopper;
+          Label #WithdrawCopperLabel { Text: %ui.piggy.withdraw.copper; Anchor: (Full: 0); Style: @ButtonText; }
+        }
+      }
+
+      Group #ThoriumWithdrawCard {
+        Anchor: (Width: 238, Height: 202, Right: 12);
+        LayoutMode: Top;
+        Background: @CardSilver;
+        Padding: (Horizontal: 12, Vertical: 10);
+        Group #ThoriumWithdrawHeader {
+          Anchor: (Height: 42, Bottom: 8);
+          LayoutMode: Left;
+          Group { Anchor: (Width: 38, Height: 38, Right: 8); Background: (TexturePath: "Icons/coin-silver.png"); }
+          Label #ThoriumWithdrawName { Text: %ui.piggy.coin.thorium; FlexWeight: 1; Anchor: (Height: 38); Style: @CoinName; }
+        }
+        Group #ThoriumSelector {
+          Anchor: (Height: 46, Bottom: 10);
+          LayoutMode: Center;
+          Button #ThoriumMinus { Anchor: (Width: 42, Height: 40, Right: 8); Style: @BtnNeutral; Label { Text: "−"; Anchor: (Full: 0); Style: @CoinName; } }
+          Label #ThoriumAmount { Text: "100"; Anchor: (Width: 90, Height: 40, Right: 8); Background: @Input; Style: (...@CoinBalance, FontSize: 21, HorizontalAlignment: Center); }
+          Button #ThoriumPlus { Anchor: (Width: 42, Height: 40); Style: @BtnNeutral; Label { Text: "+"; Anchor: (Full: 0); Style: @CoinName; } }
+        }
+        Button #BtnWithdrawThorium {
+          Anchor: (Height: 48);
+          Style: @BtnSilver;
+          Label #WithdrawThoriumLabel { Text: %ui.piggy.withdraw.thorium; Anchor: (Full: 0); Style: @ButtonText; }
+        }
+      }
+
+      Group #GoldWithdrawCard {
+        Anchor: (Width: 238, Height: 202);
+        LayoutMode: Top;
+        Background: @CardGold;
+        Padding: (Horizontal: 12, Vertical: 10);
+        Group #GoldWithdrawHeader {
+          Anchor: (Height: 42, Bottom: 8);
+          LayoutMode: Left;
+          Group { Anchor: (Width: 38, Height: 38, Right: 8); Background: (TexturePath: "Icons/coin-gold.png"); }
+          Label #GoldWithdrawName { Text: %ui.piggy.coin.gold; FlexWeight: 1; Anchor: (Height: 38); Style: @CoinName; }
+        }
+        Group #GoldSelector {
+          Anchor: (Height: 46, Bottom: 10);
+          LayoutMode: Center;
+          Button #GoldMinus { Anchor: (Width: 42, Height: 40, Right: 8); Style: @BtnNeutral; Label { Text: "−"; Anchor: (Full: 0); Style: @CoinName; } }
+          Label #GoldAmount { Text: "100"; Anchor: (Width: 90, Height: 40, Right: 8); Background: @Input; Style: (...@CoinBalance, FontSize: 21, HorizontalAlignment: Center); }
+          Button #GoldPlus { Anchor: (Width: 42, Height: 40); Style: @BtnNeutral; Label { Text: "+"; Anchor: (Full: 0); Style: @CoinName; } }
+        }
+        Button #BtnWithdrawGold {
+          Anchor: (Height: 48);
+          Style: @BtnGold;
+          Label #WithdrawGoldLabel { Text: %ui.piggy.withdraw.gold; Anchor: (Full: 0); Style: @ButtonText; }
+        }
+      }
+    }
+
+    Label #Status {
+      Text: "";
+      Anchor: (Height: 24, Top: 2);
+      Style: (FontSize: 13, TextColor: #AFC79B, HorizontalAlignment: Center, VerticalAlignment: Center);
+    }
+
+    Group { FlexWeight: 1; }
+
+    Button #BtnClose {
+      Anchor: (Height: 52, Top: 8);
+      Style: @BtnNeutral;
+      Label #CloseLabel {
+        Text: %ui.piggy.close;
+        Anchor: (Full: 0);
+        Style: @ButtonText;
+      }
+    }
+  }
+}

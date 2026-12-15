@@ -85,6 +85,14 @@ public final class Currency {
         return stacks;
     }
 
+    /** Stacks for a quantity of one exact denomination, without converting it to change. */
+    public static List<ItemStack> stacksOf(String itemId, long quantity) {
+        List<ItemStack> stacks = new ArrayList<>();
+        if (valueOf(itemId) <= 0L || quantity <= 0L) return stacks;
+        appendStacks(stacks, itemId, quantity);
+        return stacks;
+    }
+
     private static void appendStacks(List<ItemStack> stacks, String itemId, long quantity) {
         while (quantity > 0L) {
             int amount = (int) Math.min(quantity, MAX_STACK);
