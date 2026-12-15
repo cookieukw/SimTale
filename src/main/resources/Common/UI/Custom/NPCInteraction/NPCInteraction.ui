@@ -7,20 +7,56 @@
 
 $T = "../SimTaleTheme.ui";
 
-// One showcase slot: the item on top, a short caption under it.
+@CitizenPanel = PatchStyle(TexturePath: "../SimTale/Textures/Panel.png", Border: 16);
+@CitizenCard = PatchStyle(TexturePath: "../SimTale/Textures/Card.png", Border: 12);
+@CitizenTraitChip = PatchStyle(TexturePath: "../SimTale/Textures/CardGold.png", Border: 12);
+@CitizenInset = PatchStyle(TexturePath: "../SimTale/Textures/PanelInset.png", Border: 12);
+@CitizenChip = PatchStyle(TexturePath: "../SimTale/Textures/Chip.png", Border: 10);
+@CitizenTrack = PatchStyle(TexturePath: "../SimTale/Textures/ProgressTrack.png", Border: 6);
+@CitizenHunger = PatchStyle(TexturePath: "../SimTale/Textures/ProgressFillAmber.png", Border: 6);
+@CitizenEnergy = PatchStyle(TexturePath: "../SimTale/Textures/ProgressFillGreen.png", Border: 6);
+@CitizenBond = PatchStyle(TexturePath: "../SimTale/Textures/ProgressFillPurple.png", Border: 6);
+
+@CitizenBlueButton = ButtonStyle(
+  Default: (Background: PatchStyle(TexturePath: "../SimTale/Textures/ButtonBlueNormal.png", Border: 12)),
+  Hovered: (Background: PatchStyle(TexturePath: "../SimTale/Textures/ButtonBlueHover.png", Border: 12)),
+  Pressed: (Background: PatchStyle(TexturePath: "../SimTale/Textures/ButtonBluePressed.png", Border: 12)),
+  Disabled: (Background: PatchStyle(TexturePath: "../SimTale/Textures/ButtonBlueDisabled.png", Border: 12)),
+);
+@CitizenGreenButton = ButtonStyle(
+  Default: (Background: PatchStyle(TexturePath: "../SimTale/Textures/ButtonGreenNormal.png", Border: 12)),
+  Hovered: (Background: PatchStyle(TexturePath: "../SimTale/Textures/ButtonGreenHover.png", Border: 12)),
+  Pressed: (Background: PatchStyle(TexturePath: "../SimTale/Textures/ButtonGreenPressed.png", Border: 12)),
+  Disabled: (Background: PatchStyle(TexturePath: "../SimTale/Textures/ButtonGreenDisabled.png", Border: 12)),
+);
+@CitizenPurpleButton = ButtonStyle(
+  Default: (Background: PatchStyle(TexturePath: "../SimTale/Textures/ButtonPurpleNormal.png", Border: 12)),
+  Hovered: (Background: PatchStyle(TexturePath: "../SimTale/Textures/ButtonPurpleHover.png", Border: 12)),
+  Pressed: (Background: PatchStyle(TexturePath: "../SimTale/Textures/ButtonPurplePressed.png", Border: 12)),
+  Disabled: (Background: PatchStyle(TexturePath: "../SimTale/Textures/ButtonPurpleDisabled.png", Border: 12)),
+);
+@CitizenRedButton = ButtonStyle(
+  Default: (Background: PatchStyle(TexturePath: "../SimTale/Textures/ButtonRedNormal.png", Border: 12)),
+  Hovered: (Background: PatchStyle(TexturePath: "../SimTale/Textures/ButtonRedHover.png", Border: 12)),
+  Pressed: (Background: PatchStyle(TexturePath: "../SimTale/Textures/ButtonRedPressed.png", Border: 12)),
+  Disabled: (Background: PatchStyle(TexturePath: "../SimTale/Textures/ButtonRedDisabled.png", Border: 12)),
+);
+@CitizenTealButton = ButtonStyle(
+  Default: (Background: PatchStyle(TexturePath: "../SimTale/Textures/ButtonTealNormal.png", Border: 12)),
+  Hovered: (Background: PatchStyle(TexturePath: "../SimTale/Textures/ButtonTealHover.png", Border: 12)),
+  Pressed: (Background: PatchStyle(TexturePath: "../SimTale/Textures/ButtonTealPressed.png", Border: 12)),
+  Disabled: (Background: PatchStyle(TexturePath: "../SimTale/Textures/ButtonTealDisabled.png", Border: 12)),
+);
+
+// Kept for the Java-populated slots; hidden in the reference-matched layout below.
 @ShowcaseSlot = Group {
   Anchor: (Width: 96, Height: 56);
   LayoutMode: Top;
-
   Group {
     Anchor: (Height: 38, Bottom: 2);
     LayoutMode: MiddleCenter;
-
-    ItemIcon #Icon {
-      Anchor: (Width: 34, Height: 34);
-    }
+    ItemIcon #Icon { Anchor: (Width: 34, Height: 34); }
   }
-
   Label #Caption {
     Text: "—";
     Anchor: (Height: 16);
@@ -30,11 +66,22 @@ $T = "../SimTaleTheme.ui";
 
 // Bare icon for the taste rows: no caption, since the row label already says what it means.
 @TasteIcon = Group {
-  Anchor: (Width: 38, Height: 38, Right: 4, Top: 1);
+  Anchor: (Width: 46, Height: 48, Right: 2);
   LayoutMode: MiddleCenter;
+  Background: @CitizenChip;
 
   ItemIcon #Icon {
-    Anchor: (Width: 36, Height: 36);
+    Anchor: (Width: 40, Height: 40);
+  }
+
+  Group #IconPack {
+    Anchor: (Width: 40, Height: 40);
+    Visible: false;
+    Group #CheeseArt { Anchor: (Full: 0); Background: (TexturePath: "Icons/color/items/cheese.png"); Visible: false; }
+    Group #PopcornArt { Anchor: (Full: 0); Background: (TexturePath: "Icons/color/items/popcorn.png"); Visible: false; }
+    Group #BreadArt { Anchor: (Full: 0); Background: (TexturePath: "Icons/color/items/bread.png"); Visible: false; }
+    Group #CandyCaneArt { Anchor: (Full: 0); Background: (TexturePath: "Icons/color/items/candy-cane.png"); Visible: false; }
+    Group #MetalIngotArt { Anchor: (Full: 0); Background: (TexturePath: "Icons/color/items/metal-ingot.png"); Visible: false; }
   }
 };
 
@@ -43,45 +90,86 @@ Group {
   Background: #00000000;
 
   Group #MainPanel {
-    Anchor: (Right: 48, Width: 520, Height: 820);
+  Anchor: (Right: 48, Width: 680, Height: 940);
     LayoutMode: Top;
-    Background: $T.@PanelSurface;
-    Padding: (Top: 18, Bottom: 16, Horizontal: 22);
+    Background: @CitizenPanel;
+    Padding: (Top: 16, Bottom: 16, Horizontal: 22);
 
     // ---------------------------------------------------------------- header
+    Label #BrandTitle {
+      Text: "SIMTALE";
+      Anchor: (Height: 40, Bottom: 0);
+      Style: (...$T.@TitleStyle, FontSize: 30, TextColor: #F1E5CF, HorizontalAlignment: Center);
+      Visible: false;
+    }
+
+    Label #CitizenSubtitle {
+      Text: "PERFIL DO CIDADÃO";
+      Anchor: (Height: 24, Bottom: 0);
+      Style: (...$T.@SectionHeaderStyle, FontSize: 13, TextColor: #D9C6A7, HorizontalAlignment: Center);
+      Visible: false;
+    }
+
     Label #NpcName {
       Text: %ui.npc;
-      Anchor: (Height: 32, Bottom: 4);
-      Style: (...$T.@TitleStyle, FontSize: 24, HorizontalAlignment: Center);
+      Anchor: (Height: 22, Bottom: 5);
+      Style: (...$T.@SubtitleStyle, FontSize: 16, TextColor: #F2E5CE, HorizontalAlignment: Center);
     }
 
     Group #HeaderBadges {
-      Anchor: (Height: 26, Bottom: 10);
+      Anchor: (Height: 72, Bottom: 10);
       LayoutMode: CenterMiddle;
 
       Group #ProfessionBadge {
-        Anchor: (Width: 213, Height: 26, Right: 10);
-        Background: $T.@CardSurface;
-        Padding: (Horizontal: 8, Vertical: 3);
-        LayoutMode: MiddleCenter;
+        Anchor: (Width: 306, Height: 72, Right: 16);
+        Background: @CitizenCard;
+        Padding: (Horizontal: 14, Vertical: 7);
+        LayoutMode: Left;
 
+        Group #ProfessionIcon {
+          Anchor: (Width: 46, Height: 46, Right: 12);
+          Group #ProfessionDefaultIcon { Anchor: (Full: 0); Background: (TexturePath: "Icons/color/profile/profession.png"); Visible: true; }
+          Group #ProfessionUnemployedIcon { Anchor: (Full: 0); Background: (TexturePath: "Icons/color/profile/profession-unemployed.png"); Visible: false; }
+          Group #ProfessionMinerIcon { Anchor: (Full: 0); Background: (TexturePath: "Icons/color/profile/profession-miner.png"); Visible: false; }
+          Group #ProfessionFarmerIcon { Anchor: (Full: 0); Background: (TexturePath: "Icons/color/profile/profession-farmer.png"); Visible: false; }
+          Group #ProfessionFishermanIcon { Anchor: (Full: 0); Background: (TexturePath: "Icons/color/profile/profession-fisherman.png"); Visible: false; }
+          Group #ProfessionLumberjackIcon { Anchor: (Full: 0); Background: (TexturePath: "Icons/color/profile/profession-lumberjack.png"); Visible: false; }
+          Group #ProfessionGuardIcon { Anchor: (Full: 0); Background: (TexturePath: "Icons/color/profile/profession-guard.png"); Visible: false; }
+          Group #ProfessionExplorerIcon { Anchor: (Full: 0); Background: (TexturePath: "Icons/color/profile/profession-explorer.png"); Visible: false; }
+          Group #ProfessionBuilderIcon { Anchor: (Full: 0); Background: (TexturePath: "Icons/color/profile/profession-builder.png"); Visible: false; }
+          Group #ProfessionHunterIcon { Anchor: (Full: 0); Background: (TexturePath: "Icons/color/profile/profession-hunter.png"); Visible: false; }
+          Group #ProfessionMerchantIcon { Anchor: (Full: 0); Background: (TexturePath: "Icons/color/profile/profession-merchant.png"); Visible: false; }
+        }
         Label #NpcProfession {
           Text: %ui.job;
-          Anchor: (Height: 20);
-          Style: (...$T.@SubtitleStyle, FontSize: 12, TextColor: $T.@TextGold, HorizontalAlignment: Center);
+          FlexWeight: 1;
+          Anchor: (Height: 46);
+          Style: (...$T.@SubtitleStyle, FontSize: 21, TextColor: #F1E5CF, HorizontalAlignment: Start, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 14);
         }
       }
 
       Group #MoodBadge {
-        Anchor: (Width: 213, Height: 26);
-        Background: $T.@CardSurface;
-        Padding: (Horizontal: 8, Vertical: 3);
-        LayoutMode: MiddleCenter;
+        Anchor: (Width: 306, Height: 72);
+        Background: @CitizenCard;
+        Padding: (Horizontal: 14, Vertical: 7);
+        LayoutMode: Left;
 
+        Group #MoodIcon {
+          Anchor: (Width: 46, Height: 46, Right: 12);
+          Group #MoodHappyIcon { Anchor: (Full: 0); Background: (TexturePath: "Icons/color/profile/mood-happy.png"); Visible: false; }
+          Group #MoodNeutralIcon { Anchor: (Full: 0); Background: (TexturePath: "Icons/color/profile/mood-neutral.png"); Visible: false; }
+          Group #MoodAngryIcon { Anchor: (Full: 0); Background: (TexturePath: "Icons/color/profile/mood-angry.png"); Visible: false; }
+          Group #MoodSadIcon { Anchor: (Full: 0); Background: (TexturePath: "Icons/color/profile/mood-sad.png"); Visible: false; }
+          Group #MoodScaredIcon { Anchor: (Full: 0); Background: (TexturePath: "Icons/color/profile/mood-scared.png"); Visible: false; }
+          Group #MoodSleepyIcon { Anchor: (Full: 0); Background: (TexturePath: "Icons/color/profile/mood-sleepy.png"); Visible: false; }
+          Group #MoodExcitedIcon { Anchor: (Full: 0); Background: (TexturePath: "Icons/color/profile/mood-excited.png"); Visible: false; }
+          Group #MoodBoredIcon { Anchor: (Full: 0); Background: (TexturePath: "Icons/color/profile/mood-bored.png"); Visible: false; }
+        }
         Label #NpcMood {
           Text: %ui.mood;
-          Anchor: (Height: 20);
-          Style: (...$T.@CaptionStyle, FontSize: 12, TextColor: $T.@TextPrimary, HorizontalAlignment: Center);
+          FlexWeight: 1;
+          Anchor: (Height: 46);
+          Style: (...$T.@SubtitleStyle, FontSize: 21, TextColor: #F1E5CF, HorizontalAlignment: Start, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 14);
         }
       }
     }
@@ -90,178 +178,283 @@ Group {
 
     // ---------------------------------------------------------------- vitals
     Group #VitalsContainer {
-      Anchor: (Height: 74, Bottom: 8);
+      Anchor: (Height: 126, Bottom: 10);
       LayoutMode: Top;
+      Background: @CitizenCard;
+      Padding: (Horizontal: 16, Vertical: 10);
 
       Group #HungerSection {
-        Anchor: (Height: 33, Bottom: 8);
-        LayoutMode: Top;
-
-        Group {
-          Anchor: (Height: 18, Bottom: 2);
-          LayoutMode: Left;
-
-          Label #NpcHunger {
-            Text: %ui.needs.hunger;
-            Anchor: (Full: 0);
-            Style: (...$T.@BodyStrong, FontSize: 12);
-          }
+        Anchor: (Height: 48, Bottom: 5);
+        LayoutMode: Left;
+        Group #HungerIcon {
+          Anchor: (Width: 48, Height: 48, Right: 10);
+          Background: (TexturePath: "Icons/color/needs/hunger.png");
         }
-
-        Group #HungerBarTrack {
-          Anchor: (Height: 10);
-          Background: $T.@BarTrack;
-          Padding: (Horizontal: 3, Vertical: 1);
-
-          Group #HungerBarFill {
-            Anchor: (Width: 100, Height: 8);
-            Background: $T.@BarFillAmber;
+        Group {
+          FlexWeight: 1;
+          LayoutMode: Left;
+          Group #HungerBarTrack {
+            FlexWeight: 1;
+            Anchor: (Height: 18, Right: 10);
+            Background: @CitizenTrack;
+            Padding: (Horizontal: 3, Vertical: 2);
+            ProgressBar #HungerBarFill {
+              Anchor: (Full: 0);
+              Bar: @CitizenHunger;
+              Alignment: Horizontal;
+              Direction: End;
+              Value: 1.0;
+            }
+          }
+          Label #NpcHunger {
+            Text: "100 / 100";
+            Anchor: (Width: 72, Height: 24);
+            Style: (...$T.@BodyStrong, FontSize: 15, HorizontalAlignment: Center);
           }
         }
       }
 
       Group #EnergySection {
-        Anchor: (Height: 33);
-        LayoutMode: Top;
-
-        Group {
-          Anchor: (Height: 18, Bottom: 2);
-          LayoutMode: Left;
-
-          Label #NpcEnergy {
-            Text: %ui.needs.energy;
-            Anchor: (Full: 0);
-            Style: (...$T.@BodyStrong, FontSize: 12);
-          }
+        Anchor: (Height: 48);
+        LayoutMode: Left;
+        Group #EnergyIcon {
+          Anchor: (Width: 48, Height: 48, Right: 10);
+          Background: (TexturePath: "Icons/color/needs/energy.png");
         }
-
-        Group #EnergyBarTrack {
-          Anchor: (Height: 10);
-          Background: $T.@BarTrack;
-          Padding: (Horizontal: 3, Vertical: 1);
-
-          Group #EnergyBarFill {
-            Anchor: (Width: 100, Height: 8);
-            Background: $T.@BarFillGreen;
+        Group {
+          FlexWeight: 1;
+          LayoutMode: Left;
+          Group #EnergyBarTrack {
+            FlexWeight: 1;
+            Anchor: (Height: 18, Right: 10);
+            Background: @CitizenTrack;
+            Padding: (Horizontal: 3, Vertical: 2);
+            ProgressBar #EnergyBarFill {
+              Anchor: (Full: 0);
+              Bar: @CitizenEnergy;
+              Alignment: Horizontal;
+              Direction: End;
+              Value: 1.0;
+            }
+          }
+          Label #NpcEnergy {
+            Text: "100 / 100";
+            Anchor: (Width: 72, Height: 24);
+            Style: (...$T.@BodyStrong, FontSize: 15, HorizontalAlignment: Center);
           }
         }
       }
     }
 
-    // ---------------------------------------------------------------- info well
+    // ---------------------------------------------------------------- traits and preferences
     Group #InfoPanel {
-      Anchor: (Height: 238, Bottom: 8);
+      Anchor: (Height: 126, Bottom: 6);
       LayoutMode: Top;
-      Background: $T.@InsetSurface;
-      Padding: (Top: 9, Bottom: 9, Horizontal: 14);
+      Background: @CitizenCard;
+      Padding: (Top: 7, Bottom: 7, Horizontal: 14);
 
-      Label #InfoHeader {
-        Text: %ui.info;
-        Anchor: (Height: 16, Bottom: 4);
-        Style: (...$T.@SectionHeaderStyle, FontSize: 11);
-      }
-
-      // Two-column identity details
       Group #InfoGrid {
-        Anchor: (Height: 50, Bottom: 7);
+        Anchor: (Height: 96);
         LayoutMode: Left;
 
         Group #InfoColLeft {
-          Anchor: (Width: 218, Right: 18);
+          Anchor: (Width: 288, Right: 12);
           LayoutMode: Top;
-
-          Label #NpcTraits {
-            Text: %ui.traits;
-            Anchor: (Height: 23, Bottom: 3);
-            Style: (...$T.@BodyStyle, FontSize: 13);
+          Group #TraitsHeaderRow {
+            Anchor: (Height: 20, Bottom: 4);
+            LayoutMode: Left;
+            Group #TraitsHeadingIcon {
+              Anchor: (Width: 22, Height: 22, Right: 6);
+              Background: (TexturePath: "Icons/color/profile/traits.png");
+            }
+            Label #InfoHeader {
+              Text: %ui.traits;
+              Anchor: (Height: 20);
+              Style: (...$T.@SectionHeaderStyle, FontSize: 15, TextColor: #F2E5CE, RenderBold: true);
+            }
           }
-
-          Label #NpcSeason {
-            Text: %ui.season;
-            Anchor: (Height: 23);
-            Style: (...$T.@BodyStyle, FontSize: 13);
+          Group #TraitsRow1 {
+            Anchor: (Height: 34, Bottom: 4);
+            LayoutMode: Left;
+            Group #TraitChip1 {
+              Anchor: (Width: 130, Height: 30, Right: 8);
+              Background: @CitizenTraitChip;
+              Padding: (Horizontal: 8);
+              LayoutMode: Left;
+              Label #NpcTraits {
+                Text: "—";
+                FlexWeight: 1;
+                Anchor: (Height: 28);
+                Style: (...$T.@BodyStrong, FontSize: 14, TextColor: #F3D38A, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10);
+              }
+            }
+            Group #TraitChip2 {
+              Anchor: (Width: 130, Height: 30);
+              Background: @CitizenTraitChip;
+              Padding: (Horizontal: 8);
+              Label #NpcTrait2 {
+                Text: "";
+                Anchor: (Full: 0);
+                Style: (...$T.@BodyStrong, FontSize: 14, TextColor: #F3D38A, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10);
+              }
+            }
+          }
+          Group #TraitsRow2 {
+            Anchor: (Height: 34);
+            LayoutMode: Left;
+            Group #TraitChip3 {
+              Anchor: (Width: 130, Height: 30);
+              Background: @CitizenTraitChip;
+              Padding: (Horizontal: 8);
+              Label #NpcTrait3 {
+                Text: "";
+                Anchor: (Full: 0);
+                Style: (...$T.@BodyStrong, FontSize: 14, TextColor: #F3D38A, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10);
+              }
+            }
           }
         }
 
+        Group #InfoDivider {
+          Anchor: (Width: 1, Height: 84, Right: 12);
+          Background: #6A523B;
+        }
         Group #InfoColRight {
-          Anchor: (Width: 218);
+          Anchor: (Width: 288);
           LayoutMode: Top;
-
-          Label #NpcFamilyParents {
-            Text: %ui.parents;
-            Anchor: (Height: 23, Bottom: 3);
-            Style: (...$T.@BodyStyle, FontSize: 13);
+          Group #ParentsInfoRow {
+            Anchor: (Height: 26, Bottom: 2);
+            LayoutMode: Left;
+            Group #LocationIcon {
+              Anchor: (Width: 20, Height: 20, Right: 6);
+              Background: (TexturePath: "Icons/color/profile/location.png");
+            }
+            Label #NpcFamilyParents {
+              Text: %ui.parents;
+              FlexWeight: 1;
+              Anchor: (Height: 24);
+              Style: (...$T.@BodyStrong, FontSize: 15, TextColor: #F2E5CE, RenderBold: true, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10);
+            }
           }
-
-          Label #NpcFamilyChildren {
-            Text: %ui.children;
-            Anchor: (Height: 23);
-            Style: (...$T.@BodyStyle, FontSize: 13);
+          Group #SeasonInfoRow {
+            Anchor: (Height: 26, Bottom: 2);
+            LayoutMode: Left;
+            Group #SeasonIcon {
+              Anchor: (Width: 20, Height: 20, Right: 6);
+              Background: (TexturePath: "Icons/color/profile/season.png");
+            }
+            Label #NpcSeason {
+              Text: %ui.season;
+              FlexWeight: 1;
+              Anchor: (Height: 24);
+              Style: (...$T.@BodyStrong, FontSize: 15, TextColor: #F2E5CE, RenderBold: true, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10);
+            }
+          }
+          Group #ChildrenInfoRow {
+            Anchor: (Height: 26);
+            LayoutMode: Left;
+            Group #ChildrenIcon {
+              Anchor: (Width: 20, Height: 20, Right: 6);
+              Background: (TexturePath: "Icons/color/profile/children.png");
+            }
+            Label #NpcFamilyChildren {
+              Text: %ui.children;
+              FlexWeight: 1;
+              Anchor: (Height: 24);
+              Style: (...$T.@BodyStrong, FontSize: 15, TextColor: #F2E5CE, RenderBold: true, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 10);
+            }
           }
         }
       }
+    }
 
+    Group #PreferencesPanel {
+      Anchor: (Height: 88, Bottom: 10);
+      LayoutMode: Top;
+      Background: @CitizenCard;
+      Padding: (Top: 6, Bottom: 6, Horizontal: 12);
       Label #PreferenceHeader {
         Text: %ui.preferences;
         Anchor: (Height: 16, Bottom: 3);
-        Style: (...$T.@SectionHeaderStyle, FontSize: 11);
+        Style: (...$T.@SectionHeaderStyle, FontSize: 12);
+        Visible: false;
       }
-
-      // Showcase items (Profession & Hobby)
       Group #Showcase {
-        Anchor: (Height: 52, Bottom: 5);
-        LayoutMode: CenterMiddle;
-
-        @ShowcaseSlot #SlotProfession {
-          Anchor: (Width: 108, Height: 52, Right: 18);
-        }
-        @ShowcaseSlot #SlotHobby {
-          Anchor: (Width: 108, Height: 52);
-        }
+        Visible: false;
+        @ShowcaseSlot #SlotProfession {}
+        @ShowcaseSlot #SlotHobby {}
       }
-
-      // Taste rows (Likes & Hates)
-      Group #LikesRow {
-        Anchor: (Height: 36, Bottom: 3);
+      Group #TasteColumns {
+        Anchor: (Height: 72);
         LayoutMode: Left;
-
-        Label #LikesCaption {
-          Text: %ui.likes;
-          Anchor: (Width: 70, Height: 32, Top: 2);
-          Style: (...$T.@BodyStyle, FontSize: 13, TextColor: $T.@AccentLike, RenderBold: true);
+        Group #LikesRow {
+          FlexWeight: 1;
+          Anchor: (Right: 10);
+          LayoutMode: Top;
+          Group {
+            Anchor: (Height: 22);
+            LayoutMode: Left;
+            Group #LikeIcon {
+              Anchor: (Width: 20, Height: 20, Right: 5);
+              Background: (TexturePath: "Icons/color/preferences/like.png");
+            }
+            Label #LikesCaption {
+              Text: %ui.likes;
+              Anchor: (Height: 22);
+              Style: (...$T.@BodyStrong, FontSize: 15, TextColor: #83CC83, RenderBold: true);
+            }
+          }
+          Group {
+            Anchor: (Height: 50);
+            LayoutMode: Left;
+            @TasteIcon #Like0 {}
+            @TasteIcon #Like1 {}
+            @TasteIcon #Like2 {}
+            @TasteIcon #Like3 {}
+            @TasteIcon #Like4 {}
+            @TasteIcon #Like5 {}
+            Label #LikesLocked {
+              Text: "";
+              Anchor: (Width: 28, Height: 48, Left: 2);
+              Style: (...$T.@CaptionStyle, FontSize: 12, TextColor: $T.@TextMuted);
+            }
+          }
         }
-        @TasteIcon #Like0 {}
-        @TasteIcon #Like1 {}
-        @TasteIcon #Like2 {}
-        @TasteIcon #Like3 {}
-        @TasteIcon #Like4 {}
-        @TasteIcon #Like5 {}
-        Label #LikesLocked {
-          Text: "";
-          Anchor: (Width: 34, Height: 36, Top: 2, Left: 4);
-          Style: (...$T.@CaptionStyle, FontSize: 12, TextColor: $T.@TextMuted);
+        Group #PreferencesDivider {
+          Anchor: (Width: 1, Height: 68, Right: 10);
+          Background: #6A523B;
         }
-      }
-
-      Group #HatesRow {
-        Anchor: (Height: 36);
-        LayoutMode: Left;
-
-        Label #HatesCaption {
-          Text: %ui.hates;
-          Anchor: (Width: 70, Height: 32, Top: 2);
-          Style: (...$T.@BodyStyle, FontSize: 13, TextColor: $T.@AccentHate, RenderBold: true);
-        }
-        @TasteIcon #Hate0 {}
-        @TasteIcon #Hate1 {}
-        @TasteIcon #Hate2 {}
-        @TasteIcon #Hate3 {}
-        @TasteIcon #Hate4 {}
-        @TasteIcon #Hate5 {}
-        Label #HatesLocked {
-          Text: "";
-          Anchor: (Width: 34, Height: 36, Top: 2, Left: 4);
-          Style: (...$T.@CaptionStyle, FontSize: 12, TextColor: $T.@TextMuted);
+        Group #HatesRow {
+          FlexWeight: 1;
+          LayoutMode: Top;
+          Group {
+            Anchor: (Height: 22);
+            LayoutMode: Left;
+            Group #DislikeIcon {
+              Anchor: (Width: 20, Height: 20, Right: 5);
+              Background: (TexturePath: "Icons/color/preferences/dislike.png");
+            }
+            Label #HatesCaption {
+              Text: %ui.hates;
+              Anchor: (Height: 22);
+              Style: (...$T.@BodyStrong, FontSize: 15, TextColor: #F08077, RenderBold: true);
+            }
+          }
+          Group {
+            Anchor: (Height: 50);
+            LayoutMode: Left;
+            @TasteIcon #Hate0 {}
+            @TasteIcon #Hate1 {}
+            @TasteIcon #Hate2 {}
+            @TasteIcon #Hate3 {}
+            @TasteIcon #Hate4 {}
+            @TasteIcon #Hate5 {}
+            Label #HatesLocked {
+              Text: "";
+              Anchor: (Width: 28, Height: 48, Left: 2);
+              Style: (...$T.@CaptionStyle, FontSize: 12, TextColor: $T.@TextMuted);
+            }
+          }
         }
       }
     }
@@ -269,175 +462,296 @@ Group {
     // ---------------------------------------------------------------- relationship status
     Group #RelationshipCard {
       Anchor: (Height: 72, Bottom: 8);
-      Background: $T.@WellSurface;
-      Padding: (Horizontal: 14, Vertical: 7);
-      LayoutMode: Top;
-
-      Label #NpcRelationship {
-        Text: %ui.relationship;
-        Anchor: (Height: 27, Bottom: 6);
-        Style: (...$T.@BodyStrong, FontSize: 15, TextColor: $T.@TextGold);
-      }
-
-      Group #RelationshipBarTrack {
-        Anchor: (Height: 12);
-        Background: $T.@BarTrack;
-        Padding: (Horizontal: 3, Vertical: 2);
-
-        Group #RelationshipBarFill {
-          Anchor: (Width: 80, Height: 8);
-          Background: $T.@BarFillPink;
+      Background: @CitizenCard;
+      Padding: (Horizontal: 12, Vertical: 8);
+      LayoutMode: Left;
+      Group #RelationshipTitleRow {
+        FlexWeight: 1;
+        Anchor: (Right: 10);
+        LayoutMode: Left;
+        Group #RelationshipIcon {
+          Anchor: (Width: 28, Height: 28, Right: 8);
+          Background: (TexturePath: "Icons/color/profile/relationship.png");
+        }
+        Group {
+          FlexWeight: 1;
+          LayoutMode: Top;
+          Label {
+            Text: %ui.relationship;
+            Anchor: (Height: 18);
+            Style: (...$T.@CaptionStyle, FontSize: 13, TextColor: #D9C6A7);
+            Visible: false;
+          }
+          Label #NpcRelationship {
+            Text: %ui.relationship;
+            Anchor: (Height: 28);
+            Style: (...$T.@BodyStrong, FontSize: 18, TextColor: $T.@TextGold, VerticalAlignment: Center, ShrinkTextToFit: true, MinShrinkTextToFitFontSize: 11);
+          }
         }
       }
+      Group #RelationshipBarTrack {
+        Anchor: (Width: 250, Height: 18, Right: 8);
+        Background: @CitizenTrack;
+        Padding: (Horizontal: 3, Vertical: 2);
+        ProgressBar #RelationshipBarFill {
+          Anchor: (Full: 0);
+          Bar: @CitizenBond;
+          Alignment: Horizontal;
+          Direction: End;
+          Value: 1.0;
+        }
+      }
+      Label #RelationshipPercent {
+        Text: "0%";
+        Anchor: (Width: 48, Height: 28);
+        Style: (...$T.@BodyStrong, FontSize: 15, HorizontalAlignment: Center);
+      }
     }
-
-    $T.@Separator { @Anchor = (Bottom: 8); }
 
     // ---------------------------------------------------------------- actions
     Group #ButtonGrid {
       LayoutMode: Top;
 
       Group #ButtonRow1 {
-        Anchor: (Height: 38, Bottom: 6);
+      Anchor: (Height: 46, Bottom: 7);
         LayoutMode: CenterMiddle;
 
         Button #ChatButton {
-          Anchor: (Width: 213, Height: 38, Right: 10);
-          Style: $T.@BtnChat;
+          Anchor: (Width: 306, Height: 46, Right: 16);
+          Style: @CitizenBlueButton;
+          Group #ChatButtonIcon {
+
+            Anchor: (Width: 38, Height: 38, Left: 14, Top: 4);
+
+            Background: (TexturePath: "Icons/color/actions/chat.png");
+
+          }
+
           Label #ChatButtonText {
             Text: %ui.button.chat;
-            Anchor: (Full: 0);
-            Style: $T.@ButtonLabelStyle;
+            Anchor: (Left: 60, Right: 8, Height: 46);
+            Style: (...$T.@ButtonLabelStyle, FontSize: 18);
           }
         }
         Button #JokeButton {
-          Anchor: (Width: 213, Height: 38);
-          Style: $T.@BtnJoke;
+          Anchor: (Width: 306, Height: 46);
+          Style: @CitizenBlueButton;
+          Group #JokeButtonIcon {
+
+            Anchor: (Width: 38, Height: 38, Left: 14, Top: 4);
+
+            Background: (TexturePath: "Icons/color/actions/joke.png");
+
+          }
+
           Label #JokeButtonText {
             Text: %ui.button.joke;
-            Anchor: (Full: 0);
-            Style: $T.@ButtonLabelStyle;
+            Anchor: (Left: 60, Right: 8, Height: 46);
+            Style: (...$T.@ButtonLabelStyle, FontSize: 18);
           }
         }
       }
 
       Group #ButtonRow2 {
-        Anchor: (Height: 38, Bottom: 6);
+      Anchor: (Height: 46, Bottom: 7);
         LayoutMode: CenterMiddle;
 
         Button #GiftButton {
-          Anchor: (Width: 213, Height: 38, Right: 10);
-          Style: $T.@BtnGift;
+          Anchor: (Width: 306, Height: 46, Right: 16);
+          Style: @CitizenGreenButton;
+          Group #GiftButtonIcon {
+
+            Anchor: (Width: 38, Height: 38, Left: 14, Top: 4);
+
+            Background: (TexturePath: "Icons/color/actions/gift.png");
+
+          }
+
           Label #GiftButtonText {
             Text: %ui.button.gift;
-            Anchor: (Full: 0);
-            Style: $T.@ButtonLabelStyle;
+            Anchor: (Left: 60, Right: 8, Height: 46);
+            Style: (...$T.@ButtonLabelStyle, FontSize: 18);
           }
         }
         Button #FlirtButton {
-          Anchor: (Width: 213, Height: 38);
-          Style: $T.@BtnFlirt;
+          Anchor: (Width: 306, Height: 46);
+          Style: @CitizenPurpleButton;
+          Group #FlirtButtonIcon {
+
+            Anchor: (Width: 38, Height: 38, Left: 14, Top: 4);
+
+            Background: (TexturePath: "Icons/color/actions/flirt.png");
+
+          }
+
           Label #FlirtButtonText {
             Text: %ui.button.flirt;
-            Anchor: (Full: 0);
-            Style: $T.@ButtonLabelStyle;
+            Anchor: (Left: 60, Right: 8, Height: 46);
+            Style: (...$T.@ButtonLabelStyle, FontSize: 18);
           }
         }
         Button #CarryButton {
-          Anchor: (Width: 213, Height: 38);
-          Style: $T.@BtnCarry;
+          Anchor: (Width: 306, Height: 46);
+          Style: @CitizenBlueButton;
           Visible: false;
+          Group #CarryButtonIcon {
+
+            Anchor: (Width: 38, Height: 38, Left: 14, Top: 4);
+
+            Background: (TexturePath: "Icons/color/actions/follow.png");
+
+          }
+
           Label #CarryButtonText {
             Text: %ui.button.carry;
-            Anchor: (Full: 0);
-            Style: $T.@ButtonLabelStyle;
+            Anchor: (Left: 60, Right: 8, Height: 46);
+            Style: (...$T.@ButtonLabelStyle, FontSize: 18);
           }
         }
       }
 
       Group #ButtonRow3 {
-        Anchor: (Height: 38, Bottom: 6);
+        Anchor: (Height: 46, Bottom: 7);
         LayoutMode: CenterMiddle;
+        Visible: false;
 
-        Button #AssignProfessionButton {
-          Anchor: (Width: 213, Height: 38, Right: 10);
-          Style: $T.@BtnProfession;
-          Label #AssignProfessionButtonText {
-            Text: %ui.button.prof;
-            Anchor: (Full: 0);
-            Style: $T.@ButtonLabelStyle;
-          }
-        }
         Button #KissButton {
-          Anchor: (Width: 213, Height: 38);
-          Style: $T.@BtnKiss;
+          Anchor: (Width: 628, Height: 46);
+          Style: @CitizenPurpleButton;
           Visible: false;
+          Group #KissButtonIcon {
+
+            Anchor: (Width: 38, Height: 38, Left: 14, Top: 4);
+
+            Background: (TexturePath: "Icons/color/actions/flirt-heart.png");
+
+          }
+
           Label #KissButtonText {
             Text: %ui.button.kiss;
-            Anchor: (Full: 0);
-            Style: $T.@ButtonLabelStyle;
+            Anchor: (Left: 60, Right: 8, Height: 46);
+            Style: (...$T.@ButtonLabelStyle, FontSize: 18);
           }
         }
       }
 
       Group #ButtonRow4 {
-        Anchor: (Height: 38, Bottom: 6);
+        Anchor: (Height: 46, Bottom: 7);
         LayoutMode: CenterMiddle;
         Visible: false;
 
         Button #InventoryButton {
-          Anchor: (Width: 213, Height: 38, Right: 10);
-          Style: $T.@BtnInventory;
+          Anchor: (Width: 198, Height: 46, Right: 8);
+          Style: @CitizenBlueButton;
           Visible: false;
+          Group #InventoryButtonIcon {
+
+            Anchor: (Width: 38, Height: 38, Left: 14, Top: 4);
+
+            Background: (TexturePath: "Icons/color/profile/relationship.png");
+
+          }
+
           Label #InventoryButtonText {
             Text: %ui.button.inventory;
-            Anchor: (Full: 0);
-            Style: $T.@ButtonLabelStyle;
+            Anchor: (Left: 60, Right: 8, Height: 46);
+            Style: (...$T.@ButtonLabelStyle, FontSize: 18);
           }
         }
         Button #PregnancyButton {
-          Anchor: (Width: 213, Height: 38);
-          Style: $T.@BtnPregnancy;
+          Anchor: (Width: 198, Height: 46, Right: 8);
+          Style: @CitizenPurpleButton;
           Visible: false;
+          Group #PregnancyButtonIcon {
+
+            Anchor: (Width: 38, Height: 38, Left: 14, Top: 4);
+
+            Background: (TexturePath: "Icons/color/profile/children.png");
+
+          }
+
           Label #PregnancyButtonText {
             Text: %ui.button.pregnancy;
-            Anchor: (Full: 0);
-            Style: $T.@ButtonLabelStyle;
+            Anchor: (Left: 60, Right: 8, Height: 46);
+            Style: (...$T.@ButtonLabelStyle, FontSize: 18);
           }
         }
         Button #TradeButton {
-          Anchor: (Width: 213, Height: 38);
-          Style: $T.@BtnProfession;
+          Anchor: (Width: 198, Height: 46);
+          Style: @CitizenTealButton;
           Visible: false;
+          Group #TradeButtonIcon {
+
+            Anchor: (Width: 38, Height: 38, Left: 14, Top: 4);
+
+            Background: (TexturePath: "Icons/color/actions/job.png");
+
+          }
+
           Label #TradeButtonText {
             Text: "Trade";
-            Anchor: (Full: 0);
-            Style: $T.@ButtonLabelStyle;
+            Anchor: (Left: 60, Right: 8, Height: 46);
+            Style: (...$T.@ButtonLabelStyle, FontSize: 18);
           }
         }
       }
 
       Group #ButtonRow5 {
-        Anchor: (Height: 36);
+        Anchor: (Height: 46, Bottom: 7);
         LayoutMode: CenterMiddle;
+        Visible: false;
 
         Button #FollowButton {
-          Anchor: (Width: 213, Height: 36, Right: 10);
-          Style: $T.@BtnFollow;
+          Anchor: (Width: 306, Height: 46, Right: 16);
+          Style: @CitizenBlueButton;
           Visible: false;
+          Group #FollowButtonIcon {
+
+            Anchor: (Width: 38, Height: 38, Left: 14, Top: 4);
+
+            Background: (TexturePath: "Icons/color/actions/follow.png");
+
+          }
+
           Label #FollowButtonText {
             Text: %ui.button.follow;
-            Anchor: (Full: 0);
-            Style: (...$T.@ButtonLabelStyle, FontSize: 14);
+            Anchor: (Left: 60, Right: 8, Height: 46);
+            Style: (...$T.@ButtonLabelStyle, FontSize: 18);
           }
         }
+        Button #AssignProfessionButton {
+          Anchor: (Width: 306, Height: 46);
+          Style: @CitizenTealButton;
+          Group #AssignProfessionButtonIcon {
+
+            Anchor: (Width: 38, Height: 38, Left: 14, Top: 4);
+
+            Background: (TexturePath: "Icons/color/actions/job.png");
+
+          }
+
+          Label #AssignProfessionButtonText {
+            Text: %ui.button.prof;
+            Anchor: (Left: 60, Right: 8, Height: 46);
+            Style: (...$T.@ButtonLabelStyle, FontSize: 18);
+          }
+        }
+      }
+
+      Group #ButtonRow6 {
+        Anchor: (Height: 46);
+        LayoutMode: CenterMiddle;
         Button #InsultButton {
-          Anchor: (Width: 436, Height: 36);
-          Style: $T.@BtnDestructive;
+          Anchor: (Width: 628, Height: 46);
+          Style: @CitizenRedButton;
+          Group #InsultButtonIcon {
+            Anchor: (Width: 38, Height: 38, Left: 14, Top: 4);
+            Background: (TexturePath: "Icons/color/actions/insult.png");
+          }
           Label #InsultButtonText {
             Text: %ui.button.insult;
-            Anchor: (Full: 0);
-            Style: (...$T.@ButtonLabelStyle, FontSize: 14);
+            Anchor: (Left: 60, Right: 8, Height: 46);
+            Style: (...$T.@ButtonLabelStyle, FontSize: 18);
           }
         }
       }

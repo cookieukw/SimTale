@@ -18,6 +18,7 @@ import com.cookieukw.SimTale.logic.InteractionManager;
 import com.cookieukw.SimTale.logic.InteractionType;
 import com.cookieukw.SimTale.logic.JobLootTable;
 import com.cookieukw.SimTale.logic.JobType;
+import com.cookieukw.SimTale.logic.NPCInteractionPage;
 import com.hypixel.hytale.component.ArchetypeChunk;
 import com.hypixel.hytale.component.CommandBuffer;
 import com.hypixel.hytale.component.Ref;
@@ -333,6 +334,8 @@ public class SimTaleTickSystem extends EntityTickingSystem<EntityStore> {
                 }
             }
         }
+
+        NPCInteractionPage.refreshOpenPages(npc);
 
         if (npc.currentConversationPartner != null) {
             if (absoluteTick > npc.conversationTimeoutTick) {
