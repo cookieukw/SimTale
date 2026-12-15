@@ -142,6 +142,7 @@ public class SimTaleCommand extends AbstractPlayerCommand {
         this.addSubCommand(new CatSubCommand());
         this.addSubCommand(new MerchantCommand());
         this.addSubCommand(new GiveAllItemsSubCommand());
+        this.addSubCommand(new UiTestCommand());
     }
 
     @Override
