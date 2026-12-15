@@ -14,10 +14,10 @@
     "BlockParticleSetId": "Wood",
     "BlockSoundSetId": "Wood",
     "PhysicalMaterialId": "Wood",
-    "CustomModel": "Resources/SimTale_PiggyBank/SimTale_PiggyBank.blockymodel",
+    "CustomModel": "Blocks/SimTale/SimTale_PiggyBank.blockymodel",
     "CustomModelTexture": [
       {
-        "Texture": "Resources/SimTale_PiggyBank/SimTale_PiggyBank_texture.png",
+        "Texture": "Blocks/SimTale/SimTale_PiggyBank_texture.png",
         "Weight": 1
       }
     ],

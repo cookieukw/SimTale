@@ -118,18 +118,6 @@ public class SimTaleEventHandler implements Consumer<PlayerMouseButtonEvent> {
             return;
         }
 
-        // Open the piggy bank only when the placed block itself is clicked.
-        Vector3i clickedBlock = event.getTargetBlock();
-        if (clickedBlock != null) {
-            BlockType clickedType = NPCMovementHelper.getBlockTypeSafe(
-                    world, clickedBlock.x, clickedBlock.y, clickedBlock.z);
-            if (clickedType != null && "SimTale_PiggyBank".equals(clickedType.getId())) {
-                SimTaleItemRegistry.openPiggyBank(player, playerRefComp);
-                event.setCancelled(true);
-                return;
-            }
-        }
-
         // Place Baby Item on Block Click
         ItemStack heldItem = InventoryComponent.getItemInHand(playerRef.getStore(), playerRef);
 

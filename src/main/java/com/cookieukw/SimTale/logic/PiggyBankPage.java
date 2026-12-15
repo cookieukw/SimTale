@@ -58,7 +58,6 @@ public final class PiggyBankPage extends InteractiveCustomUIPage<String> {
         cmd.set("#ThoriumBalance.TextSpans", Message.raw(Long.toString(thorium)));
         cmd.set("#GoldBalance.TextSpans", Message.raw(Long.toString(gold)));
         cmd.set("#WithdrawHeading.TextSpans", Message.translation("ui.piggy.withdraw"));
-        cmd.set("#DepositHeading.TextSpans", Message.translation("ui.piggy.deposit.heading"));
         cmd.set("#DepositLabel.TextSpans", Message.translation("ui.piggy.deposit"));
         cmd.set("#WithdrawCopperLabel.TextSpans", Message.translation("ui.piggy.withdraw.copper"));
         cmd.set("#WithdrawThoriumLabel.TextSpans", Message.translation("ui.piggy.withdraw.thorium"));
