@@ -326,6 +326,7 @@ piggy.status.empty = La alcancía está vacía.
 piggy.status.empty_coin = No hay monedas de {coin} guardadas.
 piggy.status.inventory_full = No hay espacio suficiente en el inventario.
 piggy.status.failed = La transacción de la alcancía falló.
+guide.title = GUÍA DE SIMTALE
 guide.previous = Anterior
 guide.next = Siguiente
 guide.close = Cerrar

@@ -326,6 +326,7 @@ piggy.status.empty = O porquinho está vazio.
 piggy.status.empty_coin = Não há moedas de {coin} guardadas.
 piggy.status.inventory_full = Não há espaço suficiente no inventário.
 piggy.status.failed = A transação do porquinho falhou.
+guide.title = GUIA DO SIMTALE
 guide.previous = Anterior
 guide.next = Próxima
 guide.close = Fechar

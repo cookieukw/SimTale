@@ -325,6 +325,7 @@ piggy.status.empty = The piggy bank is empty.
 piggy.status.empty_coin = No {coin} coins are stored.
 piggy.status.inventory_full = Not enough inventory space for the coins.
 piggy.status.failed = The piggy bank transaction failed.
+guide.title = SIMTALE FIELD GUIDE
 guide.previous = Previous
 guide.next = Next
 guide.close = Close
