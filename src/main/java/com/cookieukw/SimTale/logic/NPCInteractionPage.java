@@ -84,6 +84,8 @@ public class NPCInteractionPage extends InteractiveCustomUIPage<String> {
     /** How close a non-guard must be for the interaction menu to offer Follow. Guards ignore
      *  this check, so they always expose the action (the "100% with guards" rule). */
     private static final double FOLLOW_MENU_RANGE_SQ = 6.0 * 6.0;
+    /** MainPanel width (620) minus its 20 px horizontal padding on each side. */
+    private static final int SINGLE_ACTION_BUTTON_WIDTH = 580;
 
     private final SimNPCComponent npc;
     private final Player player;
@@ -452,6 +454,7 @@ public class NPCInteractionPage extends InteractiveCustomUIPage<String> {
         commandBuilder.set("#JokeButtonText.TextSpans", Message.translation("ui.button.joke"));
         commandBuilder.set("#FlirtButtonText.TextSpans", Message.translation("ui.button.flirt"));
         commandBuilder.set("#GiftButtonText.TextSpans", Message.translation("ui.button.gift"));
+        commandBuilder.set("#ChildGiftButtonText.TextSpans", Message.translation("ui.button.gift"));
         /* Your own child gets "Scold" where everyone else gets "Insult". Same button, because the
         slot is the same social gesture — but insulting your daughter and insulting a stranger
         are not the same act, and the panel should not pretend they are.
@@ -579,6 +582,10 @@ public class NPCInteractionPage extends InteractiveCustomUIPage<String> {
         }
 
         commandBuilder.set("#AssignProfessionButton.Visible", !isChild);
+        commandBuilder.set("#ButtonRow2.Visible", !isChild);
+        commandBuilder.set("#GiftButton.Visible", !isChild);
+        commandBuilder.set("#ChildActionRow.Visible", isChild);
+        commandBuilder.set("#ButtonRow5.Visible", !isChild);
         if (isChild) {
             commandBuilder.set("#FlirtButton.Visible", false);
         }
@@ -589,18 +596,17 @@ public class NPCInteractionPage extends InteractiveCustomUIPage<String> {
         */
         boolean canCarry = ChildCarryHelper.isCarriable(npc, playerRefComp.getUuid())
                 && !ChildCarryHelper.isBeingCarried(store, npc);
-        commandBuilder.set("#CarryButton.Visible", canCarry);
-        if (isChild && !canCarry) {
-            // With Flirt hidden and no Carry action, Gift is the only button in this row.
-            // Expand it to the same full-width treatment as other single-action rows.
-            Anchor giftAnchor = new Anchor();
-            giftAnchor.setWidth(Value.of(628));
-            giftAnchor.setHeight(Value.of(46));
-            commandBuilder.setObject("#GiftButton.Anchor", giftAnchor);
-        }
+        commandBuilder.set("#CarryButton.Visible", canCarry && !isChild);
+        commandBuilder.set("#ChildCarryRow.Visible", isChild && canCarry);
+        commandBuilder.set("#ChildCarryButton.Visible", isChild && canCarry);
         if (canCarry) {
-            eventBuilder.addEventBinding(CustomUIEventBindingType.Activating, "#CarryButton",
-                    new EventData().append("button", "CarryButton"), false);
+            if (isChild) {
+                eventBuilder.addEventBinding(CustomUIEventBindingType.Activating, "#ChildCarryButton",
+                        new EventData().append("button", "CarryButton"), false);
+            } else {
+                eventBuilder.addEventBinding(CustomUIEventBindingType.Activating, "#CarryButton",
+                        new EventData().append("button", "CarryButton"), false);
+            }
         }
 
         if (isChild) {
@@ -630,7 +636,7 @@ public class NPCInteractionPage extends InteractiveCustomUIPage<String> {
         commandBuilder.set("#ButtonRow3.Visible", canKiss);
         if (canKiss) {
             Anchor kissAnchor = new Anchor();
-            kissAnchor.setWidth(Value.of(628));
+            kissAnchor.setWidth(Value.of(SINGLE_ACTION_BUTTON_WIDTH));
             kissAnchor.setHeight(Value.of(46));
             commandBuilder.setObject("#KissButton.Anchor", kissAnchor);
         }
@@ -641,7 +647,7 @@ public class NPCInteractionPage extends InteractiveCustomUIPage<String> {
         boolean showPregnancy = isPregnant;
         if ((showInventory ^ showPregnancy) && !isMerchant) {
             Anchor singleUtilityAnchor = new Anchor();
-            singleUtilityAnchor.setWidth(Value.of(628));
+            singleUtilityAnchor.setWidth(Value.of(SINGLE_ACTION_BUTTON_WIDTH));
             singleUtilityAnchor.setHeight(Value.of(46));
             commandBuilder.setObject(showInventory
                     ? "#InventoryButton.Anchor"
@@ -663,28 +669,34 @@ public class NPCInteractionPage extends InteractiveCustomUIPage<String> {
                 && (npc.profession == Profession.GUARD || isPlayerNear(store, playerRef));
         boolean followingPlayer = canFollow
                 && playerRefComp.getUuid().equals(followAi.followPlayerId);
-        commandBuilder.set("#FollowButton.Visible", canFollow);
-        commandBuilder.set("#ButtonRow5.Visible", canFollow || !isChild);
+        commandBuilder.set("#FollowButton.Visible", canFollow && !isChild);
+        commandBuilder.set("#ChildFollowButton.Visible", canFollow && isChild);
         if (canFollow) {
-            commandBuilder.set("#FollowButtonText.TextSpans",
-                    Message.translation(followingPlayer ? "ui.button.stop_follow" : "ui.button.follow"));
+            Message followLabel = Message.translation(
+                    followingPlayer ? "ui.button.stop_follow" : "ui.button.follow");
+            commandBuilder.set("#FollowButtonText.TextSpans", followLabel);
+            commandBuilder.set("#ChildFollowButtonText.TextSpans", followLabel);
+            if (isChild) {
+                eventBuilder.addEventBinding(CustomUIEventBindingType.Activating, "#ChildFollowButton",
+                        new EventData().append("button", "FollowButton"), false);
+            }
         }
         boolean actionsPaired = canFollow && !isChild;
         if (!actionsPaired) {
             Anchor followAnchor = new Anchor();
-            followAnchor.setWidth(Value.of(628));
+            followAnchor.setWidth(Value.of(SINGLE_ACTION_BUTTON_WIDTH));
             followAnchor.setHeight(Value.of(46));
             commandBuilder.setObject("#FollowButton.Anchor", followAnchor);
 
             Anchor professionAnchor = new Anchor();
-            professionAnchor.setWidth(Value.of(628));
+            professionAnchor.setWidth(Value.of(SINGLE_ACTION_BUTTON_WIDTH));
             professionAnchor.setHeight(Value.of(46));
             commandBuilder.setObject("#AssignProfessionButton.Anchor", professionAnchor);
         }
 
         // Insult is the final action and always occupies a full row to make the destructive choice distinct.
         Anchor insultAnchor = new Anchor();
-        insultAnchor.setWidth(Value.of(628));
+        insultAnchor.setWidth(Value.of(SINGLE_ACTION_BUTTON_WIDTH));
         insultAnchor.setHeight(Value.of(46));
         commandBuilder.setObject("#InsultButton.Anchor", insultAnchor);
 
@@ -695,6 +707,7 @@ public class NPCInteractionPage extends InteractiveCustomUIPage<String> {
         eventBuilder.addEventBinding(CustomUIEventBindingType.Activating, "#KissButton", new EventData().append("button", "KissButton"), false);
         eventBuilder.addEventBinding(CustomUIEventBindingType.Activating, "#InsultButton", new EventData().append("button", "InsultButton"), false);
         eventBuilder.addEventBinding(CustomUIEventBindingType.Activating, "#GiftButton", new EventData().append("button", "GiftButton"), false);
+        eventBuilder.addEventBinding(CustomUIEventBindingType.Activating, "#ChildGiftButton", new EventData().append("button", "GiftButton"), false);
         eventBuilder.addEventBinding(CustomUIEventBindingType.Activating, "#AssignProfessionButton", new EventData().append("button", "AssignProfessionButton"), false);
         eventBuilder.addEventBinding(CustomUIEventBindingType.Activating, "#PregnancyButton", new EventData().append("button", "PregnancyButton"), false);
         eventBuilder.addEventBinding(CustomUIEventBindingType.Activating, "#InventoryButton", new EventData().append("button", "InventoryButton"), false);
@@ -1053,21 +1066,11 @@ public class NPCInteractionPage extends InteractiveCustomUIPage<String> {
             int visibleSlots, String lockedSelector) {
         int available = items != null ? items.size() : 0;
         int shown = Math.min(available, Math.clamp(visibleSlots, 0, TASTE_SLOTS));
-        String[] packArtIds = {
-            "CheeseArt", "PopcornArt", "BreadArt", "CandyCaneArt", "MetalIngotArt"
-        };
-
         for (int i = 0; i < TASTE_SLOTS; i++) {
             String selector = prefix + i;
             boolean show = i < shown;
-            String art = show ? preferenceIconArt(items.get(i)) : null;
             commandBuilder.set(selector + ".Visible", show);
-            commandBuilder.set(selector + " #Icon.Visible", show && art == null);
-            commandBuilder.set(selector + " #IconPack.Visible", show && art != null);
-            for (String artId : packArtIds) {
-                commandBuilder.set(selector + " #IconPack #" + artId + ".Visible",
-                        artId.equals(art));
-            }
+            commandBuilder.set(selector + " #Icon.Visible", show);
             if (show) {
                 commandBuilder.set(selector + " #Icon.ItemId", items.get(i));
             }
@@ -1077,19 +1080,6 @@ public class NPCInteractionPage extends InteractiveCustomUIPage<String> {
         commandBuilder.set(lockedSelector + ".Visible", hidden > 0);
         commandBuilder.set(lockedSelector + ".TextSpans",
                 hidden > 0 ? Message.raw("+" + hidden) : Message.raw(""));
-    }
-
-    /** Use the supplied matching PNGs for known SimTale taste items, retaining native icons for all others. */
-    private static String preferenceIconArt(String itemId) {
-        if (itemId == null) return null;
-        return switch (itemId.toLowerCase(Locale.ROOT)) {
-            case "food_cheese" -> "CheeseArt";
-            case "food_popcorn" -> "PopcornArt";
-            case "food_bread" -> "BreadArt";
-            case "food_candy_cane" -> "CandyCaneArt";
-            case "ingredient_bar_iron", "ingredient_bar_silver", "ingredient_bar_gold" -> "MetalIngotArt";
-            default -> null;
-        };
     }
 
     /** Shows one slot, or hides it when the item id is missing. */
