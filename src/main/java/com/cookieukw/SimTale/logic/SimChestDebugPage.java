@@ -319,6 +319,8 @@ public class SimChestDebugPage extends InteractiveCustomUIPage<String> {
                 .param("current", selectedIndex + 1)
                 .param("total", totalPages)
                 .param("count", chests.size()));
+        cmd.set("#BtnPrevPage.Disabled", selectedIndex == 0);
+        cmd.set("#BtnNextPage.Disabled", selectedIndex >= totalPages - 1);
 
 
         eventBuilder.addEventBinding(CustomUIEventBindingType.Activating, "#BtnPrevPage",
