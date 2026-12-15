@@ -7,7 +7,7 @@
 
 $T = "../SimTaleTheme.ui";
 
-@DebugBtnW = 272;
+@DebugBtnW = 294;
 @DebugBtnH = 42;
 
 Group {
@@ -17,26 +17,22 @@ Group {
   SceneBlur {}
 
   Group #MainPanel {
-    Anchor: (Width: 680, Height: 740);
+    Anchor: (Width: 680, Height: 600);
     LayoutMode: Top;
     Background: $T.@PanelSurface;
     Padding: (Horizontal: $T.@GutterOuter, Vertical: 20);
 
-    Group {
+    Group #HeaderRow {
       Anchor: (Height: 52, Bottom: 4);
       LayoutMode: CenterMiddle;
       Group {
-        Anchor: (Width: 40, Height: 40, Right: 10);
+        Anchor: (Width: 28, Height: 28, Right: 12);
         Background: (TexturePath: "../NPCInteraction/Icons/color/profile/profession.png");
       }
       Label #Title {
         Text: %ui.simdebug.title;
         Anchor: (Width: 500, Height: 48);
-        Style: (...$T.@TitleStyle, FontSize: 24, TextColor: $T.@TextGold);
-      }
-      Group {
-        Anchor: (Width: 40, Height: 40, Left: 10);
-        Background: (TexturePath: "../NPCInteraction/Icons/color/profile/profession.png");
+        Style: (...$T.@TitleStyle, FontSize: 22, TextColor: $T.@TextGold);
       }
     }
 

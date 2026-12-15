@@ -38,9 +38,9 @@ final class UiTestCommand extends AbstractPlayerCommand {
     private final OptionalArg<String> screenArg;
 
     UiTestCommand() {
-        super("uitest", "Abre uma interface do SimTale apenas para inspeção visual");
+        super("uitest", "Opens a SimTale interface for visual inspection only");
         this.setPermissionGroups("Adventure");
-        this.screenArg = this.withOptionalArg("tela", "nome da tela ou list", ArgTypes.STRING);
+        this.screenArg = this.withOptionalArg("screen", "Screen name or list", ArgTypes.STRING);
     }
 
     @Override
@@ -49,23 +49,23 @@ final class UiTestCommand extends AbstractPlayerCommand {
         String requested = ctx.get(this.screenArg);
         if (requested == null || requested.isBlank() || requested.equalsIgnoreCase("list")) {
             String screens = UI_FILES.keySet().stream().sorted().collect(Collectors.joining(", "));
-            ctx.sendMessage(Message.raw("[SimTale] Telas disponíveis: " + screens));
-            ctx.sendMessage(Message.raw("[SimTale] Uso: /simtale uitest <nome-da-tela>. "
-                    + "Aperte Esc para fechar; os controles são somente visuais."));
+            ctx.sendMessage(Message.raw("[SimTale] Available screens: " + screens));
+            ctx.sendMessage(Message.raw("[SimTale] Usage: /simtale uitest --screen=<screen>. "
+                    + "Press Esc to close; controls are visual only."));
             return;
         }
 
         String key = requested.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
         String uiFile = UI_FILES.get(key);
         if (uiFile == null) {
-            ctx.sendMessage(Message.raw("[SimTale] Tela desconhecida: " + requested
-                    + ". Use /simtale uitest list."));
+            ctx.sendMessage(Message.raw("[SimTale] Unknown screen: " + requested
+                    + ". Use /simtale uitest --screen=list."));
             return;
         }
 
         Player player = store.getComponent(ref, Player.getComponentType());
         if (player == null) {
-            ctx.sendMessage(Message.raw("[SimTale] Não foi possível localizar o jogador."));
+            ctx.sendMessage(Message.raw("[SimTale] Could not find the player."));
             return;
         }
 
