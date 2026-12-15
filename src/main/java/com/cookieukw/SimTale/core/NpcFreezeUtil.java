@@ -32,15 +32,21 @@ public final class NpcFreezeUtil {
     }
 
     /**
-     * Runs an entity operation only after the world has left its current store-processing pass.
-     * Page dismissal can happen mid-tick; clearing the UI lock before deferred movement cleanup
-     * lets the NPC AI install a fresh leash target in the gap.
+     * Defers an entity operation when page dismissal happens during store processing.
+     *
+     * <p>Do not check {@link World#isTicking()} again inside the queued task. Some world
+     * implementations run queued work while the tick flag is still set; recursively queueing
+     * from that task can starve cleanup indefinitely (and leave the NPC marked as interacting).
      */
     public static void runWhenSafe(Ref<EntityStore> npcRef, Runnable operation) {
         if (npcRef == null || !npcRef.isValid() || operation == null) return;
         World world = WorldUtil.fromEntityRef(npcRef);
         if (world != null && world.isTicking()) {
-            world.execute(() -> runWhenSafe(npcRef, operation));
+            world.execute(() -> {
+                if (npcRef.isValid()) {
+                    operation.run();
+                }
+            });
             return;
         }
         operation.run();
