@@ -40,7 +40,7 @@ public class SimGraveyardPage extends InteractiveCustomUIPage<String> {
     private static final SimLog LOGGER = SimLog.forClass(SimGraveyardPage.class);
     private static final int ROWS_PER_PAGE = 5;
     private static final DateTimeFormatter DEATH_DATE_FORMAT =
-            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm").withZone(ZoneId.systemDefault());
+            DateTimeFormatter.ofPattern("dd/MM/yy").withZone(ZoneId.systemDefault());
 
     private final Player player;
     private final PlayerRef playerRefComp;
@@ -92,6 +92,9 @@ public class SimGraveyardPage extends InteractiveCustomUIPage<String> {
                     .param("date", data.deathTimestamp > 0L
                             ? Message.raw(DEATH_DATE_FORMAT.format(Instant.ofEpochMilli(data.deathTimestamp)))
                             : Message.translation("ui.graveyard.dateUnknown")));
+            cmd.set(row + " #Cause.TextSpans", data.deathCause != null && !data.deathCause.isBlank()
+                    ? Message.translation("ui.graveyard.cause").param("cause", data.deathCause)
+                    : Message.translation("ui.graveyard.causeUnknown"));
 
             /* Keyed by UUID rather than by list position: reviving reorders the list, and a stale
             index would revive whoever slid into that slot.
@@ -104,6 +107,8 @@ public class SimGraveyardPage extends InteractiveCustomUIPage<String> {
                 .param("current", pageIndex + 1)
                 .param("total", totalPages)
                 .param("count", buried.size()));
+        cmd.set("#BtnPrevPage.Disabled", pageIndex == 0);
+        cmd.set("#BtnNextPage.Disabled", pageIndex >= totalPages - 1);
 
         eventBuilder.addEventBinding(CustomUIEventBindingType.Activating, "#BtnPrevPage",
                 new EventData().append("action", "prev_page"), false);
@@ -125,10 +130,7 @@ public class SimGraveyardPage extends InteractiveCustomUIPage<String> {
         */
         Message detail = profession.insert(Message.raw(" · "))
                 .insert(Message.translation("ui.graveyard.detail").param("children", children));
-        Message cause = data.deathCause != null && !data.deathCause.isBlank()
-                ? Message.translation("ui.graveyard.cause").param("cause", data.deathCause)
-                : Message.translation("ui.graveyard.causeUnknown");
-        return detail.insert(Message.raw(" · ")).insert(cause);
+        return detail;
     }
 
     @Override
