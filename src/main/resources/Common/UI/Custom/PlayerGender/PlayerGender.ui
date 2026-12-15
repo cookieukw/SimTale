@@ -13,46 +13,23 @@ Group {
   SceneBlur {}
 
   Group #GenderPanel {
-    Anchor: (Width: 740, Height: 520);
+    Anchor: (Width: 640, Height: 440);
     LayoutMode: Top;
     Background: $T.@PanelSurface;
-    Padding: (Top: 28, Bottom: 28, Horizontal: 36);
+    Padding: (Top: 30, Bottom: 30, Horizontal: 36);
 
-    Group {
-      Anchor: (Height: 54, Bottom: 4);
-      LayoutMode: CenterMiddle;
-      Group {
-        Anchor: (Width: 42, Height: 42, Right: 12);
-        Background: (TexturePath: "../SimTale/Icons/color/family.png");
-      }
-      Label #Title {
-        Text: %ui.gender.title;
-        Anchor: (Width: 500, Height: 48);
-        Style: (...$T.@TitleStyle, FontSize: 27, TextColor: $T.@TextGold);
-      }
-      Group {
-        Anchor: (Width: 42, Height: 42, Left: 12);
-        Background: (TexturePath: "../SimTale/Icons/color/family.png");
-      }
+    Label #Title {
+      Text: %ui.gender.title;
+      Anchor: (Height: 38, Bottom: 6);
+      Style: (...$T.@TitleStyle, TextColor: $T.@TextGold);
     }
 
     $T.@Separator { @Anchor = (Bottom: 10); }
 
-    Group #IntroCard {
-      Anchor: (Height: 62, Bottom: 18);
-      LayoutMode: Left;
-      Background: $T.@CardSurface;
-      Padding: (Horizontal: 16, Vertical: 10);
-      Group {
-        Anchor: (Width: 38, Height: 38, Right: 12);
-        Background: (TexturePath: "../NPCInteraction/Icons/color/profile/relationship.png");
-      }
-      Label #Subtitle {
-        Text: %ui.gender.subtitle;
-        FlexWeight: 1;
-        Anchor: (Height: 42);
-        Style: (...$T.@BodyStyle, FontSize: 14, Wrap: true);
-      }
+    Label #Subtitle {
+      Text: %ui.gender.subtitle;
+      Anchor: (Height: 50, Bottom: 20);
+      Style: (...$T.@CaptionStyle, FontSize: 15, Wrap: true);
     }
 
     Group #ButtonsRow {
@@ -60,7 +37,7 @@ Group {
       LayoutMode: CenterMiddle;
 
       Button #MaleButton {
-        Anchor: (Width: 300, Height: 210, Right: 18);
+        Anchor: (Width: 265, Height: 180, Right: 20);
         Style: $T.@BtnGenderMale;
 
         Group #MaleContent {
@@ -68,7 +45,7 @@ Group {
           Anchor: (Full: 0);
 
           Group #MaleIcon {
-            Anchor: (Width: 82, Height: 82, Bottom: 12);
+            Anchor: (Width: 64, Height: 64, Bottom: 10);
             Background: $T.@IconGenderMale;
           }
 
@@ -81,7 +58,7 @@ Group {
       }
 
       Button #FemaleButton {
-        Anchor: (Width: 300, Height: 210);
+        Anchor: (Width: 265, Height: 180);
         Style: $T.@BtnGenderFemale;
 
         Group #FemaleContent {
@@ -89,7 +66,7 @@ Group {
           Anchor: (Full: 0);
 
           Group #FemaleIcon {
-            Anchor: (Width: 82, Height: 82, Bottom: 12);
+            Anchor: (Width: 64, Height: 64, Bottom: 10);
             Background: $T.@IconGenderFemale;
           }
 

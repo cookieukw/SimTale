@@ -57,8 +57,8 @@ $Game = "Common.ui";
 @ProgressFill = PatchStyle(TexturePath: "SimTale/Textures/ProgressFillPurple.png", Border: 6);
 
 // Gender Crests (Heraldic Antique Gold)
-@IconGenderMale   = "SimTale/Icons/color/gender-male.png";
-@IconGenderFemale = "SimTale/Icons/color/gender-female.png";
+@IconGenderMale   = (TexturePath: "SimTale/Icons/color/gender-male.png");
+@IconGenderFemale = (TexturePath: "SimTale/Icons/color/gender-female.png");
 
 // Empty state icons
 @IconEmptyChest     = "SimTale/Icons/color/storage-chest.png";
