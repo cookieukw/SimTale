@@ -1,6 +1,6 @@
 # Changelog
 
-## Next release — since 1.5.0
+## [0.5.1]
 
 ### NPCs, appearance and revival
 
@@ -8,8 +8,7 @@
   from rolling a different appearance when those fields are available.
 - Revival now reapplies the stored appearance after the replacement entity receives its structural
   UUID.
-- Non-farmer NPCs found standing on crops are moved to a safe adjacent block without changing the
-  revival's initial height.
+- Crops are treated as passable in SimTale path checks, and NPCs are no longer teleported off them.
 - Hytale population markers are continuously removed from SimTale NPCs, preventing despawns caused
   by the native spawn lifecycle.
 
@@ -29,6 +28,9 @@
   Gold Bars become 10 Gold Coins, and the reverse recipes return the corresponding bar.
 - Updated item models, icons, translations and scales for the current pre-release API, including
   the Piggy Bank interface.
+- The Piggy Bank item opens its interface through secondary use, without relying on a placed-block
+  interaction.
+- Updated the Hytale server compatibility target to version 0.8.2.
 - Updated compatibility with the current pre-release API for NPC components, dismounting, UUID
   lookup and child carrying.
 - Added automated validation for item assets, translations and economy conversions.

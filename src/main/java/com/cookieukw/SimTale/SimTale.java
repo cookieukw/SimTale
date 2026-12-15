@@ -24,7 +24,6 @@ import com.cookieukw.SimTale.vehicles.CalhambequeComponent;
 import com.cookieukw.SimTale.vehicles.CalhambequeManager;
 import com.cookieukw.SimTale.vehicles.CalhambequePhysicsSystem;
 import com.cookieukw.SimTale.logic.SimTaleCheckPregnancyInteraction;
-import com.cookieukw.SimTale.logic.SimTaleOpenPiggyBankInteraction;
 import com.cookieukw.SimTale.logic.SimTaleUseNPCInteraction;
 import com.cookieukw.SimTale.logic.SimTaleItemRegistry;
 import com.cookieukw.SimTale.systems.BabyCareTickSystem;
@@ -365,8 +364,7 @@ public class SimTale extends JavaPlugin {
         this.getCommandRegistry().registerCommand(new SimDebugCommand());
 
         Interaction.getAssetStore().loadAssets(DefaultAssetMap.DEFAULT_PACK_KEY, List.of(
-            new SimTaleUseNPCInteraction(UseNPCInteraction.DEFAULT_ID),
-            new SimTaleOpenPiggyBankInteraction()
+            new SimTaleUseNPCInteraction(UseNPCInteraction.DEFAULT_ID)
         ));
 
         Interaction.CODEC.register(
@@ -374,7 +372,6 @@ public class SimTale extends JavaPlugin {
                 SimTaleCheckPregnancyInteraction.class,
                 SimTaleCheckPregnancyInteraction.CODEC
         );
-
         SimTaleItemRegistry.init();
 
         /*

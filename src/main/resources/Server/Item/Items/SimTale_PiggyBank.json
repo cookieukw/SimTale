@@ -10,6 +10,9 @@
   "Categories": ["Items.Ingredients"],
   "Tags": {"Type": ["Ingredient"]},
   "PlayerAnimationsId": "Item",
+  "Interactions": {
+    "Secondary": "RuneCore_GenericItemUse"
+  },
   "BlockType": {
     "BlockParticleSetId": "Wood",
     "BlockSoundSetId": "Wood",
@@ -39,9 +42,6 @@
       ]
     },
     "VariantRotation": "NESW",
-    "Interactions": {
-      "Use": "SimTale_OpenPiggyBank"
-    },
     "ParticleColor": "#A85E35",
     "TextureComputedColor": "#A85E35"
   },

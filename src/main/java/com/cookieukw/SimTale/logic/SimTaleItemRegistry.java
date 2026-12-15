@@ -48,6 +48,8 @@ public class SimTaleItemRegistry {
     private static final int MAX_ACTIVE_NPCS = 10;
 
     public static void init() {
+        RuneCoreItemManager.register("SimTale_PiggyBank", SimTaleItemRegistry::openPiggyBank);
+
         RuneCoreItemManager.register("SimTaleGuide", (player, playerRef) ->
                 openPage(player, playerRef, (_, _) -> new SimTaleGuidePage(playerRef, player)));
 

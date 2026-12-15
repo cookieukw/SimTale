@@ -1,6 +1,6 @@
 # Changelog
 
-## Próxima versão — desde a 1.5.0
+## [0.5.1]
 
 ### NPCs, aparência e revival
 
@@ -8,8 +8,8 @@
   revival sorteie uma aparência diferente quando esses dados já estão disponíveis.
 - Corrigida a restauração de aparência durante o revival, inclusive quando a nova entidade recebe
   um UUID estrutural diferente.
-- NPCs que ficam presos sobre plantações, sem serem fazendeiros trabalhando, são movidos para um
-  bloco adjacente seguro sem alterar a altura inicial do revival.
+- Plantações são tratadas como passáveis nas verificações de caminho do SimTale, e NPCs não são
+  mais teleportados para fora delas.
 - Marcadores de população do Hytale são removidos continuamente dos NPCs do SimTale, evitando
   desaparecimentos causados pelo ciclo nativo de spawn.
 
@@ -30,6 +30,9 @@
   retornam a barra correspondente.
 - Atualizados modelos, ícones, traduções e escalas de itens para a API atual da pre-release,
   incluindo a interface do Porquinho.
+- O item Porquinho abre sua interface pelo uso secundário, sem depender de uma interação no bloco
+  colocado.
+- Atualizada a compatibilidade do servidor para a versão 0.8.2 do Hytale.
 - Corrigida a compatibilidade com a API pre-release atual para componentes de NPC, desmontagem,
   carregamento de UUID e transporte de crianças.
 - Adicionadas validações automatizadas para assets de itens, traduções e conversões da economia.
