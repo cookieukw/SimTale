@@ -1,30 +1,26 @@
-// Registered baths browser.
-//
-// SimBathDebugPage addresses the rows by composing ids -- "#Row0 #Coords", "#Row2 #BtnTp" and so
-// on -- so the @BathRow template, the five #Row0..#Row4 instances and the inner #Coords, #Status,
-// #BtnTp and #BtnForget ids all have to keep their names.
-
+// Registered bath browser. Row and event ids are consumed by SimBathDebugPage.
 $T = "../SimTaleTheme.ui";
+@RowH = 76;
 
-@RowH   = 76;
-@RowBtnW = 118;
-@RowBtnH = 38;
-
-// One bath entry. Same shape as a bed row: coordinates plus a single status line, no third line
-// of contents like the chest row has.
 @BathRow = Group {
   Anchor: (Height: @RowH, Bottom: 8);
   LayoutMode: Left;
-  Background: $T.@InsetSurface;
-  Padding: (Horizontal: 14, Vertical: 9);
+  Background: $T.@CardSurface;
+  Padding: (Horizontal: 12, Vertical: 8);
 
+  Group {
+    Anchor: (Width: 48, Height: 48, Right: 12);
+    Group {
+      Anchor: (Width: 40, Height: 40);
+      Background: (TexturePath: "../SimTale/Icons/color/bathtub.png");
+    }
+  }
   Group {
     FlexWeight: 1;
     LayoutMode: Top;
-
     Label #Coords {
       Text: "Posição: X: 0, Y: 0, Z: 0";
-      Anchor: (Height: 28, Bottom: 2);
+      Anchor: (Height: 27, Bottom: 2);
       Style: (...$T.@BodyStrong, FontSize: 15);
     }
     Label #Status {
@@ -33,105 +29,107 @@ $T = "../SimTaleTheme.ui";
       Style: (...$T.@BodyStyle, FontSize: 13, TextColor: $T.@AccentLike);
     }
   }
-
   Button #BtnTp {
-    Anchor: (Width: @RowBtnW, Height: @RowBtnH, Top: 10, Right: 8);
+    Anchor: (Width: 132, Height: 42, Right: 8);
     Style: $T.@BtnNeutral;
-    Label { Text: %ui.debugbaths.btnTp; Anchor: (Full: 0); Style: (...$T.@ButtonLabelStyle, FontSize: 13); }
+    LayoutMode: Left;
+    Group { Anchor: (Width: 22, Height: 22, Left: 10, Right: 5); Background: (TexturePath: "../SimTale/Icons/white/teleport.png"); }
+    Label { Text: %ui.debugbaths.btnTp; FlexWeight: 1; Anchor: (Height: 42, Right: 8); Style: (...$T.@ButtonLabelStyle, FontSize: 12); }
   }
-
-  // Drops the tile from the registry without touching the block, same as the chest row's Forget.
   Button #BtnForget {
-    Anchor: (Width: @RowBtnW, Height: @RowBtnH, Top: 10);
+    Anchor: (Width: 132, Height: 42);
     Style: $T.@BtnDestructive;
-    Label { Text: %ui.debugbaths.btnForget; Anchor: (Full: 0); Style: (...$T.@ButtonLabelStyle, FontSize: 13); }
+    LayoutMode: Left;
+    Group { Anchor: (Width: 22, Height: 22, Left: 10, Right: 5); Background: (TexturePath: "../SimTale/Icons/white/unlink.png"); }
+    Label { Text: %ui.debugbaths.btnForget; FlexWeight: 1; Anchor: (Height: 42, Right: 8); Style: (...$T.@ButtonLabelStyle, FontSize: 12); }
   }
 };
 
 Group {
   LayoutMode: MiddleCenter;
-  Background: #0C0806(0.85);
-
+  Background: #0C0806(0.82);
   SceneBlur {}
-
   Group #MainPanel {
-    Anchor: (Width: 640, Height: 700);
+    Anchor: (Width: 740, Height: 680);
     LayoutMode: Top;
     Background: $T.@PanelSurface;
-    Padding: (Horizontal: $T.@GutterOuter, Vertical: 20);
+    Padding: (Horizontal: 20, Vertical: 16);
 
-    Label #Title {
-      Text: %ui.debugbaths.title;
-      Anchor: (Height: 34, Bottom: 4);
-      Style: (...$T.@TitleStyle, FontSize: 24, TextColor: $T.@TextGold);
+    Group {
+      Anchor: (Height: 44, Bottom: 8);
+      LayoutMode: Left;
+      Group { Anchor: (Width: 28, Height: 28, Right: 10); Background: (TexturePath: "../SimTale/Icons/color/bathtub.png"); }
+      Label #Title {
+        Text: %ui.debugbaths.title;
+        FlexWeight: 1;
+        Anchor: (Height: 44);
+        Style: (...$T.@TitleStyle, FontSize: 24, HorizontalAlignment: Start);
+      }
     }
-
-    $T.@Separator { @Anchor = (Bottom: 12); }
+    $T.@Separator { @Anchor = (Bottom: 10); }
 
     Group #EmptyContainer {
       FlexWeight: 1;
       LayoutMode: MiddleCenter;
       Visible: false;
-
       Group {
         LayoutMode: MiddleCenter;
-        Anchor: (Width: 440);
-
+        Anchor: (Width: 480);
         Group #EmptyIcon {
-          Anchor: (Width: 64, Height: 64, Bottom: 16);
-          Background: $T.@IconEmptyBath;
+          Anchor: (Width: 48, Height: 48, Bottom: 12);
+          Background: (TexturePath: "../SimTale/Icons/color/bathtub.png");
         }
-
         Label #EmptyTitle {
           Text: %ui.debugbaths.emptyTitle;
-          Anchor: (Height: 28, Bottom: 6);
-          Style: (...$T.@TitleStyle, FontSize: 20, TextColor: $T.@TextGold, HorizontalAlignment: Center);
+          Anchor: (Height: 30, Bottom: 6);
+          Style: (...$T.@SubtitleStyle, FontSize: 18);
         }
-
         Label #EmptySubtitle {
           Text: %ui.debugbaths.emptySubtitle;
-          Anchor: (Height: 24);
-          Style: (...$T.@CaptionStyle, FontSize: 14, TextColor: $T.@TextMuted, HorizontalAlignment: Center, Wrap: true);
+          Anchor: (Height: 38);
+          Style: (...$T.@CaptionStyle, FontSize: 14, Wrap: true);
         }
       }
     }
-
     Group #ListContainer {
       FlexWeight: 1;
       LayoutMode: Top;
-
       @BathRow #Row0 {}
       @BathRow #Row1 {}
       @BathRow #Row2 {}
       @BathRow #Row3 {}
       @BathRow #Row4 {}
     }
-
     Group {
-      Anchor: (Height: 42, Top: 12, Bottom: 8);
+      Anchor: (Height: 48, Top: 10, Bottom: 8);
       LayoutMode: Left;
-
       Button #BtnPrevPage {
-        Anchor: (Width: 148, Height: 42, Right: 10);
+        Anchor: (Width: 158, Height: 44, Right: 12);
         Style: $T.@BtnTertiary;
-        Label { Text: %ui.debugbaths.btnPrev; Anchor: (Full: 0); Style: (...$T.@ButtonLabelStyle, FontSize: 14); }
+        LayoutMode: Left;
+        Group { Anchor: (Width: 20, Height: 20, Left: 12, Right: 6); Background: (TexturePath: "../SimTale/Icons/white/chevron-left.png"); }
+        Label { Text: %ui.debugbaths.btnPrev; FlexWeight: 1; Anchor: (Height: 44, Right: 8); Style: (...$T.@ButtonLabelStyle, FontSize: 13); }
       }
       Label #PageIndex {
         Text: "Página 1 / 1";
-        Anchor: (Width: 284, Height: 42, Right: 10);
-        Style: (...$T.@BodyStrong, HorizontalAlignment: Center);
+        FlexWeight: 1;
+        Anchor: (Height: 44);
+        Style: (...$T.@BodyStrong, FontSize: 15, HorizontalAlignment: Center);
       }
       Button #BtnNextPage {
-        Anchor: (Width: 148, Height: 42);
+        Anchor: (Width: 158, Height: 44, Left: 12);
         Style: $T.@BtnTertiary;
-        Label { Text: %ui.debugbaths.btnNext; Anchor: (Full: 0); Style: (...$T.@ButtonLabelStyle, FontSize: 14); }
+        LayoutMode: Left;
+        Label { Text: %ui.debugbaths.btnNext; FlexWeight: 1; Anchor: (Height: 44, Left: 8); Style: (...$T.@ButtonLabelStyle, FontSize: 13); }
+        Group { Anchor: (Width: 20, Height: 20, Right: 12); Background: (TexturePath: "../SimTale/Icons/white/chevron-right.png"); }
       }
     }
-
     Button #BtnBack {
-      Anchor: (Height: 42);
-      Style: $T.@BtnNeutral;
-      Label { Text: %ui.debugbaths.btnBack; Anchor: (Full: 0); Style: (...$T.@ButtonLabelStyle, FontSize: 14); }
+      Anchor: (Height: 50);
+        Style: $T.@BtnNeutral;
+      LayoutMode: Left;
+      Group { Anchor: (Width: 20, Height: 20, Left: 12, Right: 8); Background: (TexturePath: "../SimTale/Icons/white/back.png"); }
+      Label { Text: %ui.debugbaths.btnBack; FlexWeight: 1; Anchor: (Height: 42, Right: 16); Style: (...$T.@ButtonLabelStyle, FontSize: 14); }
     }
   }
 }
