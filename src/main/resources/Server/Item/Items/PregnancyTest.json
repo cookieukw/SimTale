@@ -1,7 +1,7 @@
 {
   "TranslationProperties": {
-    "Name": "item.pregnancy_test.name",
-    "Description": "item.pregnancy_test.description"
+    "Name": "server.items.PregnancyTest.name",
+    "Description": "server.items.PregnancyTest.description"
   },
   "Icon": "Icons/Items/PregnancyTest.png",
   "Model": "Resources/PregnancyTest/PregnancyTest.blockymodel",

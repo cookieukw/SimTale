@@ -1,7 +1,7 @@
 {
   "TranslationProperties": {
-    "Name": "item.quartermasters_glass.name",
-    "Description": "item.quartermasters_glass.description"
+    "Name": "server.items.QuartermastersGlass.name",
+    "Description": "server.items.QuartermastersGlass.description"
   },
   "Icon": "Icons/Items/QuartermastersGlass.png",
   "Model": "Resources/QuartermastersGlass/QuartermastersGlass.blockymodel",

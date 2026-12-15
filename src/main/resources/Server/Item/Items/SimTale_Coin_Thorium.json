@@ -1,7 +1,7 @@
 {
   "TranslationProperties": {
-    "Name": "item.simtale_coin_thorium.name",
-    "Description": "item.simtale_coin_thorium.description"
+    "Name": "server.items.SimTale_Coin_Thorium.name",
+    "Description": "server.items.SimTale_Coin_Thorium.description"
   },
   "Model": "Resources/SimTale_Coin/SimTale_Coin.blockymodel",
   "Texture": "Resources/SimTale_Coin/SimTale_Coin_Thorium_texture.png",

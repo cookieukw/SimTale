@@ -1,7 +1,7 @@
 {
   "TranslationProperties": {
-    "Name": "item.house_blueprint.name",
-    "Description": "item.house_blueprint.description"
+    "Name": "server.items.HouseBlueprint.name",
+    "Description": "server.items.HouseBlueprint.description"
   },
   "Icon": "Icons/Items/HouseBlueprint.png",
   "Model": "Resources/HouseBlueprint/HouseBlueprint.blockymodel",

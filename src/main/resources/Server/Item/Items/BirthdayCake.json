@@ -1,7 +1,7 @@
 {
   "TranslationProperties": {
-    "Name": "item.birthday_cake.name",
-    "Description": "item.birthday_cake.description"
+    "Name": "server.items.BirthdayCake.name",
+    "Description": "server.items.BirthdayCake.description"
   },
   "Icon": "Icons/Items/BirthdayCake.png",
   "Model": "Resources/BirthdayCake/BirthdayCake.blockymodel",

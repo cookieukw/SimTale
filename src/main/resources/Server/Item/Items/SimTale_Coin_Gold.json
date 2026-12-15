@@ -1,7 +1,7 @@
 {
   "TranslationProperties": {
-    "Name": "item.simtale_coin_gold.name",
-    "Description": "item.simtale_coin_gold.description"
+    "Name": "server.items.SimTale_Coin_Gold.name",
+    "Description": "server.items.SimTale_Coin_Gold.description"
   },
   "Icon": "Icons/Items/SimTale_Coin_Gold.png",
   "Model": "Resources/SimTale_Coin/SimTale_Coin.blockymodel",
