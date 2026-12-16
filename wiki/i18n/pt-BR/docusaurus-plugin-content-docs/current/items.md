@@ -17,7 +17,7 @@ SimTale adiciona um conjunto de ferramentas craftáveis. Elas existem para que a
 | <img src="/img/QuartermastersGlass.png" width="24" align="absmiddle"/> Lupa do Intendente (Quartermaster's Glass) | qualquer coisa | Lista todos os baús da vila e o que há dentro deles. (Enhance... Enhance... Enhance) |
 | <img src="/img/InspectorsJournal.png" width="24" align="absmiddle"/> Diário do Inspetor (Inspector's Journal) | um morador | Mostra suas necessidades, humor, trabalho e o que está fazendo agora |
 | <img src="/img/ImmigrationContract.png" width="32" align="absmiddle"/> Contrato de Imigração (Immigration Contract) | qualquer coisa | Convida um novo residente para se estabelecer na vila |
-| <img src="/img/TownBell.png" width="32" align="absmiddle"/> Sino da Cidade (Town Bell) | qualquer coisa | Toca o sino da cidade, alertando os moradores próximos |
+| <img src="/img/TownBell.png" width="32" align="absmiddle"/> Sino da Cidade (Town Bell) | qualquer coisa | Toca o toque de recolher (3 usos) e manda os moradores em até 50 blocos para casa dormir |
 | <img src="/img/WeddingRing.png" width="32" align="absmiddle"/> Aliança de Casamento (Wedding Ring) | um morador | Pede em casamento (requer 80 Romance, 70 Amizade) |
 | <img src="/img/Baby.png" width="32" align="absmiddle"/> Bebê (Baby) | nada | Um bebê carregado no inventário que eventualmente nascerá como um NPC criança |
 | <img src="/img/BirthdayCake.png" width="32" align="absmiddle"/> Bolo de Aniversário (Birthday Cake) | um morador próximo | Comemora com o morador, enche fome e diversão, aumenta afinidade e coloca o humor em EXCITED |
@@ -26,6 +26,11 @@ SimTale adiciona um conjunto de ferramentas craftáveis. Elas existem para que a
 ## Banheira SimTale
 
 Faça a banheira na **Bancada de Mobília** (Furniture Bench), na categoria `Furniture_Misc`: **8 Tábuas de Madeira Macia, 4 Barras de Cobre e 2 Barras de Ferro**. Coloque-a no mundo; NPCs com pouca Higiene podem procurá-la e sentar nela para tomar banho. O bloco também oferece interação de assento para jogadores.
+
+## Sino da Cidade (Town Bell)
+
+O sino de mão chama os moradores que estão a até 50 blocos para casa e manda que durmam imediatamente.
+Um sino recém-criado tem **3 usos**. O chat avisa quantos restam a cada toque; no terceiro, ele quebra.
 
 ## Aliança de Casamento (Wedding Ring)
 
@@ -138,14 +143,14 @@ As ferramentas e os itens com receita podem ser craftados em suas respectivas ba
 | **Livro do Estalajadeiro** | Inventário (Fieldcraft) | 1x <img src="/img/Deco_Scrap_Book_Pile_Small.png" width="24" align="absmiddle"/> Pilha de Livros Pequena (Small Book Pile), 1x <img src="/img/Wood_Softwood_Planks.png" width="24" align="absmiddle"/> Tábuas de Madeira Macia (Softwood Planks), 1x <img src="/img/Ingredient_Leather_Light.png" width="24" align="absmiddle"/> Couro Leve (Light Leather) |
 | **Lupa do Intendente** | <img src="/img/Bench_WorkBench.png" width="24" align="absmiddle"/> Bancada de Trabalho (Workbench) | 1x <img src="/img/Rock_Crystal_White.png" width="24" align="absmiddle"/> Cristal Branco (White Crystal), 1x <img src="/img/Ingredient_Copper_Bar.png" width="24" align="absmiddle"/> Barra de Cobre (Copper Bar) |
 | **Diário do Inspetor** | Inventário (Fieldcraft) | 1x <img src="/img/Deco_Scrap_Book_Pile_Small.png" width="24" align="absmiddle"/> Pilha de Livros Pequena (Small Book Pile), 1x <img src="/img/Deco_Inkwell.png" width="24" align="absmiddle"/> Tinteiro (Inkwell) |
-| **Contrato de Imigração** | Inventário (Fieldcraft) | 1x <img src="/img/Deco_Scroll.png" width="24" align="absmiddle"/> Pergaminho (Scroll), 1x <img src="/img/Deco_Inkwell.png" width="24" align="absmiddle"/> Tinteiro (Inkwell), 1x <img src="/img/Ingredient_Leather_Light.png" width="24" align="absmiddle"/> Couro Leve (Light Leather) |
-| **Sino da Cidade** | <img src="/img/Bench_WorkBench.png" width="24" align="absmiddle"/> Bancada de Trabalho (Workbench) | 3x Barra de Ouro (Gold Bar), 2x <img src="/img/Wood_Softwood_Planks.png" width="24" align="absmiddle"/> Tábuas de Madeira Macia (Softwood Planks) |
+| **Contrato de Imigração** | Inventário (Fieldcraft) | 1x <img src="/img/Deco_Scroll.png" width="24" align="absmiddle"/> Pergaminho Antigo (Old Scroll), 1x <img src="/img/Deco_Inkwell.png" width="24" align="absmiddle"/> Tinteiro (Inkwell), 1x <img src="/img/Ingredient_Leather_Light.png" width="24" align="absmiddle"/> Couro Leve (Light Leather) |
+| **Sino da Cidade** | <img src="/img/Bench_WorkBench.png" width="24" align="absmiddle"/> Bancada de Trabalho (Workbench) | 3x <img src="/img/Ingredient_Bar_Gold.png" width="24" align="absmiddle"/> Barras de Ouro (Gold Bar), 2x <img src="/img/Wood_Softwood_Planks.png" width="24" align="absmiddle"/> Tábuas de Madeira Macia (Softwood Planks) |
 | **100 Moedas de Cobre** | <img src="/img/Bench_WorkBench.png" width="24" align="absmiddle"/> Bancada de Trabalho | 1x <img src="/img/Ingredient_Copper_Bar.png" width="24" align="absmiddle"/> Barra de Cobre |
 | **100 Moedas de Tório** | <img src="/img/Bench_WorkBench.png" width="24" align="absmiddle"/> Bancada de Trabalho | 1x <img src="/img/Ingredient_Bar_Thorium.png" width="24" align="absmiddle"/> Barra de Tório |
 | **10 Moedas de Ouro** | <img src="/img/Bench_WorkBench.png" width="24" align="absmiddle"/> Bancada de Trabalho | 1x <img src="/img/Ingredient_Bar_Gold.png" width="24" align="absmiddle"/> Barra de Ouro |
 | **1 Moeda de Tório** | <img src="/img/Bench_WorkBench.png" width="24" align="absmiddle"/> Bancada de Trabalho | 100x <img src="/img/SimTale_Coin_Copper.png" width="24" align="absmiddle"/> Moedas de Cobre |
 | **1 Moeda de Ouro** | <img src="/img/Bench_WorkBench.png" width="24" align="absmiddle"/> Bancada de Trabalho | 100x <img src="/img/SimTale_Coin_Thorium.png" width="24" align="absmiddle"/> Moedas de Tório |
-| **Porquinho** | <img src="/img/Bench_WorkBench.png" width="24" align="absmiddle"/> Bancada de Trabalho | 4x <img src="/img/Wood_Softwood_Planks.png" width="24" align="absmiddle"/> Tábuas de Madeira Macia, 2x <img src="/img/Ingredient_Bar_Copper.png" width="24" align="absmiddle"/> Barras de Cobre, 1.000x <img src="/img/SimTale_Coin_Gold.png" width="24" align="absmiddle"/> Moedas de Ouro, 25x <img src="/img/Ingredient_Bar_Gold.png" width="24" align="absmiddle"/> Barras de Ouro |
+| **Porquinho** | <img src="/img/Bench_WorkBench.png" width="24" align="absmiddle"/> Bancada de Trabalho | 4x <img src="/img/Wood_Softwood_Planks.png" width="24" align="absmiddle"/> Tábuas de Madeira Macia, 2x <img src="/img/Ingredient_Copper_Bar.png" width="24" align="absmiddle"/> Barras de Cobre, 1.000x <img src="/img/SimTale_Coin_Gold.png" width="24" align="absmiddle"/> Moedas de Ouro, 25x <img src="/img/Ingredient_Bar_Gold.png" width="24" align="absmiddle"/> Barras de Ouro |
 | **Bolo de Aniversário** | Bancada de Culinária (Cookingbench) | 1x <img src="/img/Food_Pie_Apple.png" width="24" align="absmiddle"/> Torta de Maçã, 1x <img src="/img/Build_Lightsource_Orange.png" width="24" align="absmiddle"/> Fonte de Luz / Vela Laranja |
 
 ### Ícones dos Itens

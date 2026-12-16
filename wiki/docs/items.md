@@ -17,7 +17,7 @@ SimTale adds a set of craftable tools. They exist so the village can be understo
 | <img src="/img/QuartermastersGlass.png" width="32" align="absmiddle"/> Quartermaster's Glass | anything | Lists every village chest and what is inside. (Enhance... Enhance... Enhance) |
 | <img src="/img/InspectorsJournal.png" width="32" align="absmiddle"/> Inspector's Journal | a villager | Her needs, mood, job and what she is doing right now |
 | <img src="/img/ImmigrationContract.png" width="32" align="absmiddle"/> Immigration Contract | anything | Invites a new resident to settle in the village |
-| <img src="/img/TownBell.png" width="32" align="absmiddle"/> Town Bell | anything | Rings the town curfew bell (10 uses), calling all villagers within 50 blocks to head home and sleep immediately |
+| <img src="/img/TownBell.png" width="32" align="absmiddle"/> Town Bell | anything | Rings the town curfew bell (3 uses), calling villagers within 50 blocks to head home and sleep immediately |
 | <img src="/img/WeddingRing.png" width="32" align="absmiddle"/> Wedding Ring | a villager | Proposes marriage (requires 80 Romance, 70 Friendship) |
 | <img src="/img/Baby.png" width="32" align="absmiddle"/> Baby | nothing | A carried infant that will eventually spawn as a child NPC |
 | <img src="/img/BirthdayCake.png" width="32" align="absmiddle"/> Birthday Cake | a nearby villager | Celebrates with a villager, maximizing happiness (Mood EXCITED), filling hunger, and boosting affinity |
@@ -34,7 +34,7 @@ Craft the bathtub at a **Furniture Bench** in the `Furniture_Misc` category: **8
 </div>
 
 The Town Bell is a handheld brass bell used as a village curfew signal. Ringing it plays an authentic town bell chime in 3D audio and instructs all non-reaper villagers within a 50-block radius to drop their activities and head home to sleep immediately.
-- **Durability:** Has 10 charges/uses (`simtale_uses_left`). Each ring displays the remaining charges in chat and consumes one charge; when depleted, it breaks.
+- **Uses:** A newly crafted bell has 3 uses. Each ring displays the remaining uses in chat; it breaks after the third ring.
 - **Crafted at:** Workbench.
 
 ## Wedding Ring
@@ -150,8 +150,8 @@ Craftable tools and items use their respective workstations. The Baby is generat
 | **Innkeeper's Ledger** | Inventory (Fieldcraft) | 1x <img src="/img/Deco_Scrap_Book_Pile_Small.png" width="24" align="absmiddle"/> Small Book Pile, 1x <img src="/img/Wood_Softwood_Planks.png" width="24" align="absmiddle"/> Softwood Planks, 1x <img src="/img/Ingredient_Leather_Light.png" width="24" align="absmiddle"/> Light Leather |
 | **Quartermaster's Glass** | <img src="/img/Bench_WorkBench.png" width="24" align="absmiddle"/> Workbench | 1x <img src="/img/Rock_Crystal_White.png" width="24" align="absmiddle"/> White Crystal, 1x <img src="/img/Ingredient_Copper_Bar.png" width="24" align="absmiddle"/> Copper Bar |
 | **Inspector's Journal** | Inventory (Fieldcraft) | 1x <img src="/img/Deco_Scrap_Book_Pile_Small.png" width="24" align="absmiddle"/> Small Book Pile, 1x <img src="/img/Deco_Inkwell.png" width="24" align="absmiddle"/> Inkwell |
-| **Immigration Contract** | Inventory (Fieldcraft) | 1x <img src="/img/Deco_Scroll.png" width="24" align="absmiddle"/> Scroll, 1x <img src="/img/Deco_Inkwell.png" width="24" align="absmiddle"/> Inkwell, 1x <img src="/img/Ingredient_Leather_Light.png" width="24" align="absmiddle"/> Light Leather |
-| **Town Bell** | <img src="/img/Bench_WorkBench.png" width="24" align="absmiddle"/> Workbench | 3x Gold Bar, 2x <img src="/img/Wood_Softwood_Planks.png" width="24" align="absmiddle"/> Softwood Planks |
+| **Immigration Contract** | Inventory (Fieldcraft) | 1x <img src="/img/Deco_Scroll.png" width="24" align="absmiddle"/> Old Scroll, 1x <img src="/img/Deco_Inkwell.png" width="24" align="absmiddle"/> Inkwell, 1x <img src="/img/Ingredient_Leather_Light.png" width="24" align="absmiddle"/> Light Leather |
+| **Town Bell** | <img src="/img/Bench_WorkBench.png" width="24" align="absmiddle"/> Workbench | 3x <img src="/img/Ingredient_Bar_Gold.png" width="24" align="absmiddle"/> Gold Bar, 2x <img src="/img/Wood_Softwood_Planks.png" width="24" align="absmiddle"/> Softwood Planks |
 | **100 Copper Coins** | <img src="/img/Bench_WorkBench.png" width="24" align="absmiddle"/> Workbench | 1x <img src="/img/Ingredient_Copper_Bar.png" width="24" align="absmiddle"/> Copper Bar |
 | **100 Thorium Coins** | <img src="/img/Bench_WorkBench.png" width="24" align="absmiddle"/> Workbench | 1x <img src="/img/Ingredient_Bar_Thorium.png" width="24" align="absmiddle"/> Thorium Bar |
 | **10 Gold Coins** | <img src="/img/Bench_WorkBench.png" width="24" align="absmiddle"/> Workbench | 1x <img src="/img/Ingredient_Bar_Gold.png" width="24" align="absmiddle"/> Gold Bar |

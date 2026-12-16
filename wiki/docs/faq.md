@@ -27,8 +27,10 @@ is small enough that collisions between NPCs are common.
 
 ### Why is everything so slow?
 
-By design. An NPC takes around four in-game hours to start looking for food and thirteen to hit
-rock bottom. The mod is built to run in the background while you play, not to be supervised.
+Starting with full Hunger, an NPC looks for food while idle after about 4.2 in-game hours. At 25
+Hunger (about 10.4 hours), she interrupts her current task to eat. At 5 Hunger (about 13.2 hours),
+she stops working, becomes sad, and cries. Hunger does not kill her; see [Needs](./npcs/needs) for
+the thresholds and food rules.
 
 ### Do guards ever sleep?
 

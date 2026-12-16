@@ -58,3 +58,17 @@ table th {
   transform: scale(1.35);
   filter: drop-shadow(0 0 6px rgba(74, 126, 199, 0.8));
 }
+
+/* Small SimTale UI glyphs support labels in player guides; the adjacent text
+   remains the source of meaning for screen readers and both color themes. */
+.wiki-ui-icon {
+  width: 1.2rem;
+  height: 1.2rem;
+  margin-right: 0.35rem;
+  object-fit: contain;
+  vertical-align: -0.25rem;
+}
+
+[data-theme='light'] .wiki-ui-icon {
+  filter: brightness(0.62) saturate(0.9);
+}

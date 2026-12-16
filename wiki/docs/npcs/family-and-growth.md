@@ -5,7 +5,7 @@ title: Family and growth
 
 # Family and growth
 
-## Pregnancy
+## <img className="wiki-ui-icon" src="/img/ui-icons/pregnancy.svg" alt="" aria-hidden="true" /> Pregnancy
 
 A married NPC can become pregnant. Pregnancy runs through three trimesters, and movement speed drops
 gradually as it advances.
@@ -40,7 +40,7 @@ baby around, and can hand it to the other parent.
 
 ![Baby Item](/img/Baby.png)
 
-## Growth stages
+## <img className="wiki-ui-icon" src="/img/ui-icons/children.svg" alt="" aria-hidden="true" /> Growth stages
 
 | Stage | Notes |
 |---|---|
@@ -52,7 +52,7 @@ baby around, and can hand it to the other parent.
 
 Children grow over time on their own, with their model scaling up smoothly across stages.
 
-## Family Bonds & Co-Sleeping
+## <img className="wiki-ui-icon" src="/img/ui-icons/family.svg" alt="" aria-hidden="true" /> Family bonds and co-sleeping
 
 Through the `FamilyBonds` system, NPCs retain hereditary connections with their biological parents and siblings:
 
@@ -61,7 +61,7 @@ Through the `FamilyBonds` system, NPCs retain hereditary connections with their 
 - **Parental Recognition**: Interacting with your child opens an interface customized for filial bonds, displaying their life stage and parental relationship title.
 - **What they call you**: A child addresses their mother as "mom" (or the warmer "mommy") and their father as "dad" (or "daddy"), picked fresh from how well the two of you are getting along right now — not decided once and locked in. Let the bond sour badly enough and the title disappears too: the child just uses your name instead. (So far this shows up in a couple of young child dialogue lines.)
 
-## Work Eligibility & Hobbies
+## <img className="wiki-ui-icon" src="/img/ui-icons/profession.svg" alt="" aria-hidden="true" /> Work eligibility and hobbies
 
 SimTale implements child protection rules:
 - **Formal Job Immunity**: `BABY`, `TODDLER`, and `CHILD` stages cannot be assigned adult jobs. Trying to assign a profession with a tool will prompt a gentle refusal ("I'm just a kid!").
@@ -76,10 +76,9 @@ offline simulation so time away from the server still counts. You can pick up an
 
 ## Death
 
-When an NPC dies, the SimTale death flow takes over: the body stays, and starts bleeding visually. The Grim Reaper appears on its
-own, walks to it, performs the soul-collection ritual, leaves a gravestone and removes the record
-cleanly. Interacting with the Reaper mid-ritual while holding an <img src="/img/Ingredient_Voidheart.png" width="20" style={{verticalAlign: "middle"}} /> `Ingredient_Voidheart` cancels the
-collection and revives the NPC.
+When an NPC dies, the body remains and begins to bleed. The Grim Reaper arrives, performs the
+soul-collection ritual, leaves a gravestone and archives the NPC's record in the graveyard. During
+the ritual, give the Reaper an <img src="/img/Ingredient_Voidheart.png" width="20" style={{verticalAlign: "middle"}} /> `Ingredient_Voidheart` to stop the collection and revive the NPC.
 
 ![NPC bleeding after death](/img/npc_bleeding.png)
 
@@ -87,7 +86,9 @@ collection and revives the NPC.
 
 ![Grim Reaper Ceremony](/img/reaper_ceremony.png)
 
-:::note Nothing kills an NPC yet
-Hunger deliberately does not kill. Starving NPCs simply cry and stop working. Aging and disease are not implemented yet.
-The death flow is currently only reachable by administrative testing commands, which exists so the Reaper can be tested without waiting for a cause of death that does not exist.
+:::note What can kill an NPC
+Hunger does not kill; a starving NPC cries and stops working. By default, NPCs are protected from
+damage. If `hostileMobsCanAttackNpcs` is enabled, hostile mobs can kill them outside a village's safe
+zone. Aging and disease do not cause death. Administrators can use `/simtale forcekill` to test the
+Reaper and graveyard.
 :::

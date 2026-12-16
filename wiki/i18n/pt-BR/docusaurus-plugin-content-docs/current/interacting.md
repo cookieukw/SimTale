@@ -34,16 +34,19 @@ Ao abrir o painel de interação, a câmera ajusta dinamicamente a distância, e
 
 | Botão | O que ele faz |
 |---|---|
-| **Conversar (Chat)** | Bate-papo. Dá um pequeno aumento na Amizade (+5) e Afinidade (+5 a +10). Se a IA Gerativa estiver ativada, o NPC escreverá ativamente uma resposta. |
-| **Contar piada (Joke)** | Dá certo ou fracassa dependendo do senso de humor dela. Falha totalmente se forem inimigos. Anima parceiros tristes/irritados. NPCs com o traço `ENGRAÇADO` (`FUNNY`) dão um aumento massivo de +15 na afinidade. |
-| **Flertar (Flirt)** | Exige uma boa base de relacionamento (desabilitado para crianças). Diferente de certo jogo simulador de vida, você não pode simplesmente floodar a interação de flerte 50 vezes seguidas até eles casarem com você. Falha garantida e queda de relacionamento se forem inimigos, estranhos ou se o NPC estiver irritado. Quando bem-sucedido, o NPC cora com expressão alegre, sopra um beijo e solta partículas de corações (`Hearts`) sobre a cabeça! |
-| **Dar presente (Gift)** | Entrega o que você estiver segurando. (Veja abaixo a lógica de presentes) |
-| **Insultar (Insult)** | Custa até -30 de confiança e afinidade, e ela se lembrará disso. (Clementine vai se lembrar disso). NPCs muito ofendidos ou agressivos revidarão te empurrando fisicamente para trás com animação de soco e repulsão (*knockback*) real! |
-| **Dar bronca (Scold)** | Específico para os seus filhos. As reações variam conforme a idade: Adolescentes ficam com raiva, Adultos ficam entediados, e Bebês/Crianças pequenas ficam tristes. Dar bronca repetidamente reduz a confiança e afinidade. |
-| **Carregar no Colo/Costas (Carry)** | Permite carregar bebês, crianças pequenas ou crianças no colo/costas. Solte agachando e clicando com botão direito em um bloco ou digitando `/simtale putdown`. |
-| **Atribuir trabalho (Assign job)** | Define o trabalho dela com base na ferramenta que você está segurando. Protegido: crianças pequenas recusam trabalho. |
+| <img className="wiki-ui-icon" src="/img/ui-icons/chat.svg" alt="" aria-hidden="true" /> **Conversar (Chat)** | Aumenta a Amizade em 5 e a Afinidade em 5–10. Com a IA generativa ativada, o NPC escreve uma resposta. |
+| <img className="wiki-ui-icon" src="/img/ui-icons/joke.svg" alt="" aria-hidden="true" /> **Contar piada (Joke)** | A reação depende do senso de humor. Inimigos não aceitam piadas; uma piada bem recebida pode animar um NPC triste ou irritado. O traço `ENGRAÇADO` (`FUNNY`) concede +15 de Afinidade. |
+| <img className="wiki-ui-icon" src="/img/ui-icons/flirt-heart.svg" alt="" aria-hidden="true" /> **Flertar (Flirt)** | Exige uma relação positiva e não está disponível para crianças. Estranhos, inimigos e NPCs irritados rejeitam a paquera, e a relação piora. Se der certo, o NPC pode corar, mandar um beijo e soltar partículas de coração. |
+| <img className="wiki-ui-icon" src="/img/ui-icons/gift.svg" alt="" aria-hidden="true" /> **Dar presente (Gift)** | Entrega o item que você está segurando. Veja [Presentes](#presentes) para saber como cada NPC reage. |
+| <img className="wiki-ui-icon" src="/img/ui-icons/insult.svg" alt="" aria-hidden="true" /> **Insultar (Insult)** | Pode reduzir Confiança e Afinidade em até 30 pontos. O NPC se lembra do insulto; moradores muito ofendidos ou agressivos podem empurrar você. |
+| **Dar bronca (Scold)** | Só funciona com seus filhos. Adolescentes ficam com raiva, adultos ficam entediados, e bebês e crianças pequenas ficam tristes. Repetir a bronca reduz Confiança e Afinidade. |
+| **Carregar (Carry)** | Permite carregar bebês, crianças pequenas e crianças no colo ou nas costas. Para soltá-las, agache e clique com o botão direito em um bloco ou use `/simtale putdown`. |
+| <img className="wiki-ui-icon" src="/img/ui-icons/profession.svg" alt="" aria-hidden="true" /> **Atribuir trabalho (Assign job)** | Atribui um emprego conforme a ferramenta que você está segurando, como uma enxada para fazendeiro. Crianças pequenas recusam trabalhos de adulto. |
+| <img className="wiki-ui-icon" src="/img/ui-icons/follow.svg" alt="" aria-hidden="true" /> **Seguir / Parar de seguir** | Faz o NPC acompanhar você ou encerra o acompanhamento. Ele anda usando o pathfinding normal e para a cerca de 2,5 blocos. Fome e sono podem interromper a ação, que recomeça depois. O NPC sobe escadas e pequenos desníveis, mas não teleporta para telhados ou muros altos. Guardas sempre oferecem essa ação. |
 | **Ver gravidez (View pregnancy)** | Abre o painel de gestação |
 | **Inventário (Inventory)** | Abre o inventário dela |
+
+Também dá para chamar o NPC mais próximo com `/simtale follow`. Use `/simtale follow stop` para parar todos os NPCs que estiverem seguindo você.
 
 ### Cumprimentos de Proximidade & Bate-papo Ambiente
 - **Cumprimento ao se Aproximar**: Ao chegar perto de um NPC ($\le 4.5m$), ele se vira para você, sorri, acena com a mão e envia uma saudação no chat conforme o nível de relacionamento (Cônjuge/Amor, Amigo, Estranho ou Inimigo). Conta com proteção anti-spam por jogador (janela de 15s) para que entrar em uma praça cheia de moradores não dispare múltiplos diálogos simultâneos. Totalmente configurável via `/simtale proximity` e `simtale-config.json` (incluindo a opção de desativar as mensagens no chat mantendo os acenos amigáveis).

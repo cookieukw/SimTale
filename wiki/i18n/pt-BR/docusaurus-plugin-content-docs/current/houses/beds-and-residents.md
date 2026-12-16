@@ -5,7 +5,7 @@ title: Camas e moradores
 
 # Camas e moradores
 
-## Reivindicando
+## <img className="wiki-ui-icon" src="/img/ui-icons/bed.svg" alt="" aria-hidden="true" /> Reivindicar uma cama
 
 Um NPC sem cama procura uma cama vazia por perto. Quando encontra uma, ele vai até lá, reivindica a cama, e
 a partir de então aquela casa passa a ser o seu lar.
@@ -32,28 +32,25 @@ A tela também mostra a contagem total, assim o aviso "nenhuma cama registrada" 
 
 ## Quebrando uma cama
 
-Quebrar a cama de um NPC que está dormindo faz com que ele acorde perfeitamente e libere a casa. Ela passará a procurar
-outra cama.
+Quebrar a cama de um NPC que está dormindo o acorda e libera a casa. Depois, ele procura outra cama.
 
-## Cronograma de sono
+## <img className="wiki-ui-icon" src="/img/ui-icons/sleep.svg" alt="" aria-hidden="true" /> Horários de sono
 
 | Quem | Dorme |
 |---|---|
-| Todo o resto da vila | à noite, a noite toda |
+| Demais moradores | à noite, até amanhecer |
 | Guardas | durante o dia |
 
-Um NPC com a energia no máximo ainda vai para a cama ao anoitecer — quem manda é o relógio, não o cansaço. Ela
-fica dormindo até de manhã, para não pular da cama no exato momento em que a energia chegar em 100%.
+Mesmo com a energia cheia, o NPC vai para a cama quando anoitece. Ele dorme até de manhã; não levanta assim que a barra enche.
 
 A exaustão ainda é um gatilho separado: um NPC que fica sem energia durante o dia tira um cochilo
 e acorda quando estiver descansado.
 
 ### Hostis e abrigo
 
-Um morador comum não monta na cama enquanto um alarme de hostis está ativo. Em vez disso, ele
+Um morador comum não vai para a cama enquanto um alarme de hostis está ativo. Em vez disso, ele
 caminha para o lado interno registrado da própria casa e espera ali sem dormir. Se o bicho se
-aproximar o suficiente para persegui-lo, ele sai da casa e corre para o guarda disponível mais
-próximo. Assim, o morador não fica trancado dentro de casa com o monstro.
+aproximar o bastante para persegui-lo, ele sai de casa e corre para o guarda disponível mais próximo.
 
 ![Uma NPC adulta dormindo](/img/npc_sleeping.png)
 

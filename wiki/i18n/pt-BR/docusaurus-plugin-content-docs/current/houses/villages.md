@@ -5,31 +5,27 @@ title: Vilas
 
 # Vilas
 
-Construa casas próximas umas das outras e elas se tornarão uma vila. Você não precisa posicionar nenhum item para que isso aconteça,
-e não há nenhum marcador ou item que possa ser perdido.
+Casas próximas formam uma vila. Não é preciso colocar nenhum bloco especial.
 
 ## Como se forma
 
-Duas casas pertencem à mesma vila quando suas camas estão a até **64 blocos** de distância uma da outra,
-e isso gera uma corrente: se a casa A está perto da B, e a B está perto da C, todas as três formam uma vila, mesmo que A e C estejam
-muito distantes entre si.
+Duas casas fazem parte da mesma vila quando suas camas ficam a até **64 blocos** uma da outra. Essa
+ligação pode continuar em cadeia: se A está perto de B, e B está perto de C, as três formam uma vila,
+mesmo que A e C fiquem longe entre si.
 
-Portanto, uma vila cresce à medida que você constrói — expandindo-se a partir do que já existe. Uma longa rua de casas
-com 30 blocos de distância entre elas formará uma única vila, por maior que a rua fique.
+Assim, uma rua de casas separadas por 30 blocos continua sendo uma única vila, por mais que cresça.
 
 O centro fica no meio das camas, e a vila se estende dali até a casa mais distante
 acrescida de uma margem de 24 blocos.
 
-Uma cama válida colocada a até 64 blocos de uma vila existente registra uma **casa sem dono**
-imediatamente, então ela já aparece no mapa antes de um NPC se mudar. A primeira casa válida de um
-mundo também pode iniciar uma vila sozinha. Cômodos longe de qualquer vila ainda esperam um NPC
-reivindicar a cama.
+Uma cama válida colocada a até 64 blocos de uma vila existente registra uma **casa sem morador**. Ela
+aparece no mapa antes de alguém se mudar. A primeira casa válida do mundo também pode iniciar uma
+vila; casas distantes aguardam um NPC reivindicar a cama.
 
-Casas registradas e vazias também são atribuídas ao entrar no mundo: o mod primeiro corrige a lista
-de donos de qualquer casa que já tenha um NPC dormindo nela e depois muda o adulto sem-teto mais
-próximo para uma casa realmente vazia. Não é mais preciso esperar o loop ocioso de reivindicar cama.
+Ao entrar no mundo, o mod corrige a lista de moradores das casas que já têm alguém dormindo e depois
+encaminha o adulto sem casa mais próximo para uma casa registrada e vazia.
 
-## Baús da vila
+## <img className="wiki-ui-icon" src="/img/ui-icons/storage-chest.svg" alt="" aria-hidden="true" /> Baús da vila
 
 Um baú colocado dentro da vila e fora de todas as casas é um **baú global**. Ninguém é dono dele e
 qualquer morador pode pegar comida nele — inclusive NPCs que não têm casa. Se você colocar o baú
@@ -39,7 +35,7 @@ Os moradores também usam o baú global para o excedente. Eles preferem o baú d
 vezes escolhem o da vila mesmo quando ainda há espaço em casa, o que mantém o estoque comunitário
 em movimento.
 
-## Zona segura
+## <img className="wiki-ui-icon" src="/img/ui-icons/location.svg" alt="" aria-hidden="true" /> Zona segura
 
 A fronteira da vila também é uma **zona segura**. Enquanto um NPC do SimTale estiver dentro dela,
 todo dano é cancelado — mobs hostis, queda, fogo e ataques de jogador. `/simtale forcekill` continua
@@ -72,29 +68,27 @@ Uma casa conta como ocupada se tiver donos **ou** se a cama de algum NPC estiver
 do dono só aparece quando o NPC está carregado; um dono ausente ainda deixa o marcador verde em vez
 de azul.
 
-## Ela desaparece se você a destruir
+## A cama define a casa
 
-Uma casa só existe por causa de sua cama. Quebre a cama e a casa deixará de existir, e a vila será recalculada
-sem ela. Quebre todas as camas e não sobrará vila alguma.
+Quebre a cama e a casa deixa de existir; a vila é recalculada sem ela. Sem camas registradas, não há vila.
 
-:::info Diferente de outros jogos de propósito
-Em outros jogos de construção de blocos, o centro da vila costuma ser algo fixo. Você pode derrubar todas as construções e o jogo ainda
-tratará as ruínas como uma vila. Aqui, a vila é calculada a partir das casas que existem naquele exato
-momento, então não sobra nada para trás que possa estar errado.
+:::info A vila é calculada pelas casas
+O SimTale não guarda um objeto separado para a vila. Ela é recalculada a partir das casas registradas;
+por isso, quebrar todas as camas também remove a vila.
 :::
 
 ## O que ela muda
 
-**NPCs sem casa param de vagar sem rumo.** Anteriormente, um NPC sem-teto ficava à deriva — cada passeio começava
-onde o último terminava, então ele se afastava cada vez mais e você tinha que ir procurá-lo.
-Agora ele passeia apenas ao redor da vila.
+### Moradores sem casa
 
-O limite é flexível de propósito: um NPC ainda sai da vila para trabalhar, pescar ou buscar comida.
-Ele apenas não vai mais embora à toa.
+NPCs sem casa passeiam pela vila em vez de se afastarem sem parar. Ainda podem sair para trabalhar,
+pescar ou buscar comida.
 
-**Guardas patrulham a borda.** Um guarda sem inimigos para lutar faz um circuito caminhando pela fronteira da
-vila, que é de onde os problemas geralmente vêm. Um guarda que não pertence a uma vila fica parado onde está.
+### Guardas
 
-**Moradores se abrigam.** Quando um hostil entra no território da vila, moradores comuns caminham para o lado
-interno da própria casa e esperam ali sem dormir. Se o hostil se aproximar o suficiente para perseguir um deles,
-esse morador sai da casa e corre para o guarda disponível mais próximo.
+Guardas sem inimigos por perto patrulham a borda da vila. Sem vila, ficam onde estão.
+
+### Moradores se abrigam
+
+Quando um hostil entra na vila, moradores comuns esperam no lado interno da própria casa. Se o inimigo
+se aproximar para persegui-los, eles correm para o guarda disponível mais próximo.

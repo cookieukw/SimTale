@@ -11,10 +11,10 @@ Every NPC keeps a separate relationship with each player and with other NPCs.
 
 | Value | Meaning |
 |---|---|
-| **Friendship** | General closeness |
-| **Romance** | Romantic interest |
-| **Trust** | Willingness to accept requests |
-| **Affinity** | Short-term reaction to your last actions |
+| <img className="wiki-ui-icon" src="/img/ui-icons/relationship.svg" alt="" aria-hidden="true" /> **Friendship** | General closeness |
+| <img className="wiki-ui-icon" src="/img/ui-icons/flirt-heart.svg" alt="" aria-hidden="true" /> **Romance** | Romantic interest |
+| <img className="wiki-ui-icon" src="/img/ui-icons/follow.svg" alt="" aria-hidden="true" /> **Trust** | Willingness to accept requests |
+| <img className="wiki-ui-icon" src="/img/ui-icons/chat.svg" alt="" aria-hidden="true" /> **Affinity** | Short-term reaction to your last actions |
 
 ## Status ladder
 
@@ -31,11 +31,11 @@ a spouse.
 
 | Action | Effect |
 |---|---|
-| Chat | Small, reliable gain |
-| Tell a joke | Depends on her sense of humour |
-| Flirt | Romance, if she is receptive |
-| Give a favourite gift | Large gain |
-| Feed her when hungry | Large gain — bigger than an ordinary gift |
+| <img className="wiki-ui-icon" src="/img/ui-icons/chat.svg" alt="" aria-hidden="true" /> Chat | Small, reliable gain |
+| <img className="wiki-ui-icon" src="/img/ui-icons/joke.svg" alt="" aria-hidden="true" /> Tell a joke | Depends on her sense of humour |
+| <img className="wiki-ui-icon" src="/img/ui-icons/flirt-heart.svg" alt="" aria-hidden="true" /> Flirt | Romance, if she is receptive |
+| <img className="wiki-ui-icon" src="/img/ui-icons/gift.svg" alt="" aria-hidden="true" /> Give a favourite gift | Large gain |
+| <img className="wiki-ui-icon" src="/img/ui-icons/eat.svg" alt="" aria-hidden="true" /> Feed her when hungry | Large gain, bigger than an ordinary gift |
 | Insult | Loss, and she remembers |
 
 ## She remembers

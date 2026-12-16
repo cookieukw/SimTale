@@ -4,11 +4,14 @@
   "private": true,
   "scripts": {
     "dev": "docusaurus start",
+    "predev": "npm run sync:ui-icons",
     "build": "docusaurus build",
+    "prebuild": "npm run sync:ui-icons",
     "serve": "docusaurus serve",
     "clear": "docusaurus clear",
     "write-translations": "docusaurus write-translations",
-    "docs:version": "docusaurus docs:version"
+    "docs:version": "docusaurus docs:version",
+    "sync:ui-icons": "node scripts/sync-ui-icons.mjs"
   },
   "dependencies": {
     "@docusaurus/core": "^3.5.2",
