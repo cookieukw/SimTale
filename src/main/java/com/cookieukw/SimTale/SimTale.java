@@ -270,6 +270,7 @@ public class SimTale extends JavaPlugin {
         this.getEntityStoreRegistry().registerSystem(new BedBlockEventSystem());
         this.getEntityStoreRegistry().registerSystem(new BedPlaceBlockEventSystem());
         this.getEntityStoreRegistry().registerSystem(new PlumbobSystem());
+        this.getEntityStoreRegistry().registerSystem(new PlumbobSystem.PlayerRemoval());
         this.getEntityStoreRegistry().registerSystem(new EmoteBubbleSystem());
         this.getEntityStoreRegistry().registerSystem(new MoodAnimationSystem());
         this.getEntityStoreRegistry().registerSystem(new ConstructionSystem());

@@ -15,10 +15,11 @@ import com.hypixel.hytale.component.dependency.Dependency;
 import com.hypixel.hytale.component.dependency.Order;
 import com.hypixel.hytale.component.dependency.SystemDependency;
 import com.hypixel.hytale.component.query.Query;
+import com.hypixel.hytale.component.system.RefSystem;
 import com.hypixel.hytale.component.system.tick.EntityTickingSystem;
 import com.hypixel.hytale.logger.HytaleLogger;
-import com.hypixel.hytale.math.shape.Box;
 import com.hypixel.hytale.math.vector.Rotation3f;
+import com.hypixel.hytale.protocol.MovementControllerType;
 import com.hypixel.hytale.server.core.asset.type.model.config.Model;
 import com.hypixel.hytale.server.core.asset.type.model.config.ModelAsset;
 import com.hypixel.hytale.server.core.entity.UUIDComponent;
@@ -29,11 +30,13 @@ import com.hypixel.hytale.server.core.modules.entity.component.ModelComponent;
 import com.hypixel.hytale.server.core.modules.entity.component.PersistentModel;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.modules.entity.player.PlayerProcessMovementSystem;
+import com.hypixel.hytale.server.core.modules.entity.player.PlayerSystems;
 import com.hypixel.hytale.server.core.modules.entity.tracker.NetworkId;
 import com.hypixel.hytale.server.core.modules.physics.component.Velocity;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import org.joml.Vector3d;
+import org.joml.Vector3f;
 
 import com.hypixel.hytale.server.core.modules.entity.system.TransformSystems;
 import com.hypixel.hytale.server.npc.systems.SteeringSystem;
@@ -82,6 +85,7 @@ public class PlumbobSystem extends EntityTickingSystem<EntityStore> {
     public Set<Dependency<EntityStore>> getDependencies() {
         return Set.of(
                 new SystemDependency<>(Order.AFTER, PlayerProcessMovementSystem.class),
+                new SystemDependency<>(Order.AFTER, PlayerSystems.ProcessPlayerInput.class),
                 new SystemDependency<>(Order.AFTER, SteeringSystem.class),
                 new SystemDependency<>(Order.AFTER, RoutineAISystem.class),
                 new SystemDependency<>(Order.BEFORE, TransformSystems.EntityTrackerUpdate.class),
@@ -112,12 +116,11 @@ public class PlumbobSystem extends EntityTickingSystem<EntityStore> {
         PersistentModel pm = chunk.getComponent(index, PersistentModel.getComponentType());
         if (pm != null && pm.getModelReference().getModelAssetId() != null && pm.getModelReference().getModelAssetId().startsWith("Plumbob")) {
             Ref<EntityStore> thisRef = chunk.getReferenceTo(index);
-            if (pendingDespawns.remove(thisRef)) {
+            if (pendingDespawns.contains(thisRef)) {
                 return;
             }
             if (!trackedPlumbobRefs.contains(thisRef)) {
-                if (thisRef.isValid() && pendingDespawns.add(thisRef)) {
-                    commandBuffer.removeEntity(thisRef, RemoveReason.REMOVE);
+                if (queueDespawn(thisRef, commandBuffer)) {
                     LOGGER.atFine().log("[SimTale] Limpando Plumbob orfao do mundo: " + uuidComp.getUuid());
                 }
             }
@@ -125,6 +128,7 @@ public class PlumbobSystem extends EntityTickingSystem<EntityStore> {
         }
         
         boolean isPlayer = chunk.getComponent(index, Player.getComponentType()) != null;
+        Ref<EntityStore> owner = chunk.getReferenceTo(index);
         SimNPCComponent npcHere = chunk.getComponent(index, SimTale.SIM_NPC_COMPONENT_TYPE);
         boolean isNpc = npcHere != null;
 
@@ -175,6 +179,7 @@ public class PlumbobSystem extends EntityTickingSystem<EntityStore> {
         if (box != null) {
             height = box.getBoundingBox().height() + 0.35;
         }
+        boolean attachToPlayer = isPlayer && chunk.getComponent(index, NetworkId.getComponentType()) != null;
 
         boolean needsNewPlumbob = false;
         if (plumbobRef == null || !plumbobRef.isValid()) {
@@ -185,10 +190,19 @@ public class PlumbobSystem extends EntityTickingSystem<EntityStore> {
             if (plumbobTransform == null) {
                 needsNewPlumbob = true;
             } else {
+                if (attachToPlayer) {
+                    MountedComponent mount = store.getComponent(plumbobRef, MountedComponent.getComponentType());
+                    if (mount == null || !owner.equals(mount.getMountedToEntity())
+                            || Math.abs(mount.getAttachmentOffset().y() - height) > 0.01) {
+                        commandBuffer.putComponent(plumbobRef, MountedComponent.getComponentType(),
+                                playerAttachment(owner, height));
+                    }
+                }
                 if (store.getComponent(plumbobRef, Intangible.getComponentType()) == null) {
                     commandBuffer.putComponent(plumbobRef, Intangible.getComponentType(), Intangible.INSTANCE);
                 }
-                // Update position in-place without vector allocation
+                // Keep the world position current for visibility tracking. The client renders a
+                // mounted crystal from its parent's position, including local player prediction.
                 Vector3d entityPos = entityTransform.getPosition();
                 plumbobTransform.getPosition().set(entityPos.x, entityPos.y + height, entityPos.z);
                 
@@ -218,6 +232,9 @@ public class PlumbobSystem extends EntityTickingSystem<EntityStore> {
                 holder.addComponent(PersistentModel.getComponentType(), new PersistentModel(model.toReference()));
                 holder.addComponent(ModelComponent.getComponentType(), new ModelComponent(model));
                 holder.addComponent(Intangible.getComponentType(), Intangible.INSTANCE);
+                if (attachToPlayer) {
+                    holder.addComponent(MountedComponent.getComponentType(), playerAttachment(owner, height));
+                }
                 /* Hytale's NPC avoidance iterates modelled entities and assumes every one has a
                 Velocity component. A plumbob without it caused a NullPointerException in
                 GroupSteeringAccumulator and removed the whole world. Cosmetics are stationary,
@@ -235,6 +252,36 @@ public class PlumbobSystem extends EntityTickingSystem<EntityStore> {
                 LOGGER.atFine().log("[SimTale] Spawned Plumbob for entity " + entityUuid);
             } else {
                 LOGGER.atWarning().log("[SimTale-ERROR] Plumbob ModelAsset not found!");
+            }
+        }
+    }
+
+    static MountedComponent playerAttachment(Ref<EntityStore> owner, double height) {
+        // The crystal is a passive passenger; the player gets no mount or input component.
+        return MountedComponent.forEntity(owner, 0, null, new Vector3f(0f, (float) height, 0f),
+                MovementControllerType.Passenger);
+    }
+
+    /** Remove the crystal before the mount tracker can see a missing parent after logout/transfer. */
+    public static final class PlayerRemoval extends RefSystem<EntityStore> {
+        @Override
+        public Query<EntityStore> getQuery() {
+            return Query.and(Player.getComponentType(), UUIDComponent.getComponentType());
+        }
+
+        @Override
+        public void onEntityAdded(Ref<EntityStore> ref, AddReason reason, Store<EntityStore> store,
+                                  CommandBuffer<EntityStore> buffer) {
+        }
+
+        @Override
+        public void onEntityRemove(Ref<EntityStore> ref, RemoveReason reason, Store<EntityStore> store,
+                                   CommandBuffer<EntityStore> buffer) {
+            UUIDComponent playerId = store.getComponent(ref, UUIDComponent.getComponentType());
+            if (playerId == null) return;
+            Ref<EntityStore> crystal = playerPlumbobs.get(playerId.getUuid());
+            if (crystal != null && crystal.getStore() == store) {
+                despawnPlumbob(playerId.getUuid(), crystal, buffer);
             }
         }
     }
@@ -273,17 +320,26 @@ public class PlumbobSystem extends EntityTickingSystem<EntityStore> {
      * the NPC does.
      */
     private static void despawnPlumbob(UUID entityUuid, CommandBuffer<EntityStore> commandBuffer) {
-        Ref<EntityStore> existing = playerPlumbobs.remove(entityUuid);
-        if (existing == null) return;
+        Ref<EntityStore> existing = playerPlumbobs.get(entityUuid);
+        if (existing != null) despawnPlumbob(entityUuid, existing, commandBuffer);
+    }
+
+    private static void despawnPlumbob(UUID entityUuid, Ref<EntityStore> existing,
+                                       CommandBuffer<EntityStore> commandBuffer) {
+        if (!playerPlumbobs.remove(entityUuid, existing)) return;
         trackedPlumbobRefs.remove(existing);
         // A mount/expedition can hide the marker immediately after a world
         // transfer, before tick() has discarded the cached source-world ref.
         // Leave foreign refs to their owning world's orphan sweep instead of
         // submitting them to this world's command buffer.
-        if (existing.getStore() == commandBuffer.getStore()
-                && existing.isValid() && pendingDespawns.add(existing)) {
-            commandBuffer.removeEntity(existing, RemoveReason.REMOVE);
-        }
+        if (existing.getStore() == commandBuffer.getStore()) queueDespawn(existing, commandBuffer);
+    }
+
+    private static boolean queueDespawn(Ref<EntityStore> ref, CommandBuffer<EntityStore> buffer) {
+        if (!ref.isValid() || !pendingDespawns.add(ref)) return false;
+        buffer.removeEntity(ref, RemoveReason.REMOVE);
+        buffer.run(ignored -> pendingDespawns.remove(ref));
+        return true;
     }
 
     public static void removePlumbob(UUID entityUuid) {
