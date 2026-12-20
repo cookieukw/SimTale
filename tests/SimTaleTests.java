@@ -41,6 +41,7 @@ import com.cookieukw.SimTale.systems.PlumbobWorldTests;
 import com.cookieukw.SimTale.systems.SimTaleJuiceHelper;
 import com.cookieukw.SimTale.systems.VillageManager;
 import com.cookieukw.SimTale.systems.VillageStockManager;
+import com.cookieukw.SimTale.vehicles.CalhambequeTests;
 import org.joml.Vector3i;
 
 import java.util.HashSet;

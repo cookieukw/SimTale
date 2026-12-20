@@ -6,18 +6,15 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 
 import javax.annotation.Nonnull;
 
-/** Small driving overlay showing only the live vehicle speed. */
+/** Driving overlay showing the vehicle's speed and current control positions. */
 public final class CalhambequeHud extends CustomUIHud {
 
     public static final String KEY = "simtale:calhambeque-driving";
 
-    private float speed;
-    private boolean engineRunning;
-    private boolean acceleratorHeld;
-    private boolean brakeHeld;
-    private boolean steerLeftHeld;
-    private boolean steerRightHeld;
-    private boolean handbrakeHeld;
+    private record Display(int speed, int steering, boolean reverse, boolean brake,
+                           boolean accelerator, boolean handbrake) {}
+
+    private Display display = new Display(0, 0, false, false, false, false);
 
     public CalhambequeHud(@Nonnull PlayerRef playerRef) {
         super(playerRef, KEY, 20);
@@ -31,13 +28,11 @@ public final class CalhambequeHud extends CustomUIHud {
 
     public void updateState(CalhambequeComponent car) {
         if (car == null) return;
-        speed = car.speed;
-        engineRunning = car.engineRunning;
-        acceleratorHeld = car.acceleratorHeld;
-        brakeHeld = car.brakeHeld;
-        steerLeftHeld = car.steerLeftHeld;
-        steerRightHeld = car.steerRightHeld;
-        handbrakeHeld = car.handbrakeHeld;
+        Display next = new Display(Math.round(Math.abs(car.speed) * 3.6f),
+                (car.steerRightHeld ? 1 : 0) - (car.steerLeftHeld ? 1 : 0),
+                car.isReversing(), car.brakeHeld, car.acceleratorHeld, car.handbrakeHeld);
+        if (display.equals(next)) return;
+        display = next;
 
         UICommandBuilder builder = new UICommandBuilder();
         setValues(builder);
@@ -45,21 +40,17 @@ public final class CalhambequeHud extends CustomUIHud {
     }
 
     private void setValues(UICommandBuilder builder) {
-        builder.set("#CarSpeed.Text", Math.round(Math.abs(speed) * 3.6f) + " km/h");
-        boolean steeringLeft = steerLeftHeld && !steerRightHeld;
-        boolean steeringRight = steerRightHeld && !steerLeftHeld;
-        boolean reversing = speed < -0.05f
-                || (engineRunning && brakeHeld && Math.abs(speed) <= 0.05f);
-        builder.set("#SteeringWheelCenter.Visible", !steeringLeft && !steeringRight);
-        builder.set("#SteeringWheelLeft.Visible", steeringLeft);
-        builder.set("#SteeringWheelRight.Visible", steeringRight);
-        builder.set("#GearShifterDrive.Visible", !reversing);
-        builder.set("#GearShifterReverse.Visible", reversing);
-        builder.set("#BrakePedalNormal.Visible", !brakeHeld);
-        builder.set("#BrakePedalPressed.Visible", brakeHeld);
-        builder.set("#AcceleratorPedalNormal.Visible", !acceleratorHeld);
-        builder.set("#AcceleratorPedalPressed.Visible", acceleratorHeld);
-        builder.set("#HandbrakeNormal.Visible", !handbrakeHeld);
-        builder.set("#HandbrakePressed.Visible", handbrakeHeld);
+        builder.set("#CarSpeed.Text", display.speed() + " km/h");
+        builder.set("#SteeringWheelCenter.Visible", display.steering() == 0);
+        builder.set("#SteeringWheelLeft.Visible", display.steering() < 0);
+        builder.set("#SteeringWheelRight.Visible", display.steering() > 0);
+        builder.set("#GearShifterDrive.Visible", !display.reverse());
+        builder.set("#GearShifterReverse.Visible", display.reverse());
+        builder.set("#BrakePedalNormal.Visible", !display.brake());
+        builder.set("#BrakePedalPressed.Visible", display.brake());
+        builder.set("#AcceleratorPedalNormal.Visible", !display.accelerator());
+        builder.set("#AcceleratorPedalPressed.Visible", display.accelerator());
+        builder.set("#HandbrakeNormal.Visible", !display.handbrake());
+        builder.set("#HandbrakePressed.Visible", display.handbrake());
     }
 }

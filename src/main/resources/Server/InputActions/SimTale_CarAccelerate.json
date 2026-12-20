@@ -1,5 +1,5 @@
 {
   "Name": "simtale.car.accelerate.name",
   "Description": "simtale.car.accelerate.description",
-  "Keycode": "W"
+  "Scancode": "W"
 }

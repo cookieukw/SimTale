@@ -17,10 +17,14 @@ import com.hypixel.hytale.math.util.ChunkUtil;
 import com.hypixel.hytale.math.vector.Rotation3f;
 import com.hypixel.hytale.protocol.AnimationSlot;
 import com.hypixel.hytale.protocol.BlockMaterial;
+import com.hypixel.hytale.protocol.ColorLight;
 import com.hypixel.hytale.protocol.MovementStates;
-import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.entity.AnimationUtils;
+import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.entity.movement.MovementStatesComponent;
+import com.hypixel.hytale.server.core.modules.entity.component.ActiveAnimationComponent;
+import com.hypixel.hytale.server.core.modules.entity.component.DynamicLight;
+import com.hypixel.hytale.server.core.modules.entity.component.HeadRotation;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.modules.entity.player.PlayerInput;
 import com.hypixel.hytale.server.core.modules.entity.player.PlayerProcessMovementSystem;
@@ -70,7 +74,7 @@ public class CalhambequePhysicsSystem extends EntityTickingSystem<EntityStore> {
     public Set<Dependency<EntityStore>> getDependencies() {
         return Set.of(
                 new SystemDependency<>(Order.BEFORE, PlayerSystems.ProcessPlayerInput.class),
-                // Run after the vanilla movement system so Space cannot make a mounted driver jump.
+                // Clear physics velocity too, before queued client movement can be applied.
                 new SystemDependency<>(Order.AFTER, PlayerProcessMovementSystem.class)
         );
     }
@@ -121,8 +125,7 @@ public class CalhambequePhysicsSystem extends EntityTickingSystem<EntityStore> {
                 car.passengerUuid = null;
             } else {
                 MovementStatesComponent passMsc = store.getComponent(passRef, MovementStatesComponent.getComponentType());
-                MovementStates passMs = passMsc != null ? passMsc.getMovementStates() : null;
-                if (passMs != null && (passMs.crouching || passMs.forcedCrouching)) {
+                if (consumeRiderMovement(store, passRef, passMsc, null)) {
                     PlayerRef passPlayerRef = store.getComponent(passRef, Universe.get().getPlayerRefComponentType());
                     CalhambequeManager.dismountPassenger(store, carRef, car, passRef, passPlayerRef);
                 }
@@ -140,27 +143,25 @@ public class CalhambequePhysicsSystem extends EntityTickingSystem<EntityStore> {
                 car.driverUuid = null;
                 car.speed = 0f;
                 car.engineRunning = false;
+                car.headlightsOn = false;
                 car.clearInputState();
             } else {
                 hasActiveDriver = true;
-                suppressNativePlayerMovement(store, driverRef);
                 MovementStatesComponent msc = store.getComponent(driverRef, MovementStatesComponent.getComponentType());
-                MovementStates ms = msc != null ? msc.getMovementStates() : null;
 
                 // Dismount driver on Crouch (Shift)
-                if (ms != null && (ms.crouching || ms.forcedCrouching)) {
+                if (consumeRiderMovement(store, driverRef, msc, car)) {
                     PlayerRef pRef = store.getComponent(driverRef, Universe.get().getPlayerRefComponentType());
                     CalhambequeManager.dismountDriver(store, carRef, car, driverRef, pRef);
                     hasActiveDriver = false;
                 } else {
-                    suppressDriverJump(store, driverRef, msc);
                     /*
-                     * Steering comes from the native rebindable A/D actions, not from the
-                     * player's camera. At speed the steering rate is reduced, which prevents a
+                     * Steering is independent of where the player is looking.
+                     * At speed the steering rate is reduced, which prevents a
                      * parked-car turn rate from making a fast car snap sideways.
                      */
-                    float steer = (car.steerRightHeld ? 1f : 0f)
-                            - (car.steerLeftHeld ? 1f : 0f);
+                    float steer = (car.steerLeftHeld ? 1f : 0f)
+                            - (car.steerRightHeld ? 1f : 0f);
                     car.steerAngle = steer;
                     if (steer != 0f && Math.abs(car.speed) > 0.01f) {
                         float speedSensitivity = 1f / (1f + Math.abs(car.speed) * 0.12f);
@@ -175,28 +176,7 @@ public class CalhambequePhysicsSystem extends EntityTickingSystem<EntityStore> {
 
         // 3. Engine, brake and inertia update (top speed and acceleration scale with /simtale carspeed)
         float speedFactor = CalhambequeGeometry.speedFactor();
-        boolean forwardCommand = car.engineRunning && car.acceleratorHeld;
-        boolean reverseCommand = car.engineRunning && car.brakeHeld && car.speed <= 0.08f;
-        if (car.handbrakeHeld) {
-            car.speed = moveTowardZero(car.speed, HANDBRAKE_DECELERATION * clampedDt);
-        } else if (forwardCommand && car.speed < -0.05f) {
-            // W first brakes a reversing car to zero; it does not instantly change direction.
-            car.speed = moveTowardZero(car.speed, BRAKE_DECELERATION * clampedDt);
-        } else if (reverseCommand && car.speed > 0.05f) {
-            // S first brakes a forward-moving car to zero.
-            car.speed = moveTowardZero(car.speed, BRAKE_DECELERATION * clampedDt);
-        } else if (forwardCommand) {
-            car.speed = Math.min(MAX_FORWARD_SPEED * speedFactor,
-                    car.speed + ACCELERATION * speedFactor * clampedDt);
-        } else if (reverseCommand) {
-            car.speed = Math.max(MAX_REVERSE_SPEED * speedFactor,
-                    car.speed - ACCELERATION * speedFactor * clampedDt);
-        } else if (car.brakeHeld && Math.abs(car.speed) > 0.01f) {
-            // S is a progressive brake while the vehicle is moving in either direction.
-            car.speed = moveTowardZero(car.speed, BRAKE_DECELERATION * clampedDt);
-        } else {
-            car.speed = moveTowardZero(car.speed, ROLLING_RESISTANCE * clampedDt);
-        }
+        car.speed = nextSpeed(car, speedFactor, clampedDt);
 
         // 4. Translation with footprint collision.
         /* The whole footprint is tested (points every block or less around the hitbox-sized
@@ -278,9 +258,6 @@ public class CalhambequePhysicsSystem extends EntityTickingSystem<EntityStore> {
                 car.velocityY = 0f;
             }
         }
-        updateMovementStates(store, carRef, car, commandBuffer);
-        CalhambequeSoundHooks.updateDrivingAudio(store, carRef, car);
-
         if (curY < 0) { // never below the bottom of the world
             curY = 0;
             car.velocityY = 0f;
@@ -289,6 +266,15 @@ public class CalhambequePhysicsSystem extends EntityTickingSystem<EntityStore> {
         // Apply updated Transform to Car
         transform.setPosition(new Vector3d(curX, curY, curZ));
         transform.setRotation(rot);
+        var lightType = DynamicLight.getComponentType();
+        DynamicLight light = store.getComponent(carRef, lightType);
+        if (car.headlightsOn && light == null) {
+            commandBuffer.putComponent(carRef, lightType,
+                    new DynamicLight(new ColorLight((byte) 7, (byte) 255, (byte) 225, (byte) 174)));
+        } else if (!car.headlightsOn && light != null) {
+            commandBuffer.removeComponent(carRef, lightType);
+        }
+        CalhambequeSoundHooks.updateDrivingAudio(store, carRef, car);
 
         // Keep the riders' server-side position on their seats (the client shows them attached
         // through MountNPC; this keeps chunk loading, interaction range etc. in step)
@@ -296,7 +282,6 @@ public class CalhambequePhysicsSystem extends EntityTickingSystem<EntityStore> {
             syncRider(store, driverRef, curX, curY, curZ, carYaw, CalhambequeGeometry.driverSeat(scale));
             PlayerRef driverPlayer = store.getComponent(driverRef, Universe.get().getPlayerRefComponentType());
             CalhambequeManager.updateDrivingHud(driverPlayer, car);
-            CalhambequeManager.updateDrivingCamera(driverPlayer, carRef, car);
         }
         if (car.passengerUuid != null) {
             Ref<EntityStore> passRef = store.getExternalData().getRefFromUUID(car.passengerUuid);
@@ -305,25 +290,30 @@ public class CalhambequePhysicsSystem extends EntityTickingSystem<EntityStore> {
             }
         }
 
-        // 6. Animation State Transitions
-        String targetAnim = null;
-        if (car.speed < -0.2f) {
-            targetAnim = "Reverse";
-        } else if (car.speed > 0.2f) {
-            targetAnim = "Drive";
-        } else if (hasActiveDriver || car.engineRunning) {
-            targetAnim = "Idle";
+        String animation = car.speed < -0.05f ? "Reverse" : car.speed > 0.05f ? "Drive"
+                : car.engineRunning ? "EngineIdle" : null;
+        ActiveAnimationComponent active = commandBuffer.ensureAndGetComponent(
+                carRef, ActiveAnimationComponent.getComponentType());
+        if (!java.util.Objects.equals(animation, active.getActiveAnimations()[AnimationSlot.Status.ordinal()])) {
+            active.setPlayingAnimation(AnimationSlot.Status, animation);
+            if (animation == null) AnimationUtils.stopAnimation(carRef, AnimationSlot.Status, true, store);
+            else AnimationUtils.playAnimation(carRef, AnimationSlot.Status, animation, true, store);
         }
+    }
 
-        if (targetAnim == null) {
-            if (car.currentAnim != null) {
-                AnimationUtils.stopAnimation(carRef, AnimationSlot.Movement, true, store);
-                car.currentAnim = null;
-            }
-        } else if (!targetAnim.equals(car.currentAnim)) {
-            AnimationUtils.playAnimation(carRef, AnimationSlot.Movement, targetAnim, store);
-            car.currentAnim = targetAnim;
+    static float nextSpeed(CalhambequeComponent car, float speedFactor, float dt) {
+        if (car.handbrakeHeld) return moveTowardZero(car.speed, HANDBRAKE_DECELERATION * dt);
+        if (car.brakeHeld && (!car.engineRunning || car.acceleratorHeld || car.speed > 0f)) {
+            return moveTowardZero(car.speed, BRAKE_DECELERATION * dt);
         }
+        if (car.engineRunning && car.brakeHeld) {
+            return Math.max(MAX_REVERSE_SPEED * speedFactor, car.speed - ACCELERATION * speedFactor * dt);
+        }
+        if (car.engineRunning && car.acceleratorHeld) {
+            if (car.speed < 0f) return moveTowardZero(car.speed, BRAKE_DECELERATION * dt);
+            return Math.min(MAX_FORWARD_SPEED * speedFactor, car.speed + ACCELERATION * speedFactor * dt);
+        }
+        return moveTowardZero(car.speed, ROLLING_RESISTANCE * dt);
     }
 
     private static final int FIT_CLEAR = 0, FIT_STEP = 1, FIT_BLOCKED = 2;
@@ -402,62 +392,75 @@ public class CalhambequePhysicsSystem extends EntityTickingSystem<EntityStore> {
         return false;
     }
 
-    /**
-     * Tells the client whether the car is driving or standing. NPC movement animations (the
-     * model's Walk/Idle sets) are picked on the client from these flags; the car's were never
-     * updated, so the wheels spun while parked and stood still while driving.
-     */
-    private static void updateMovementStates(Store<EntityStore> store, Ref<EntityStore> carRef,
-                                             CalhambequeComponent car, CommandBuffer<EntityStore> commandBuffer) {
-        int state = car.speed > 0.2f ? 1 : car.speed < -0.2f ? 2 : 0;
-        if (state == car.movementState) return;
-        MovementStatesComponent msc = store.getComponent(carRef, MovementStatesComponent.getComponentType());
-        if (msc == null || msc.getMovementStates() == null) return;
-        car.movementState = state;
-        MovementStates ms = msc.getMovementStates();
-        boolean driving = state != 0;
-        ms.idle = !driving;
-        ms.horizontalIdle = !driving;
-        ms.walking = driving;
-        ms.running = false;
-        ms.sprinting = false;
-        ms.jumping = false;
-        ms.falling = false;
-        ms.fallingFar = false;
-        ms.flying = false;
-        ms.onGround = true;
-        commandBuffer.replaceComponent(carRef, MovementStatesComponent.getComponentType(), msc);
-    }
-
-    /** Mounted drivers stay grounded; Space is reserved for the vehicle handbrake. */
-    private static void suppressNativePlayerMovement(Store<EntityStore> store, Ref<EntityStore> playerRef) {
+    /** Consume driving/exit intent before discarding the queued character movement. */
+    private static boolean consumeRiderMovement(Store<EntityStore> store, Ref<EntityStore> playerRef,
+                                                 MovementStatesComponent movement, CalhambequeComponent driver) {
         PlayerInput input = store.getComponent(playerRef, PlayerInput.getComponentType());
-        if (input == null) return;
-        input.getMovementUpdateQueue().removeIf(update ->
-                update instanceof PlayerInput.AbsoluteMovement
-                        || update instanceof PlayerInput.RelativeMovement
-                        || update instanceof PlayerInput.WishMovement
-                        || update instanceof PlayerInput.SetMovementStates
-                        || update instanceof PlayerInput.SetRiderMovementStates
-                        || update instanceof PlayerInput.SetClientVelocity);
-    }
+        MovementStates states = movement != null ? movement.getMovementStates() : null;
+        boolean crouching = states != null && states.crouching;
+        boolean jumping = false;
+        PlayerInput.WishMovement wish = null;
+        HeadRotation head = store.getComponent(playerRef, HeadRotation.getComponentType());
+        float lookYaw = head != null ? head.getRotation().yaw() : 0f;
 
-    private static void suppressDriverJump(Store<EntityStore> store, Ref<EntityStore> playerRef,
-                                           MovementStatesComponent movement) {
-        if (movement == null || movement.getMovementStates() == null) return;
-        MovementStates states = new MovementStates(movement.getMovementStates());
-        states.jumping = false;
-        states.swimJumping = false;
-        states.falling = false;
-        states.fallingFar = false;
-        states.onGround = true;
-        states.mounting = true;
-        movement.setMovementStates(states);
+        if (input != null) {
+            var queue = input.getMovementUpdateQueue();
+            for (var update : queue) {
+                if (update instanceof PlayerInput.SetMovementStates state) {
+                    crouching |= state.movementStates().crouching;
+                    jumping |= state.movementStates().jumping;
+                } else if (update instanceof PlayerInput.SetRiderMovementStates state) {
+                    crouching |= state.movementStates().crouching;
+                    jumping |= state.movementStates().jumping;
+                } else if (update instanceof PlayerInput.WishMovement intent) {
+                    wish = intent;
+                } else if (update instanceof PlayerInput.SetHead look) {
+                    lookYaw = look.direction().yaw;
+                }
+            }
+            queue.removeIf(update -> update instanceof PlayerInput.AbsoluteMovement
+                    || update instanceof PlayerInput.RelativeMovement
+                    || update instanceof PlayerInput.WishMovement
+                    || update instanceof PlayerInput.SetMovementStates
+                    || update instanceof PlayerInput.SetRiderMovementStates
+                    || update instanceof PlayerInput.SetClientVelocity);
+        }
+
+        if (driver != null && !crouching) {
+            // Clients that consume WASD as vanilla movement may send only wish movement.
+            // Project it onto the camera axes so looking back never swaps W and S.
+            if (!driver.nativePedals || !driver.nativeSteering) {
+                double x = wish != null ? wish.getX() : 0;
+                double z = wish != null ? wish.getZ() : 0;
+                double forward = -x * Math.sin(lookYaw) - z * Math.cos(lookYaw);
+                double right = x * Math.cos(lookYaw) - z * Math.sin(lookYaw);
+                if (!driver.nativePedals) {
+                    driver.acceleratorHeld = forward > 0.02;
+                    driver.brakeHeld = forward < -0.02;
+                }
+                if (!driver.nativeSteering) {
+                    driver.steerLeftHeld = right < -0.02;
+                    driver.steerRightHeld = right > 0.02;
+                }
+            }
+            if (!driver.nativeHandbrake) driver.handbrakeHeld = jumping;
+        }
+        if (states != null && !crouching) {
+            MovementStates seated = new MovementStates(states);
+            seated.jumping = false;
+            seated.swimJumping = false;
+            seated.falling = false;
+            seated.fallingFar = false;
+            seated.onGround = true;
+            seated.mounting = true;
+            movement.setMovementStates(seated);
+        }
         Velocity velocity = store.getComponent(playerRef, Velocity.getComponentType());
         if (velocity != null) {
             velocity.setZero();
             velocity.setClient(0.0, 0.0, 0.0);
         }
+        return crouching;
     }
 
     static boolean isObstacle(World world, int x, int y, int z) {

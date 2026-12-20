@@ -1,5 +1,5 @@
 {
   "Name": "simtale.car.handbrake.name",
   "Description": "simtale.car.handbrake.description",
-  "Keycode": "Space"
+  "Scancode": "Space"
 }

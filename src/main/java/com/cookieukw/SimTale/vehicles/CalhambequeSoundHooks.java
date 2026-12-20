@@ -2,6 +2,7 @@ package com.cookieukw.SimTale.vehicles;
 
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.logger.HytaleLogger;
 import com.hypixel.hytale.server.core.asset.type.soundevent.config.SoundEvent;
 import com.hypixel.hytale.protocol.SoundCategory;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
@@ -11,19 +12,21 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.universe.world.World;
 
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Audio integration for the Calhambeque.
  *
  * <p>The supplied files are registered as Hytale sound events. Engine loops are played as
- * short, authored segments and refreshed before they end; this avoids leaving an uncontrollable
+ * one-second segments and refreshed before they end; this avoids leaving an uncontrollable
  * client-side loop running after the engine is switched off. The horn uses the same overlap-safe
  * pulse while the native H action remains held.</p>
  */
 public final class CalhambequeSoundHooks {
 
-    private static final int HORN_REPEAT_TICKS = 6;
-    private static final int ENGINE_REFRESH_TICKS = 190;
+    private static final HytaleLogger LOGGER = HytaleLogger.forEnclosingClass();
+    private static final int HORN_REPEAT_TICKS = 9;
+    private static final int ENGINE_REFRESH_TICKS = 19;
     private static final int BRAKE_REPEAT_TICKS = 40;
     private static final float ENGINE_START_FAILURE_CHANCE = 0.15f;
 
@@ -39,45 +42,32 @@ public final class CalhambequeSoundHooks {
     public static boolean tryStartEngine(Store<EntityStore> store, Ref<EntityStore> carRef,
                                          CalhambequeComponent car) {
         if (ThreadLocalRandom.current().nextFloat() < ENGINE_START_FAILURE_CHANCE) {
-            play("SimTale/EngineFailedStart", store, carRef);
-            car.engineSoundMode = null;
+            play("EngineFailedStart", store, carRef);
             car.lastEngineSoundTick = Long.MIN_VALUE;
             return false;
         }
 
-        play("SimTale/EngineStart", store, carRef);
+        play("EngineStart", store, carRef);
         // Let the next physics tick layer the low-volume idle under the ignition tail.
-        car.engineSoundMode = null;
         car.lastEngineSoundTick = Long.MIN_VALUE;
         return true;
     }
 
     public static void engineStopped(Store<EntityStore> store, Ref<EntityStore> carRef,
                                      CalhambequeComponent car) {
-        play("SimTale/EngineStop", store, carRef);
-        car.engineSoundMode = null;
+        play("EngineStop", store, carRef);
         car.lastEngineSoundTick = Long.MIN_VALUE;
     }
 
     public static void hornPressed(Store<EntityStore> store, Ref<EntityStore> carRef,
                                    CalhambequeComponent car) {
         car.hornHeld = true;
-        play("SimTale/Horn", store, carRef);
+        play("Horn", store, carRef);
         car.lastHonkTick = tick(store);
     }
 
     public static void hornReleased(CalhambequeComponent car) {
         car.hornHeld = false;
-    }
-
-    public static void handbrakeOn(Store<EntityStore> store, Ref<EntityStore> carRef,
-                                   CalhambequeComponent car) {
-        play("SimTale/HandbrakeOn", store, carRef);
-        if (Math.abs(car.speed) > 3.0f) play("SimTale/BrakeHard", store, carRef);
-    }
-
-    public static void handbrakeOff(Store<EntityStore> store, Ref<EntityStore> carRef) {
-        play("SimTale/HandbrakeOff", store, carRef);
     }
 
     /**
@@ -90,40 +80,39 @@ public final class CalhambequeSoundHooks {
         long now = tick(store);
 
         if (car.hornHeld && now - car.lastHonkTick >= HORN_REPEAT_TICKS) {
-            play("SimTale/Horn", store, carRef);
+            play("Horn", store, carRef);
             car.lastHonkTick = now;
         }
 
         if (car.engineRunning) {
-            String mode = engineMode(car);
-            if (!mode.equals(car.engineSoundMode)
+            if (car.lastEngineSoundTick == Long.MIN_VALUE
                     || now - car.lastEngineSoundTick >= ENGINE_REFRESH_TICKS) {
-                play("SimTale/Engine" + capitalize(mode), store, carRef);
-                car.engineSoundMode = mode;
+                String mode = engineMode(car);
+                play("Engine" + capitalize(mode), store, carRef);
                 car.lastEngineSoundTick = now;
             }
         } else {
-            car.engineSoundMode = null;
             car.lastEngineSoundTick = Long.MIN_VALUE;
         }
 
-        if (car.brakeHeld && Math.abs(car.speed) > 0.25f
-                && now - car.lastBrakeSoundTick >= BRAKE_REPEAT_TICKS) {
-            play("SimTale/BrakeSoft", store, carRef);
+        if (car.handbrakeHeld != car.handbrakeSoundActive) {
+            play(car.handbrakeHeld ? "HandbrakeOn" : "HandbrakeOff", store, carRef);
+            if (car.handbrakeHeld && Math.abs(car.speed) > 3.0f) play("BrakeHard", store, carRef);
+            car.handbrakeSoundActive = car.handbrakeHeld;
+        }
+        boolean serviceBraking = car.brakeHeld && car.speed > 0.25f
+                || car.acceleratorHeld && car.speed < -0.25f;
+        if (serviceBraking && !car.handbrakeHeld && (car.lastBrakeSoundTick == Long.MIN_VALUE
+                || now - car.lastBrakeSoundTick >= BRAKE_REPEAT_TICKS)) {
+            play("BrakeSoft", store, carRef);
             car.lastBrakeSoundTick = now;
         }
 
-        boolean reverse = car.speed < -0.05f
-                || (car.engineRunning && car.brakeHeld && Math.abs(car.speed) <= 0.05f);
+        boolean reverse = car.isReversing();
         if (reverse != car.reverseGearEngaged) {
-            play(reverse ? "SimTale/ReverseGear" : "SimTale/GearShift", store, carRef);
+            play(reverse ? "ReverseGear" : "GearShift", store, carRef);
             car.reverseGearEngaged = reverse;
         }
-    }
-
-    /** Headlight clicks were not supplied, so this remains intentionally silent. */
-    public static void headlightsToggled(CalhambequeComponent car, boolean on) {
-        // Extension point for a future switch sound.
     }
 
     private static String engineMode(CalhambequeComponent car) {
@@ -148,9 +137,11 @@ public final class CalhambequeSoundHooks {
         try {
             if (SoundEvent.getAssetMap() == null) return;
             int soundIndex = SoundEvent.getAssetMap().getIndex(soundEventId);
-            // IndexedLookupTableAssetMap uses MIN_VALUE for a missing key. Zero is the engine's
-            // empty event, but the direct-to-player overload also handles that consistently.
-            if (soundIndex == Integer.MIN_VALUE) return;
+            if (soundIndex <= 0) {
+                LOGGER.atWarning().atMostEvery(1, TimeUnit.MINUTES)
+                        .log("SimTale: vehicle sound event %s is missing", soundEventId);
+                return;
+            }
             TransformComponent transform =
                     store.getComponent(carRef, TransformComponent.getComponentType());
             if (transform == null) return;
@@ -159,29 +150,27 @@ public final class CalhambequeSoundHooks {
             // horn effects reliable at the driver's seat.
             CalhambequeComponent car = store.getComponent(
                     carRef, com.cookieukw.SimTale.SimTale.CALHAMBEQUE_COMPONENT_TYPE);
-            boolean sentToRider = false;
-            if (car != null) {
-                sentToRider |= playToRider(car.driverUuid, soundEventId, store);
-                sentToRider |= playToRider(car.passengerUuid, soundEventId, store);
-            }
-            if (!sentToRider) {
-                SoundUtil.playSoundEvent3d(soundIndex, SoundCategory.SFX, transform.getPosition(), store);
-            }
-        } catch (Throwable ignored) {
-            // Audio must never break driving physics.
+            var driver = car == null ? null : playToRider(car.driverUuid, soundIndex, store);
+            var passenger = car == null ? null : playToRider(car.passengerUuid, soundIndex, store);
+            var position = transform.getPosition();
+            SoundUtil.playSoundEvent3d(soundIndex, SoundCategory.SFX, position.x, position.y, position.z,
+                    listener -> !listener.equals(driver) && !listener.equals(passenger), store);
+        } catch (RuntimeException exception) {
+            LOGGER.atWarning().atMostEvery(1, TimeUnit.MINUTES).withCause(exception)
+                    .log("SimTale: could not play vehicle sound %s", soundEventId);
         }
     }
 
-    private static boolean playToRider(java.util.UUID uuid, String soundEventId,
-                                       Store<EntityStore> store) {
-        if (uuid == null) return false;
+    private static Ref<EntityStore> playToRider(java.util.UUID uuid, int soundIndex,
+                                                Store<EntityStore> store) {
+        if (uuid == null) return null;
         Ref<EntityStore> riderRef = store.getExternalData().getRefFromUUID(uuid);
-        if (riderRef == null || !riderRef.isValid()) return false;
+        if (riderRef == null || !riderRef.isValid()) return null;
         PlayerRef playerRef = store.getComponent(riderRef, PlayerRef.getComponentType());
-        if (playerRef == null) return false;
+        if (playerRef == null) return null;
         // 2D-to-player is deliberate: the rider is attached by a custom MountNPC packet and
         // therefore does not always have a server transform at the car's sound-source position.
-        SoundUtil.playSoundEvent2dToPlayer(playerRef, soundEventId, SoundCategory.SFX);
-        return true;
+        SoundUtil.playSoundEvent2dToPlayer(playerRef, soundIndex, SoundCategory.SFX);
+        return riderRef;
     }
 }

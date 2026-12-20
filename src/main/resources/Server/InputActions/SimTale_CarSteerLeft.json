@@ -1,5 +1,5 @@
 {
   "Name": "simtale.car.steer_left.name",
   "Description": "simtale.car.steer_left.description",
-  "Keycode": "A"
+  "Scancode": "A"
 }
