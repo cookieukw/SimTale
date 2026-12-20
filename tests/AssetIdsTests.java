@@ -114,6 +114,20 @@ public final class AssetIdsTests {
         Assert.isTrue(FishingPostRegistry.isFishingPostId("Tool_Fishing_Trap"), "fishing post");
         Assert.isTrue(FishingPostRegistry.isFishingPostId("*Tool_Fishing_Trap_State_Definitions_Full"),
                 "fishing post as a state variant");
+        Assert.isTrue(FishingPostRegistry.isReadyToHarvestId(
+                        "*Tool_Fishing_Trap_State_Definitions_StageFinal"),
+                "filled trap runtime state is harvestable");
+        Assert.isTrue(FishingPostRegistry.isReadyToHarvestId(
+                        "*Tool_Fishing_Trap_State_Definitions_Baited_StageFinal"),
+                "baited filled trap runtime state is harvestable");
+        Assert.isFalse(FishingPostRegistry.isReadyToHarvestId("Tool_Fishing_Trap"),
+                "fresh trap is not harvestable");
+        Assert.isTrue(com.cookieukw.SimTale.systems.NPCMovementHelper.isLiquidId("Fluid_Water"),
+                "water is liquid, never a walkable floor");
+        Assert.isTrue(com.cookieukw.SimTale.systems.NPCMovementHelper.isLiquidId("Fluid_Lava"),
+                "lava is liquid, never a walkable floor");
+        Assert.isFalse(com.cookieukw.SimTale.systems.NPCMovementHelper.isLiquidId("Soil_Grass"),
+                "land remains walkable");
         Assert.isTrue(LumberPostRegistry.isLumberPostId("Bench_Lumbermill"), "lumber post");
         Assert.isTrue(FarmPostRegistry.isFarmPostId("Deco_Scarecrow"), "farm post");
         Assert.isTrue(FarmPostRegistry.isFarmPostId("*Deco_Scarecrow_State_Definitions_Middle"),

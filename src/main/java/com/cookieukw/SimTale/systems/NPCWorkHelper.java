@@ -1,6 +1,7 @@
 package com.cookieukw.SimTale.systems;
 
 import com.cookieukw.SimTale.SimTale;
+import com.hypixel.hytale.builtin.adventure.farming.FarmingUtil;
 import com.cookieukw.SimTale.ai.RoutineAIComponent;
 import com.cookieukw.SimTale.ai.RoutineAIComponent.TaskType;
 import com.cookieukw.SimTale.core.lifecycle.WorkEligibility;
@@ -385,11 +386,20 @@ public class NPCWorkHelper {
                     Vector3d pos = transform.getPosition();
                     FishingPostRegistry.FishingPost post = FishingPostRegistry.claimNearest(world, pos.x, pos.y, pos.z, npc.entityId);
                     if (post != null) {
-                        ai.targetBlockPosition = new Vector3i(post.waterX(), post.waterY(), post.waterZ());
-                        ai.claimedWorkPost = new Vector3i(post.postX(), post.postY(), post.postZ());
-                        ai.currentTask = TaskType.MOVING_TO_WORK;
-                        ai.taskStartTime = world.getTick();
-                        playWalk(ref, store);
+                        Vector3i bank = FishingPostRegistry.findBankApproach(world, post, pos);
+                        if (bank != null) {
+                            ai.targetBlockPosition = bank;
+                            ai.claimedWorkPost = new Vector3i(post.postX(), post.postY(), post.postZ());
+                            ai.currentTask = TaskType.MOVING_TO_WORK;
+                            ai.taskStartTime = world.getTick();
+                            playWalk(ref, store);
+                        } else {
+                            /* No dry bank around the trap: release it so another spot (or a later
+                            terrain edit) is not blocked by a worker who could never arrive. */
+                            FishingPostRegistry.release(world, post.postX(), post.postY(), post.postZ(), npc.entityId);
+                            LOGGER.debug("[SimTale] NPC {} found fishing post ({},{},{}) with no standable bank nearby",
+                                    npc.name, post.postX(), post.postY(), post.postZ());
+                        }
                     }
                 } else if (npc.profession == Profession.LUMBERJACK) {
                     /* Same trade as fishing: the tree was already found when the lumbermill was
@@ -426,7 +436,7 @@ public class NPCWorkHelper {
                     ai.currentTask = TaskType.IDLE;
                     return;
                 }
-                if (isNear(npcPos, ai.targetBlockPosition.x + 0.5, ai.targetBlockPosition.z + 0.5)) {
+                if (isNearWorkTarget(world, npcPos, ai.targetBlockPosition)) {
                     NPCMovementHelper.clearMoveTarget(ref, ai);
                     /* Determine if harvesting or planting. Ripeness (not mere crop presence)
                     decides FARMING — otherwise a target reached while its crop was still
@@ -450,26 +460,32 @@ public class NPCWorkHelper {
                         continueOrFinishFarmWork(ai, npc, world, ref, store);
                     }
                 } else {
-                    NPCMovementHelper.moveTo(ref, ai, world, new Vector3d(ai.targetBlockPosition.x + 0.5, npcPos.y, ai.targetBlockPosition.z + 0.5));
+                    NPCMovementHelper.moveTo(ref, ai, world, new Vector3d(ai.targetBlockPosition.x + 0.5, ai.targetBlockPosition.y, ai.targetBlockPosition.z + 0.5));
                 }
             } else if (npc.profession == Profession.FISHERMAN) {
-                if (ai.targetBlockPosition == null) { ai.currentTask = TaskType.IDLE; return; }
-                // Approach from beside the water, not standing inside it.
-                if (isNear(npcPos, ai.targetBlockPosition.x + 0.5, ai.targetBlockPosition.z + 0.5)) {
+                if (ai.targetBlockPosition == null) {
+                    abandonTask(ref, ai, npc);
+                    return;
+                }
+                // The claim stores a dry bank tile; the trap itself stays in claimedWorkPost.
+                if (isNearWorkTarget(world, npcPos, ai.targetBlockPosition)) {
                     NPCMovementHelper.clearMoveTarget(ref, ai);
                     ai.currentTask = TaskType.FISHING;
                     ai.taskStartTime = world.getTick();
                 } else {
-                    NPCMovementHelper.moveTo(ref, ai, world, new Vector3d(ai.targetBlockPosition.x + 0.5, npcPos.y, ai.targetBlockPosition.z + 0.5));
+                    NPCMovementHelper.moveTo(ref, ai, world, new Vector3d(ai.targetBlockPosition.x + 0.5, ai.targetBlockPosition.y, ai.targetBlockPosition.z + 0.5));
                 }
             } else if (npc.profession == Profession.LUMBERJACK) {
-                if (ai.targetBlockPosition == null) { ai.currentTask = TaskType.IDLE; return; }
-                if (isNear(npcPos, ai.targetBlockPosition.x + 0.5, ai.targetBlockPosition.z + 0.5)) {
+                if (ai.targetBlockPosition == null) {
+                    abandonTask(ref, ai, npc);
+                    return;
+                }
+                if (isNearWorkTarget(world, npcPos, ai.targetBlockPosition)) {
                     NPCMovementHelper.clearMoveTarget(ref, ai);
                     ai.currentTask = TaskType.CHOPPING;
                     ai.taskStartTime = world.getTick();
                 } else {
-                    NPCMovementHelper.moveTo(ref, ai, world, new Vector3d(ai.targetBlockPosition.x + 0.5, npcPos.y, ai.targetBlockPosition.z + 0.5));
+                    NPCMovementHelper.moveTo(ref, ai, world, new Vector3d(ai.targetBlockPosition.x + 0.5, ai.targetBlockPosition.y, ai.targetBlockPosition.z + 0.5));
                 }
             }
         }
@@ -568,24 +584,52 @@ public class NPCWorkHelper {
         // FISHING State
         if (ai.currentTask == TaskType.FISHING) {
             if (ai.targetBlockPosition == null) { ai.currentTask = TaskType.IDLE; return; }
+            if (ai.claimedWorkPost != null) {
+                BlockType trap = NPCMovementHelper.getBlockTypeSafe(world, ai.claimedWorkPost);
+                if (trap == null || !FishingPostRegistry.isFishingPostId(trap.getId())) {
+                    releaseWorkPost(ai, npc);
+                    ai.targetBlockPosition = null;
+                    ai.currentTask = TaskType.IDLE;
+                    playIdleAnim(ref, store);
+                    return;
+                }
+            }
             if (world.getTick() - ai.taskStartTime == 1) {
                 playFish(ref, store);
             }
 
             if (world.getTick() - ai.taskStartTime >= GATHER_WORK_DURATION_TICKS) {
-                String fishId = rollFish();
-                ItemContainer inv = getInventory(store, ref);
-                if (inv != null) {
-                    ItemStack fish = new ItemStack(fishId, 1);
-                    if (inv.canAddItemStack(fish)) {
-                        inv.addItemStack(fish);
-                        LOGGER.debug("[SimTale] Fisherman NPC {} caught {}", npc.name, fishId);
-                    } else {
-                        LOGGER.debug("[SimTale] Fisherman NPC {} caught {} but inventory is full — lost", npc.name, fishId);
+                boolean harvestedTrap = false;
+                if (ai.claimedWorkPost != null
+                        && FishingPostRegistry.isReadyToHarvest(world, ai.claimedWorkPost.x,
+                                ai.claimedWorkPost.y, ai.claimedWorkPost.z)) {
+                    try {
+                        /* Use Hytale's own harvest path: it gives the trap's native fish/junk
+                        drops directly to the NPC and restarts its growth cycle. */
+                        harvestedTrap = FarmingUtil.harvest(world.getChunkStore().getStore(), store, ref, ai.claimedWorkPost);
+                    } catch (RuntimeException exception) {
+                        LOGGER.debug("[SimTale] Fishing trap harvest failed for NPC {} at {}: {}",
+                                npc.name, ai.claimedWorkPost, exception.toString());
+                    }
+                }
+                if (harvestedTrap) {
+                    LOGGER.debug("[SimTale] Fisherman NPC {} harvested fishing trap at {}", npc.name, ai.claimedWorkPost);
+                } else {
+                    String fishId = rollFish();
+                    ItemContainer inv = getInventory(store, ref);
+                    if (inv != null) {
+                        ItemStack fish = new ItemStack(fishId, 1);
+                        if (inv.canAddItemStack(fish)) {
+                            inv.addItemStack(fish);
+                            LOGGER.debug("[SimTale] Fisherman NPC {} caught {}", npc.name, fishId);
+                        } else {
+                            LOGGER.debug("[SimTale] Fisherman NPC {} caught {} but inventory is full — lost", npc.name, fishId);
+                        }
                     }
                 }
                 applyWorkSatisfaction(npc, world.getTick());
                 releaseWorkPost(ai, npc);
+                ai.targetBlockPosition = null;
                 ai.currentTask = TaskType.IDLE;
                 playIdleAnim(ref, store);
             }
@@ -945,6 +989,16 @@ public class NPCWorkHelper {
         double dx = targetX - pos.x;
         double dz = targetZ - pos.z;
         return dx * dx + dz * dz < NPCWorkHelper.WORK_REACH_DISTANCE_SQ;
+    }
+
+    /** Work arrival also needs line of sight to the approach tile, so a wall between the
+     * NPC and the block cannot let her gather/plant through it. */
+    private static boolean isNearWorkTarget(World world, Vector3d pos, Vector3i target) {
+        double dx = target.x + 0.5 - pos.x;
+        double dz = target.z + 0.5 - pos.z;
+        double dy = target.y - pos.y;
+        if (dx * dx + dz * dz >= WORK_REACH_DISTANCE_SQ || Math.abs(dy) > 2.0) return false;
+        return NPCMovementHelper.hasClearPath(world, pos, target);
     }
 
     // ── Crop / seed / animal keyword lookups ─────────────────────────────────

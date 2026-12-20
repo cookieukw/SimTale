@@ -147,8 +147,8 @@ public class ChildPlayHelper {
             partnerAi.playRoundsLeft = HIDESEEK_ROUNDS;
             if (partnerTransform != null) {
                 Vector3d seekerPos = transform != null ? transform.getPosition() : null;
-                partnerAi.targetBlockPosition = pickHideSpot(partnerTransform, seekerPos);
-                Vector3d target = new Vector3d(partnerAi.targetBlockPosition.x + 0.5, partnerTransform.getPosition().y, partnerAi.targetBlockPosition.z + 0.5);
+                partnerAi.targetBlockPosition = pickHideSpot(world, partnerTransform, seekerPos);
+                Vector3d target = new Vector3d(partnerAi.targetBlockPosition.x + 0.5, partnerAi.targetBlockPosition.y, partnerAi.targetBlockPosition.z + 0.5);
                 NPCMovementHelper.moveTo(partnerRef, partnerAi, world, target);
                 NPCMovementHelper.playAnim(partnerRef, NPCSocialHelper.walkAnimation(), "Walk", store);
             }
@@ -273,10 +273,10 @@ public class ChildPlayHelper {
             return;
         }
         if (ai.targetBlockPosition == null) {
-            ai.targetBlockPosition = pickHideSpot(transform, null);
+            ai.targetBlockPosition = pickHideSpot(world, transform, null);
         }
 
-        Vector3d target = new Vector3d(ai.targetBlockPosition.x + 0.5, transform.getPosition().y, ai.targetBlockPosition.z + 0.5);
+        Vector3d target = new Vector3d(ai.targetBlockPosition.x + 0.5, ai.targetBlockPosition.y, ai.targetBlockPosition.z + 0.5);
         double distSq = transform.getPosition().distanceSquared(target);
         if (distSq <= HIDE_REACH_DISTANCE_SQ) {
             NPCMovementHelper.clearMoveTarget(ref, ai);
@@ -347,8 +347,8 @@ public class ChildPlayHelper {
                 announcePlayEvent(npc, transform, store, "npc-dialogues.playing.hideseek_found", 2);
                 // Roles rotate: whoever was just found now seeks, whoever found them hides.
                 ai.currentTask = TaskType.MOVING_TO_HIDE;
-                ai.targetBlockPosition = pickHideSpot(transform, hiderT.getPosition());
-                Vector3d target = new Vector3d(ai.targetBlockPosition.x + 0.5, transform.getPosition().y, ai.targetBlockPosition.z + 0.5);
+                ai.targetBlockPosition = pickHideSpot(world, transform, hiderT.getPosition());
+                Vector3d target = new Vector3d(ai.targetBlockPosition.x + 0.5, ai.targetBlockPosition.y, ai.targetBlockPosition.z + 0.5);
                 NPCMovementHelper.moveTo(ref, ai, world, target);
                 NPCMovementHelper.playAnim(ref, NPCSocialHelper.walkAnimation(), "Walk", store);
 
@@ -364,9 +364,9 @@ public class ChildPlayHelper {
         NPCMovementHelper.moveTo(ref, ai, world, hiderT.getPosition());
     }
 
-    /** Random point within {@link #HIDE_SEEK_RADIUS} of where the hider stands right now,
-     *  biased away from the seeker if known. */
-    private static Vector3i pickHideSpot(TransformComponent transform, Vector3d awayFrom) {
+    /** Random standable point within {@link #HIDE_SEEK_RADIUS} of where the hider stands right
+     *  now, biased away from the seeker if known. */
+    private static Vector3i pickHideSpot(World world, TransformComponent transform, Vector3d awayFrom) {
         Vector3d pos = transform.getPosition();
         double baseAngle;
         if (awayFrom != null) {
@@ -380,12 +380,17 @@ public class ChildPlayHelper {
         } else {
             baseAngle = ThreadLocalRandom.current().nextDouble(0, Math.PI * 2.0);
         }
-        double angle = baseAngle + ThreadLocalRandom.current().nextDouble(-Math.PI / 3.0, Math.PI / 3.0);
-        double radius = 6.0 + ThreadLocalRandom.current().nextDouble(0, HIDE_SEEK_RADIUS - 6.0);
-        return new Vector3i(
-                (int) (pos.x + Math.cos(angle) * radius),
-                (int) pos.y,
-                (int) (pos.z + Math.sin(angle) * radius));
+        int baseY = (int) Math.floor(pos.y);
+        for (int attempt = 0; attempt < 24; attempt++) {
+            double angle = baseAngle + ThreadLocalRandom.current().nextDouble(-Math.PI / 3.0, Math.PI / 3.0);
+            double radius = 6.0 + ThreadLocalRandom.current().nextDouble(0, HIDE_SEEK_RADIUS - 6.0);
+            Vector3i candidate = new Vector3i(
+                    (int) Math.floor(pos.x + Math.cos(angle) * radius),
+                    baseY,
+                    (int) Math.floor(pos.z + Math.sin(angle) * radius));
+            if (NPCMovementHelper.isStandable(candidate, world)) return candidate;
+        }
+        return new Vector3i((int) Math.floor(pos.x), baseY, (int) Math.floor(pos.z));
     }
 
     /**

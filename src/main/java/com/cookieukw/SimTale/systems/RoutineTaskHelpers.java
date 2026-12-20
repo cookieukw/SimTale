@@ -119,9 +119,16 @@ final class RoutineTaskHelpers {
             }
             Vector3d pos = transform.getPosition();
             Vector3d bathSeat = bathSeatPosition(ai.targetBlockPosition, npc);
-            double dx = bathSeat.x - pos.x;
-            double dz = bathSeat.z - pos.z;
-            if (dx * dx + dz * dz < 2.0 * 2.0) {
+            Vector3i standPos = NPCMovementHelper.findStandableBeside(ai.targetBlockPosition, transform, world);
+            Vector3d target = standPos != null
+                    ? new Vector3d(standPos.x + 0.5, standPos.y, standPos.z + 0.5)
+                    : new Vector3d(bathSeat.x, pos.y, bathSeat.z);
+            double dx = target.x - pos.x;
+            double dy = target.y - pos.y;
+            double dz = target.z - pos.z;
+            boolean reachedBank = dx * dx + dz * dz < 2.0 * 2.0 && Math.abs(dy) <= 2.0
+                    && (standPos == null || NPCMovementHelper.hasClearPath(world, pos, standPos));
+            if (reachedBank) {
                 NPCMovementHelper.clearMoveTarget(ref, ai);
                 transform.getPosition().set(bathSeat);
                 NPCMovementHelper.setSittingState(ref, store, commandBuffer, true);
@@ -130,10 +137,6 @@ final class RoutineTaskHelpers {
                 RoutineAISystem.LOGGER.info("[SimTale] NPC '{}' sat in bathtub at ({},{},{})",
                         npc.name, ai.targetBlockPosition.x, ai.targetBlockPosition.y, ai.targetBlockPosition.z);
             } else {
-                Vector3i standPos = NPCMovementHelper.findStandableBeside(ai.targetBlockPosition, transform, world);
-                Vector3d target = standPos != null
-                        ? new Vector3d(standPos.x + 0.5, standPos.y, standPos.z + 0.5)
-                        : new Vector3d(bathSeat.x, pos.y, bathSeat.z);
                 NPCMovementHelper.moveTo(ref, ai, world, target);
             }
         }

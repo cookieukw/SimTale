@@ -1321,6 +1321,9 @@ once per NPC per tick for nothing.
     }
 
     private static void clearAutonomyState(RoutineAIComponent ai, SimNPCComponent npc, World world, Store<EntityStore> store) {
+        /* A sleep/hunger interrupt changes the task without going through abandonTask; free any
+        claimed fishing/lumber/farm post here or it stays reserved until the NPC happens to die. */
+        if (npc != null) NPCWorkHelper.releaseWorkPost(ai, npc);
         if (ai.socializeTargetId != null && npc != null && npc.entityId != null && world != null && store != null) {
             Ref<EntityStore> targetRef = world.getEntityStore().getRefFromUUID(ai.socializeTargetId);
             if (targetRef != null && targetRef.isValid()) {

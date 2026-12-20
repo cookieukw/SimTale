@@ -172,8 +172,13 @@ public class NPCSocialHelper {
         Vector3d targetPos = targetTransform.getPosition();
         double dx = targetPos.x - myPos.x;
         double dz = targetPos.z - myPos.z;
+        double dy = targetPos.y - myPos.y;
+        boolean sameLevelAndOpen = Math.abs(dy) <= 2.0
+                && NPCMovementHelper.hasClearPath(world, myPos,
+                        new Vector3i((int) Math.floor(targetPos.x), (int) Math.floor(targetPos.y),
+                                (int) Math.floor(targetPos.z)));
 
-        if (dx * dx + dz * dz < SOCIALIZE_REACH_DISTANCE_SQ) {
+        if (dx * dx + dz * dz < SOCIALIZE_REACH_DISTANCE_SQ && sameLevelAndOpen) {
             NPCMovementHelper.clearMoveTarget(ref, ai);
             ai.targetBlockPosition = null;
             ai.currentTask = TaskType.SOCIALIZING;
@@ -231,7 +236,7 @@ public class NPCSocialHelper {
                 double stopDist = 1.5;
                 double approachX = targetPos.x - (dx / dist) * stopDist;
                 double approachZ = targetPos.z - (dz / dist) * stopDist;
-                NPCMovementHelper.moveTo(ref, ai, world, new Vector3d(approachX, myPos.y, approachZ));
+                NPCMovementHelper.moveTo(ref, ai, world, new Vector3d(approachX, targetPos.y, approachZ));
             }
         }
     }
