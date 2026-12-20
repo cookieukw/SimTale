@@ -1,5 +1,39 @@
 # Changelog
 
+## [1.5.2] — 2026-12-20
+
+### Calhambeque
+
+- Fixed reverse: holding S now brakes to a stop and then engages reverse, while W brakes a reversing car before driving forward.
+- Fixed driving controls so movement and steering actions reach the car correctly, and jumping is blocked while seated.
+- Replaced the forced reverse camera with a free-look third-person camera.
+- Fixed vehicle audio event lookup for the engine, horn, gearbox, brakes and handbrake, with looped engine samples and nearby 3D playback.
+- Connected idle, driving and reverse animations to the vehicle's actual movement.
+- Registered the driving HUD so speed, steering, pedals and gear update live.
+- Headlights now toggle with L and cast a dynamic light.
+- Reset car state and rider controls cleanly on exit or world reload.
+
+### Plumbob
+
+- Player plumbobs now attach directly to the player as a passive client-rendered component, following movement without network lag.
+- Added cleanup when the player entity is removed or changes worlds.
+
+### Pathfinding and workers
+
+- NPCs no longer treat liquid blocks as walkable floors.
+- Movement targets inside walls, furniture, trees or water are redirected to the nearest standable tile.
+- Added stuck detection with automatic repathing and recovery when an NPC is embedded in solid geometry.
+- Chairs and baths now require a clear path before seating/teleporting NPCs.
+- Hobbies, conversations, hide-and-seek spots and work destinations validate reachable positions and clear paths.
+- Work posts are released when sleep or hunger interrupts a worker.
+- Fixed fishing posts across worlds and preserved registrations while chunks are unloaded.
+- Fishermen now walk to a dry bank beside their fishing trap. Full traps are harvested through Hytale's native farming harvest path, granting the trap's drops and restarting its growth cycle.
+
+### Compatibility
+
+- Updated SimTale version to 1.5.2.
+- Updated the Hytale server compatibility target to 0.9.0 (`^0.9.0`).
+
 ## [0.5.1]
 
 ### NPCs, appearance and revival

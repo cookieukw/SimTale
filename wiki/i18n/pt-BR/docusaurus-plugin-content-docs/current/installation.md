@@ -9,7 +9,7 @@ title: Instalação
 
 | Item                     | Versão     | Obrigatório                                   |
 | ------------------------ | ---------- | --------------------------------------------- |
-| Servidor Hytale          | `^0.8.2`   | sim                                           |
+| Servidor Hytale          | `^0.9.0`   | sim                                           |
 | Caskara (banco de dados) | `>= 3.0.4` | sim                                           |
 | RuneCore                 | `>= 1.0.12` | sim — usado para aplicar dano e cura aos NPCs |
 | Java                     | 25         | apenas para compilar (build)                  |

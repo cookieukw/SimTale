@@ -9,7 +9,7 @@ title: Installation
 
 | Item               | Version    | Required                                       |
 | ------------------ | ---------- | ---------------------------------------------- |
-| Hytale server      | `^0.8.2`   | yes                                            |
+| Hytale server      | `^0.9.0`   | yes                                            |
 | Caskara (database) | `>= 3.0.4` | yes                                            |
 | RuneCore           | `>= 1.0.12` | yes — used to apply damage and healing to NPCs |
 | Java               | 25         | only to build                                  |
