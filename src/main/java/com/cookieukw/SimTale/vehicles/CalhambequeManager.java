@@ -66,6 +66,7 @@ public class CalhambequeManager {
     private static final Map<UUID, Ref<EntityStore>> RIDING = new ConcurrentHashMap<>();
     private static final Map<UUID, Set<com.hypixel.hytale.protocol.packets.interface_.HudComponent>>
             PREVIOUS_HUD = new ConcurrentHashMap<>();
+    private static final Map<UUID, CalhambequeHud> ACTIVE_HUDS = new ConcurrentHashMap<>();
     public static final String ACTION_ACCELERATE = "SimTale_CarAccelerate";
     public static final String ACTION_BRAKE = "SimTale_CarBrake";
     public static final String ACTION_STEER_LEFT = "SimTale_CarSteerLeft";
@@ -311,6 +312,7 @@ public class CalhambequeManager {
         if (uuid != null) {
             RIDING.remove(uuid);
             PREVIOUS_HUD.remove(uuid);
+            ACTIVE_HUDS.remove(uuid);
         }
     }
 
@@ -412,7 +414,9 @@ public class CalhambequeManager {
         PREVIOUS_HUD.put(uuid, previous);
         // Zero visible components means no vanilla HUD: hotbar, status, reticle, chat, compass, etc.
         player.getHudManager().setVisibleHudComponents(playerRefComp);
-        player.getHudManager().addCustomHud(playerRefComp, new CalhambequeHud(playerRefComp));
+        CalhambequeHud hud = new CalhambequeHud(playerRefComp);
+        ACTIVE_HUDS.put(uuid, hud);
+        player.getHudManager().addCustomHud(playerRefComp, hud);
     }
 
     private static void hideDrivingHud(Store<EntityStore> store, PlayerRef playerRefComp) {
@@ -421,6 +425,7 @@ public class CalhambequeManager {
         if (playerRef == null || !playerRef.isValid()) return;
         Player player = store.getComponent(playerRef, Player.getComponentType());
         if (player == null) return;
+        ACTIVE_HUDS.remove(playerRefComp.getUuid());
         player.getHudManager().removeCustomHud(playerRefComp, CalhambequeHud.KEY);
         Set<com.hypixel.hytale.protocol.packets.interface_.HudComponent> previous =
                 PREVIOUS_HUD.remove(playerRefComp.getUuid());
@@ -434,13 +439,39 @@ public class CalhambequeManager {
     /** Updates the visible vehicle overlay without rebuilding it. */
     public static void updateDrivingHud(PlayerRef playerRefComp, CalhambequeComponent car) {
         if (playerRefComp == null || car == null) return;
-        Ref<EntityStore> playerRef = playerRefComp.getReference();
-        if (playerRef == null || !playerRef.isValid()) return;
-        Player player = playerRef.getStore().getComponent(playerRef, Player.getComponentType());
-        if (player == null) return;
-        com.hypixel.hytale.server.core.entity.entities.player.hud.CustomUIHud custom =
-                player.getHudManager().getCustomHud(CalhambequeHud.KEY);
-        if (custom instanceof CalhambequeHud hud) hud.updateState(car);
+        UUID uuid = playerRefComp.getUuid();
+        CalhambequeHud hud = ACTIVE_HUDS.get(uuid);
+        if (hud == null) {
+            Ref<EntityStore> playerRef = playerRefComp.getReference();
+            if (playerRef == null || !playerRef.isValid()) return;
+            Store<EntityStore> store = playerRef.getStore();
+            if (store == null) return;
+            Player player = store.getComponent(playerRef, Player.getComponentType());
+            if (player == null) return;
+            var custom = player.getHudManager().getCustomHud(CalhambequeHud.KEY);
+            if (custom instanceof CalhambequeHud found) {
+                hud = found;
+                ACTIVE_HUDS.put(uuid, hud);
+            } else {
+                return;
+            }
+        }
+        final CalhambequeHud target = hud;
+        World world = uuidWorld(playerRefComp);
+        if (world != null) {
+            world.execute(() -> target.updateState(car));
+        } else {
+            target.updateState(car);
+        }
+    }
+
+    private static World uuidWorld(PlayerRef playerRefComp) {
+        try {
+            Ref<EntityStore> ref = playerRefComp.getReference();
+            return ref != null ? ref.getStore().getExternalData().getWorld() : null;
+        } catch (RuntimeException ignored) {
+            return null;
+        }
     }
 
     private static void enableRiderControls(Store<EntityStore> store, PlayerRef playerRefComp, int carNetId) {
