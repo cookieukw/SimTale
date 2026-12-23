@@ -13,7 +13,11 @@ You need to invite a resident to start your village. Craft an <img src="/img/Imm
 - 1x <img src="/img/Deco_Inkwell.png" width="24" align="absmiddle"/> Inkwell (`Deco_Inkwell`)
 - 1x <img src="/img/Ingredient_Leather_Light.png" width="24" align="absmiddle"/> Light Leather (`Ingredient_Leather_Light`)
 
-Use the contract to spawn a new resident. 
+Use the contract to invite a new resident. The first resident can settle without a house.
+After that, each invitation needs an unclaimed bed in a valid house within 64 horizontal blocks,
+with room for any nearby residents still waiting for beds. There is no daily immigration cycle.
+Server administrators can optionally set `immigrationServerLimit` in `simtale-config.json`;
+`0` leaves capacity up to housing.
 
 The generated NPC receives one of **800 distinct visual models** and is instantiated with randomized properties for name, personality matrix, behavioral traits, occupation, hobbies, and dietary preferences.
 

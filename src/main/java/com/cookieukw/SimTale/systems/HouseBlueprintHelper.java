@@ -88,11 +88,12 @@ public final class HouseBlueprintHelper {
 
         HouseManager.HouseScanResult raw = HouseManager.scanHouseFromBed(world, bed);
         HouseManager.HouseCompatibilityResult result =
-                HouseManager.checkFullCompatibility(world, bed, playerRef.getUuid());
+                HouseManager.checkFullCompatibility(world, bed, playerRef.getUuid(), raw);
 
         playerRef.sendMessage(HouseManager.buildCompatibilityReport(result));
         playerRef.sendMessage(Message.translation("general.blueprint.summary")
                 .param("interior", raw.interiorBlocks().size())
+                .param("minimum", HouseManager.MIN_INTERIOR_BLOCKS)
                 .param("doors", raw.doorBlocks().size())
                 .param("chests", raw.chestBlocks().size()));
 

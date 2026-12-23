@@ -31,6 +31,7 @@ public final class ProximityConfigTests {
                 "villageChestDepositChance default should be 0.30");
         Assert.isTrue(cfg.villageSafeZoneEnabled, "villageSafeZoneEnabled default should be true");
         Assert.isTrue(cfg.villageRegenEnabled, "villageRegenEnabled default should be true");
+        Assert.equal(cfg.immigrationServerLimit, 0, "immigration should default to housing-based capacity");
         Assert.isFalse(cfg.hostileMobsCanAttackNpcs,
                 "hostileMobsCanAttackNpcs must default to false so only the Reaper can kill NPCs");
     }
@@ -51,6 +52,7 @@ public final class ProximityConfigTests {
             custom.villageChestDepositChance = 0.75;
             custom.villageSafeZoneEnabled = false;
             custom.villageRegenEnabled = false;
+            custom.immigrationServerLimit = 28;
             custom.hostileMobsCanAttackNpcs = true;
 
             SimTaleConfigManager.setConfig(custom);
@@ -93,6 +95,7 @@ public final class ProximityConfigTests {
                     "loaded villageSafeZoneEnabled should match saved");
             Assert.isFalse(loaded.villageRegenEnabled,
                     "loaded villageRegenEnabled should match saved");
+            Assert.equal(loaded.immigrationServerLimit, 28, "the optional immigration cap should persist");
             Assert.isTrue(loaded.hostileMobsCanAttackNpcs,
                     "loaded hostileMobsCanAttackNpcs should match saved");
 

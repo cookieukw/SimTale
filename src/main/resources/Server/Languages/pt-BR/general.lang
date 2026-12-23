@@ -78,7 +78,8 @@ bell.rang_none = O sino da vila tocou o recolher, mas não há moradores por per
 bell.cooldown = O sino ainda está ecoando... Aguarde um momento antes de tocar novamente.
 bell.uses_left = Sino da vila tocado! Restam {count} usos.
 bell.broke = O sino da vila quebrou após o último toque!
-contract.village_full = A vila já está cheia — não há espaço para mais um morador agora.
+contract.village_full = O servidor atingiu o limite de imigração ({active}/{limit} Sims ativos).
+contract.no_housing = Nenhuma cama livre foi encontrada em uma casa válida por perto. Use a Planta da Casa para conferir a moradia.
 contract.failed = O contrato não encontrou ninguém disposto a se mudar agora. Tente de novo.
 contract.arrived = {name} chegou para morar na vila!
 contract.arrived_unnamed = Um novo morador chegou à vila!
@@ -87,7 +88,7 @@ cake.no_npc_nearby = Aproxime-se de um morador para comemorar e oferecer o bolo.
 ring.holding = Entregue a aliança a um morador por perto, em vez de usá-la sozinha.
 
 blueprint.no_bed_nearby = Nenhuma cama registrada num raio de {radius} blocos. Fique perto da cama da casa que você quer conferir.
-blueprint.summary = Interior: {interior} blocos | Portas: {doors} | Baús: {chests}
+blueprint.summary = Interior: {interior}/{minimum} blocos (mínimo) | Portas: {doors} | Baús: {chests}
 blueprint.unloaded = Parte desta casa está num chunk não carregado. Chegue mais perto / carregue a área e escaneie de novo.
 blueprint.overflowed = A varredura passou de 512 blocos internos: o cômodo está aberto para fora ou é muito maior que uma casa.
 

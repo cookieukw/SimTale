@@ -71,6 +71,9 @@ public class SimTaleConfig {
     /** Grants a RuneCore regeneration effect to players standing inside the village safe zone. */
     public boolean villageRegenEnabled = true;
 
+    /** Optional server-wide limit for immigration contracts. Zero disables the ceiling. */
+    public int immigrationServerLimit = 0;
+
     /**
      * Allows known hostile mobs to damage SimTale NPCs outside the village safe zone.
      * Disabled by default: no entity or environmental damage can kill an NPC; the Grim Reaper
