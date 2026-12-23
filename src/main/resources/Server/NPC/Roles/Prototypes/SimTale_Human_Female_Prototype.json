@@ -1,0 +1,27 @@
+{
+  "Type": "Generic",
+  "Appearance": "SimTale_Human_Female_Prototype",
+  "NameTranslationKey": "npc.simtale.name",
+  "MaxHealth": 200,
+  "MotionControllerList": [
+    {
+      "Type": "Walk",
+      "MaxWalkSpeed": 3,
+      "Gravity": 10,
+      "MaxFallSpeed": 8,
+      "Acceleration": 10
+    }
+  ],
+  "StartState": "Idle",
+  "Instructions": [
+    {
+      "Sensor": {
+        "Type": "State",
+        "State": "Idle"
+      },
+      "BodyMotion": {
+        "Type": "Nothing"
+      }
+    }
+  ]
+}
