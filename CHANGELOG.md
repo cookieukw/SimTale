@@ -1,5 +1,25 @@
 # Changelog
 
+## [1.6.0] — 2026-12-23
+
+### Vilas e imigração
+
+- A capacidade de imigração agora acompanha as moradias disponíveis. O primeiro Sim pode chegar sem casa; os convites seguintes precisam de uma cama livre numa casa válida próxima, descontando as vagas dos moradores próximos ainda sem cama.
+- A imigração continua por contrato. Se o convite for recusado, o item é preservado e o jogo informa se faltou moradia ou se o servidor atingiu o teto opcional.
+- Administradores podem definir `immigrationServerLimit` em `simtale-config.json`. O padrão `0` desativa o teto do servidor.
+- A Planta da Casa agora mostra o tamanho do interior junto do mínimo de 50 blocos.
+
+### Movimento e visual dos NPCs
+
+- Adicionado suporte experimental a escadas de mão. Se o Sim travar ao lado de uma escada contínua, pode tentar usá-la quando houver uma saída livre no andar de destino.
+- O Plumbob ganhou um modelo de oito quads e novas texturas de humor.
+- Adicionado um protótipo separado de NPC feminina para testes visuais.
+- O manifesto aceita o Hytale 0.9.0 e suas pré-releases.
+
+### Calhambeque
+
+- Reduzido o volume do motor e da buzina. Corrigida a sobreposição dos trechos do motor e dos toques consecutivos da buzina.
+
 ## [0.5.1]
 
 ### NPCs, aparência e revival

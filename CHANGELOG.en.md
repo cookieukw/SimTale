@@ -1,5 +1,28 @@
 # Changelog
 
+## [1.6.0] — 2026-12-23
+
+### Villages and immigration
+
+- Replaced the fixed 10-Sim immigration limit with capacity based on available housing. The first resident can arrive without a house; later invitations require a free bed in a valid house nearby, after accounting for nearby residents who still need beds.
+- Immigration still requires a contract. A rejected invitation keeps the contract and explains whether housing or the optional server limit blocked it.
+- Server admins can set `immigrationServerLimit` in `simtale-config.json`. It defaults to `0`, which disables the server-wide cap.
+- The House Blueprint now shows the scanned interior volume alongside the 50-block minimum.
+
+### NPC movement and visuals
+
+- Added experimental ladder traversal. Sims that stall next to a continuous climbable ladder can try to use it if there's a clear landing on the destination floor.
+- Replaced the Plumbob with an eight-quad model and updated the mood textures to match.
+- Added a separately spawnable female NPC model prototype for visual testing.
+
+### Calhambeque
+
+- Lowered engine and horn volume and fixed overlapping engine clips and repeated horn pulses.
+
+### Compatibility
+
+- The manifest accepts Hytale 0.9.0 and its pre-release builds.
+
 ## [1.5.2] — 2026-12-20
 
 ### Calhambeque
