@@ -1,0 +1,19 @@
+{
+  "Layers": [
+    {
+      "Files": [
+        "Sounds/SimTale/Calhambeque/engine_medium_01.ogg",
+        "Sounds/SimTale/Calhambeque/engine_medium_02.ogg",
+        "Sounds/SimTale/Calhambeque/engine_medium_03.ogg",
+        "Sounds/SimTale/Calhambeque/engine_medium_04.ogg"
+      ],
+      "RoundRobinHistorySize": 4,
+      "Volume": 0.0
+    }
+  ],
+  "Volume": -11.0,
+  "MaxInstance": 2,
+  "PreventSoundInterruption": false,
+  "MaxDistance": 32.0,
+  "StartAttenuationDistance": 3.0
+}

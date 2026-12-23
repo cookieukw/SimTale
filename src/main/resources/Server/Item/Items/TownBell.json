@@ -1,7 +1,7 @@
 {
   "TranslationProperties": {
-    "Name": "item.town_bell.name",
-    "Description": "item.town_bell.description"
+    "Name": "server.items.TownBell.name",
+    "Description": "server.items.TownBell.description"
   },
   "Icon": "Icons/Items/TownBell.png",
   "Model": "Resources/TownBell/TownBell.blockymodel",

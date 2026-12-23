@@ -1,7 +1,7 @@
 {
   "TranslationProperties": {
-    "Name": "item.innkeepers_ledger.name",
-    "Description": "item.innkeepers_ledger.description"
+    "Name": "server.items.InnkeepersLedger.name",
+    "Description": "server.items.InnkeepersLedger.description"
   },
   "Icon": "Icons/Items/InnkeepersLedger.png",
   "Model": "Resources/InnkeepersLedger/InnkeepersLedger.blockymodel",

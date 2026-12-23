@@ -5,7 +5,7 @@ title: Beds and residents
 
 # Beds and residents
 
-## Claiming
+## <img className="wiki-ui-icon" src="/img/ui-icons/bed.svg" alt="" aria-hidden="true" /> Claiming
 
 An NPC without a bed looks for a free one nearby. When it finds one, it walks over, claims it, and
 from then on that house is home.
@@ -31,12 +31,12 @@ It opens a screen listing every registered bed with its coordinates and its owne
 The screen also shows the total count, so "no beds registered" is distinguishable from "the list
 failed to draw".
 
-## <img src="/img/Br.svg" alt="Br" width="38" align="absmiddle" />eaking a bed {#breaking-a-bed}
+## Breaking a bed {#breaking-a-bed}
 
 Breaking the bed of a sleeping NPC wakes her up cleanly and releases the house. She will look for
 another bed.
 
-## Sleep schedule
+## <img className="wiki-ui-icon" src="/img/ui-icons/sleep.svg" alt="" aria-hidden="true" /> Sleep schedule
 
 | Who | Sleeps |
 |---|---|

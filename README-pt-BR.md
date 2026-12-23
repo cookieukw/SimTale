@@ -71,6 +71,8 @@ Esta seção é para **jogadores**. Se você gerencia um servidor ou quer trabal
 | Caskara (banco de dados) | `>= 3.0.4` | sim                                           |
 | RuneCore                 | `>= 1.0.12` | sim — usado para aplicar dano e cura aos NPCs |
 | Java                     | 25         | apenas para compilar (build)                  |
+| Python 3                 | `3.x`      | apenas para compilar (build)                  |
+| Inkscape                 | `1.0+`     | apenas para gerar os PNGs dos ícones da UI    |
 
 > **Nota:** De onde vêm esses números
 > `ServerVersion` e `Dependencies` no `manifest.json` do mod. RuneCore está declarado lá e fornece
@@ -99,6 +101,11 @@ algo novo.
 O build pode usar os jars da instalação local em vez dos jars antigos de fallback em `libs/`.
 Configure `hytale.server.jar`, `caskara.api.jar` e `runecore.api.jar` no seu `local.properties`, ou
 sobrescreva um deles ao compilar outra versão:
+
+Os SVGs-fonte dos ícones da UI ficam em `src/main/ui-icons`. Durante o build, somente os ícones
+referenciados pelos arquivos `.ui` são convertidos em PNGs temporários em `build/` e incluídos no
+mod. Os SVGs não são empacotados. Para isso, o ambiente de build precisa do Python 3 e do Inkscape
+1.0 ou mais recente.
 
 ```bash
 ./gradlew -Phytale.server.jar=/caminho/para/pre-release/Server/HytaleServer.jar compileJava
@@ -1167,3 +1174,16 @@ e `npm run crowdin:sync`.
 
 > **Cuidado:** enviar traduções pode sobrescrever textos mais novos e ainda não aprovados no
 > Crowdin. Prefira enviar um único locale quando você alterou só aquele idioma.
+
+## Créditos dos ícones
+
+Sete ícones são baseados no Font Awesome Free 6.7.2, da Fonticons, Inc.: `bed`, `carry`
+(`hands-holding-child`), `link`, `unlink` (`link-slash`), `piggy-bank`,
+`profession-farmer` (`seedling`) e `profession-fisherman` (`fish`). Eles estão licenciados sob
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Os ícones foram recoloridos,
+redimensionados, centralizados e exportados; a geometria original foi mantida. Nenhuma fonte
+tipográfica do Font Awesome é distribuída.
+
+Veja [`licenses/SIMTALE-ICON-ATTRIBUTION.md`](licenses/SIMTALE-ICON-ATTRIBUTION.md) para os links
+das fontes e [`licenses/FONT-AWESOME-LICENSE.txt`](licenses/FONT-AWESOME-LICENSE.txt) para o texto
+da licença.

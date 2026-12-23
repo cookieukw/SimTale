@@ -5,6 +5,7 @@ import com.cookieukw.SimTale.core.AssetIds;
 import com.cookieukw.SimTale.core.SimLog;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.universe.world.World;
+import org.joml.Vector3d;
 import org.joml.Vector3i;
 
 import java.util.Collections;
@@ -53,11 +54,62 @@ public final class FishingPostRegistry {
         return type.getId().toLowerCase(Locale.ROOT).startsWith("fluid_water");
     }
 
+    /** Runtime ids for the filled trap carry the {@code StageFinal} state decoration. */
+    public static boolean isReadyToHarvestId(String id) {
+        return isFishingPostId(id) && AssetIds.containsAny(id, "stagefinal");
+    }
+
+    /** Whether the trap block at {@code pos} is currently in a harvestable state. */
+    public static boolean isReadyToHarvest(World world, int x, int y, int z) {
+        BlockType type = NPCMovementHelper.getBlockTypeSafe(world, x, y, z);
+        return type != null && isReadyToHarvestId(type.getId());
+    }
+
+    /**
+     * Finds a dry, standable bank tile for a fisherman instead of sending the pathfinder into
+     * the water block. Prefers a tile with a clear straight-line approach from the NPC; falls
+     * back to the nearest valid shore tile when walls or corners hide every candidate.
+     */
+    public static Vector3i findBankApproach(World world, FishingPost post, Vector3d fromPos) {
+        if (world == null || post == null || fromPos == null) return null;
+        int radius = 6;
+        Vector3i bestVisible = null;
+        double bestVisibleDistSq = Double.MAX_VALUE;
+        Vector3i bestAny = null;
+        double bestAnyDistSq = Double.MAX_VALUE;
+        for (int dy : new int[]{0, 1, -1, 2, -2}) {
+            for (int dx = -radius; dx <= radius; dx++) {
+                for (int dz = -radius; dz <= radius; dz++) {
+                    if (dx * dx + dz * dz > radius * radius) continue;
+                    Vector3i candidate = new Vector3i(post.postX() + dx, post.postY() + dy, post.postZ() + dz);
+                    if (!NPCMovementHelper.isStandable(candidate, world)) continue;
+                    BlockType block = NPCMovementHelper.getBlockTypeSafe(world, candidate);
+                    if (block == null || NPCMovementHelper.isLiquidId(block.getId())) continue;
+                    double ddx = candidate.x + 0.5 - fromPos.x;
+                    double ddy = candidate.y - fromPos.y;
+                    double ddz = candidate.z + 0.5 - fromPos.z;
+                    double distSq = ddx * ddx + ddy * ddy + ddz * ddz;
+                    if (distSq < bestAnyDistSq) {
+                        bestAnyDistSq = distSq;
+                        bestAny = candidate;
+                    }
+                    if (NPCMovementHelper.hasClearPath(world, fromPos, candidate) && distSq < bestVisibleDistSq) {
+                        bestVisibleDistSq = distSq;
+                        bestVisible = candidate;
+                    }
+                }
+            }
+            if (bestVisible != null) return bestVisible;
+        }
+        return bestAny;
+    }
+
     /** Registers a post at (x,y,z), resolving its water target now. No-ops if already registered. */
     public static void registerAt(World world, int x, int y, int z) {
+        String worldName = world != null ? world.getName() : "";
         synchronized (POSTS) {
             for (FishingPost p : POSTS) {
-                if (p.postX() == x && p.postY() == y && p.postZ() == z) return;
+                if (p.worldName().equals(worldName) && p.postX() == x && p.postY() == y && p.postZ() == z) return;
             }
         }
 
@@ -110,9 +162,21 @@ public final class FishingPostRegistry {
                 FishingPost p = original;
                 if (!p.worldName().equals(worldName)) continue;
 
+                /* An unloaded chunk is unknown, not a removed trap. Skipping avoids deleting a
+                valid post merely because its chunk was not resident during a scan/claim. */
+                BlockType trapBlock = NPCMovementHelper.getBlockTypeSafe(world, p.postX(), p.postY(), p.postZ());
+                if (trapBlock == null) continue;
+                if (!isFishingPostId(trapBlock.getId())) {
+                    POSTS.remove(original);
+                    CLAIMED_BY.remove(key(worldName, p.postX(), p.postY(), p.postZ()));
+                    continue;
+                }
+
                 /* Water is mutable. Re-resolve the target before sending a fisherman out so a
                 * drained pond or edited river does not leave the post pointing at stale air. */
-                if (!isWater(NPCMovementHelper.getBlockTypeSafe(world, p.waterX(), p.waterY(), p.waterZ()))) {
+                BlockType waterBlock = NPCMovementHelper.getBlockTypeSafe(world, p.waterX(), p.waterY(), p.waterZ());
+                if (waterBlock == null) continue;
+                if (!isWater(waterBlock)) {
                     Vector3i replacement = findNearestWater(world, p.postX(), p.postY(), p.postZ());
                     POSTS.remove(original);
                     CLAIMED_BY.remove(key(worldName, p.postX(), p.postY(), p.postZ()));

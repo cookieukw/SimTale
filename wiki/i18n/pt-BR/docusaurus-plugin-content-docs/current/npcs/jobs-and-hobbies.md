@@ -9,15 +9,15 @@ title: Empregos e hobbies
 
 | Emprego | O que faz |
 |---|---|
-| `DESEMPREGADO` (`UNEMPLOYED`) | Nada em especial |
-| `MINERADOR` (`MINER`) | Sai em expedições de mineração e volta com minérios |
-| `FAZENDEIRO` (`FARMER`) | Reivindica um Espantalho (Scarecrow), colhe e replanta plantações específicas |
-| `PESCADOR` (`FISHERMAN`) | Reivindica um Posto de Pesca (Fishing Post) e coleta peixes |
-| `LENHADOR` (`LUMBERJACK`) | Reivindica um Posto de Lenhador (Lumber Post) e coleta madeira. (Ele é um lenhador, mas bem calmo. Sem fúria por favor) |
-| `GUARDA` (`GUARD`) | Vigia noturna — dorme de dia |
-| `EXPLORADOR` (`EXPLORER`) | Explora a região |
-| `CONSTRUTOR` (`BUILDER`) | Caminha até os locais de construção |
-| `CAÇADOR` (`HUNTER`) | Sai em expedições de caça e volta com carne crua |
+| <img className="wiki-ui-icon" src="/img/ui-icons/profession-unemployed.svg" alt="" aria-hidden="true" /> `DESEMPREGADO` (`UNEMPLOYED`) | Nada em especial |
+| <img className="wiki-ui-icon" src="/img/ui-icons/profession-miner.svg" alt="" aria-hidden="true" /> `MINERADOR` (`MINER`) | Sai em expedições de mineração e volta com minérios |
+| <img className="wiki-ui-icon" src="/img/ui-icons/profession-farmer.svg" alt="" aria-hidden="true" /> `FAZENDEIRO` (`FARMER`) | Reivindica um Espantalho (Scarecrow), colhe e replanta culturas específicas |
+| <img className="wiki-ui-icon" src="/img/ui-icons/profession-fisherman.svg" alt="" aria-hidden="true" /> `PESCADOR` (`FISHERMAN`) | Reivindica um Posto de Pesca (Fishing Post) e coleta peixes |
+| <img className="wiki-ui-icon" src="/img/ui-icons/profession-lumberjack.svg" alt="" aria-hidden="true" /> `LENHADOR` (`LUMBERJACK`) | Reivindica um Posto de Lenhador (Lumber Post) e coleta madeira |
+| <img className="wiki-ui-icon" src="/img/ui-icons/profession-guard.svg" alt="" aria-hidden="true" /> `GUARDA` (`GUARD`) | Faz a vigia à noite e dorme durante o dia |
+| <img className="wiki-ui-icon" src="/img/ui-icons/profession-explorer.svg" alt="" aria-hidden="true" /> `EXPLORADOR` (`EXPLORER`) | Explora a região |
+| <img className="wiki-ui-icon" src="/img/ui-icons/profession-builder.svg" alt="" aria-hidden="true" /> `CONSTRUTOR` (`BUILDER`) | Caminha até os locais de construção |
+| <img className="wiki-ui-icon" src="/img/ui-icons/profession-hunter.svg" alt="" aria-hidden="true" /> `CAÇADOR` (`HUNTER`) | Sai em expedições de caça e volta com carne crua |
 
 ### Atribuindo um emprego
 
@@ -34,7 +34,7 @@ Segure a ferramenta correspondente e use **Atribuir Trabalho** (Assign Job) no p
 | Construtor | `Tool_Hammer` (martelo) |
 | Caçador | `Shortbow` (arco curto) ou `Crossbow` (besta), especificamente |
 
-Um NPC pode recusar: cada um deles possui uma lista aleatória de trabalhos que gosta e trabalhos que odeia.
+O NPC pode recusar o emprego. Cada um tem suas próprias profissões favoritas e outras de que não gosta.
 
 ### Guardas e categorias de arma
 

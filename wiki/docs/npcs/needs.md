@@ -10,11 +10,11 @@ NPC and restored when the server starts again, so hunger is cumulative across se
 
 | Need | What it drives |
 |---|---|
-| <img src="/img/need_hunger.svg" width="22" height="22" align="absmiddle" /> **Hunger** | Looking for food; at the bottom, it stops doing anything else. (The cake may be a lie, but it fills the bar) |
-| <img src="/img/need_energy.svg" width="22" height="22" align="absmiddle" /> **Energy** | Going to bed |
-| <img src="/img/need_social.svg" width="22" height="22" align="absmiddle" /> **Social** | Seeking out other NPCs to talk to |
-| <img src="/img/need_fun.svg" width="22" height="22" align="absmiddle" /> **Fun** | Going off to do a hobby. (All work and no play makes the NPC a dull villager) |
-| <img src="/img/need_hygiene.svg" width="22" height="22" align="absmiddle" /> **Hygiene** | Seeking water or a placed SimTale Bathtub to bathe. NPCs sit in the bathtub while washing. |
+| <img className="wiki-ui-icon" src="/img/ui-icons/hunger.svg" alt="" aria-hidden="true" /> **Hunger** | Looks for food. At 5 or below, the NPC stops working and cries. |
+| <img className="wiki-ui-icon" src="/img/ui-icons/energy.svg" alt="" aria-hidden="true" /> **Energy** | Sends the NPC to bed when it runs low. |
+| <img className="wiki-ui-icon" src="/img/ui-icons/chat.svg" alt="" aria-hidden="true" /> **Social** | Prompts the NPC to seek someone to talk to. |
+| <img className="wiki-ui-icon" src="/img/ui-icons/popcorn.svg" alt="" aria-hidden="true" /> **Fun** | Prompts the NPC to find a hobby. |
+| <img className="wiki-ui-icon" src="/img/ui-icons/bathtub.svg" alt="" aria-hidden="true" /> **Hygiene** | Prompts the NPC to find water or a placed SimTale Bathtub. Residents sit in the tub while bathing. |
 
 Traits change the rates. A `LAZY` NPC burns energy twice as fast; a `FUNNY` one loses fun at half
 speed.
@@ -44,9 +44,8 @@ Starting from full hunger:
 
 ### Hunger does not kill
 
-An NPC that runs out of food does not die. It becomes miserable and useless: it drops its job, its
-hobby and its social life, and stays that way until someone feeds it. Death is reserved for aging
-and disease, which are not implemented yet.
+Hunger does not kill an NPC. At 5 Hunger or below, it stops working, becomes sad and cries. It can
+recover once it finds food; aging and disease do not cause death.
 
 It can still reach food on its own — being starving does not stop it from walking to a chest, and
 normal hunger does not interrupt sleep. `/simtale forceeat` is the exception: it keeps the NPC on

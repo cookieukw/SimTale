@@ -7,7 +7,7 @@
 
 $T = "../SimTaleTheme.ui";
 
-@DebugBtnW = 272;
+@DebugBtnW = 294;
 @DebugBtnH = 42;
 
 Group {
@@ -17,40 +17,56 @@ Group {
   SceneBlur {}
 
   Group #MainPanel {
-    Anchor: (Width: 590, Height: 700);
+    Anchor: (Width: 680, Height: 600);
     LayoutMode: Top;
     Background: $T.@PanelSurface;
     Padding: (Horizontal: $T.@GutterOuter, Vertical: 20);
 
-    Label #Title {
-      Text: %ui.simdebug.title;
-      Anchor: (Height: 34, Bottom: 4);
-      Style: (...$T.@TitleStyle, FontSize: 22, TextColor: $T.@TextGold);
+    Group #HeaderRow {
+      Anchor: (Height: 52, Bottom: 4);
+      LayoutMode: CenterMiddle;
+      Group {
+        Anchor: (Width: 28, Height: 28, Right: 12);
+        Background: (TexturePath: "../NPCInteraction/Icons/color/profile/profession.png");
+      }
+      Label #Title {
+        Text: %ui.simdebug.title;
+        Anchor: (Width: 500, Height: 48);
+        Style: (...$T.@TitleStyle, FontSize: 22, TextColor: $T.@TextGold);
+      }
     }
 
     $T.@Separator { @Anchor = (Bottom: 12); }
 
     // ---------------------------------------------------------------- subject
     Group {
-      Anchor: (Height: 84, Bottom: 12);
-      LayoutMode: Top;
-      Background: $T.@InsetSurface;
+      Anchor: (Height: 88, Bottom: 12);
+      LayoutMode: Left;
+      Background: $T.@CardSurface;
       Padding: (Horizontal: 12, Vertical: 8);
 
-      Label #NpcName {
-        Text: %ui.simdebug.npcNone;
-        Anchor: (Height: 28, Bottom: 2);
-        Style: (...$T.@BodyStrong, FontSize: 19, HorizontalAlignment: Center);
+      Group {
+        Anchor: (Width: 58, Height: 58, Right: 12);
+        Background: (TexturePath: "../NPCInteraction/Icons/color/profile/relationship.png");
       }
-      Label #NpcGender {
-        Text: %ui.simdebug.genderUnknown;
-        Anchor: (Height: 20, Bottom: 2);
-        Style: $T.@CaptionStyle;
-      }
-      Label #NpcTask {
-        Text: %ui.simdebug.taskPlaceholder;
-        Anchor: (Height: 20);
-        Style: (...$T.@CaptionStyle, TextColor: $T.@TextGold, RenderBold: true);
+      Group {
+        FlexWeight: 1;
+        LayoutMode: Top;
+        Label #NpcName {
+          Text: %ui.simdebug.npcNone;
+          Anchor: (Height: 30, Bottom: 2);
+          Style: (...$T.@BodyStrong, FontSize: 19);
+        }
+        Label #NpcGender {
+          Text: %ui.simdebug.genderUnknown;
+          Anchor: (Height: 20, Bottom: 2);
+          Style: (...$T.@CaptionStyle, HorizontalAlignment: Start);
+        }
+        Label #NpcTask {
+          Text: %ui.simdebug.taskPlaceholder;
+          Anchor: (Height: 20);
+          Style: (...$T.@CaptionStyle, TextColor: $T.@TextGold, RenderBold: true, HorizontalAlignment: Start);
+        }
       }
     }
 
@@ -58,34 +74,42 @@ Group {
     Group #StatsPanel {
       Anchor: (Height: 76, Bottom: 12);
       LayoutMode: Top;
-      Background: $T.@WellSurface;
+      Background: $T.@CardSurface;
       Padding: (Horizontal: 12, Vertical: 10);
 
       Group {
         Anchor: (Height: 24, Bottom: 8);
         LayoutMode: Left;
+        Group { Anchor: (Width: 24, Height: 24, Right: 5); Background: (TexturePath: "../NPCInteraction/Icons/color/needs/hunger.png"); }
         Label #StatsHunger {
           Text: %ui.simdebug.statPlaceholder;
-          Anchor: (Width: 268, Height: 24, Right: 10);
+          FlexWeight: 1;
+          Anchor: (Height: 24, Right: 10);
           Style: (...$T.@BodyStyle, TextColor: #E08A6B, HorizontalAlignment: Center);
         }
+        Group { Anchor: (Width: 24, Height: 24, Right: 5); Background: (TexturePath: "../NPCInteraction/Icons/color/needs/energy.png"); }
         Label #StatsEnergy {
           Text: %ui.simdebug.statPlaceholder;
-          Anchor: (Width: 268, Height: 24);
+          FlexWeight: 1;
+          Anchor: (Height: 24);
           Style: (...$T.@BodyStyle, TextColor: #6BB6E0, HorizontalAlignment: Center);
         }
       }
       Group {
         Anchor: (Height: 24);
         LayoutMode: Left;
+        Group { Anchor: (Width: 24, Height: 24, Right: 5); Background: (TexturePath: "../NPCInteraction/Icons/color/profile/relationship.png"); }
         Label #StatsSocial {
           Text: %ui.simdebug.statPlaceholder;
-          Anchor: (Width: 268, Height: 24, Right: 10);
+          FlexWeight: 1;
+          Anchor: (Height: 24, Right: 10);
           Style: (...$T.@BodyStyle, TextColor: $T.@AccentLike, HorizontalAlignment: Center);
         }
+        Group { Anchor: (Width: 24, Height: 24, Right: 5); Background: (TexturePath: "../SimTale/Icons/color/bathtub.png"); }
         Label #StatsHygiene {
           Text: %ui.simdebug.statPlaceholder;
-          Anchor: (Width: 268, Height: 24);
+          FlexWeight: 1;
+          Anchor: (Height: 24);
           Style: (...$T.@BodyStyle, TextColor: #A98BE0, HorizontalAlignment: Center);
         }
       }
@@ -102,12 +126,16 @@ Group {
         Button #BtnForceEat {
           Anchor: (Width: @DebugBtnW, Height: @DebugBtnH, Right: 10);
           Style: $T.@BtnTertiary;
-          Label { Text: %ui.simdebug.btnForceEat; Anchor: (Full: 0); Style: (...$T.@ButtonLabelStyle, FontSize: 14); }
+          LayoutMode: Left;
+          Group { Anchor: (Width: 24, Height: 24, Left: 12, Right: 8); Background: (TexturePath: "../SimTale/Icons/white/eat.png"); }
+          Label { Text: %ui.simdebug.btnForceEat; FlexWeight: 1; Anchor: (Height: @DebugBtnH, Right: 12); Style: (...$T.@ButtonLabelStyle, FontSize: 13); }
         }
         Button #BtnForceSleep {
           Anchor: (Width: @DebugBtnW, Height: @DebugBtnH);
           Style: $T.@BtnNeutral;
-          Label { Text: %ui.simdebug.btnForceSleep; Anchor: (Full: 0); Style: (...$T.@ButtonLabelStyle, FontSize: 14); }
+          LayoutMode: Left;
+          Group { Anchor: (Width: 24, Height: 24, Left: 12, Right: 8); Background: (TexturePath: "../SimTale/Icons/white/sleep.png"); }
+          Label { Text: %ui.simdebug.btnForceSleep; FlexWeight: 1; Anchor: (Height: @DebugBtnH, Right: 12); Style: (...$T.@ButtonLabelStyle, FontSize: 13); }
         }
       }
       Group {
@@ -116,12 +144,16 @@ Group {
         Button #BtnForceBath {
           Anchor: (Width: @DebugBtnW, Height: @DebugBtnH, Right: 10);
           Style: $T.@BtnSecondary;
-          Label { Text: %ui.simdebug.btnForceBath; Anchor: (Full: 0); Style: (...$T.@ButtonLabelStyle, FontSize: 14); }
+          LayoutMode: Left;
+          Group { Anchor: (Width: 24, Height: 24, Left: 12, Right: 8); Background: (TexturePath: "../SimTale/Icons/white/bathtub.png"); }
+          Label { Text: %ui.simdebug.btnForceBath; FlexWeight: 1; Anchor: (Height: @DebugBtnH, Right: 12); Style: (...$T.@ButtonLabelStyle, FontSize: 13); }
         }
         Button #BtnForceSocial {
           Anchor: (Width: @DebugBtnW, Height: @DebugBtnH);
           Style: $T.@BtnSecondary;
-          Label { Text: %ui.simdebug.btnForceSocial; Anchor: (Full: 0); Style: (...$T.@ButtonLabelStyle, FontSize: 14, TextColor: $T.@AccentLike); }
+          LayoutMode: Left;
+          Group { Anchor: (Width: 24, Height: 24, Left: 12, Right: 8); Background: (TexturePath: "../NPCInteraction/Icons/white/actions/chat.png"); }
+          Label { Text: %ui.simdebug.btnForceSocial; FlexWeight: 1; Anchor: (Height: @DebugBtnH, Right: 12); Style: (...$T.@ButtonLabelStyle, FontSize: 13); }
         }
       }
       Group {
@@ -131,12 +163,16 @@ Group {
         Button #BtnSetHungerZero {
           Anchor: (Width: @DebugBtnW, Height: @DebugBtnH, Right: 10);
           Style: $T.@BtnDestructive;
-          Label { Text: %ui.simdebug.btnHungerZero; Anchor: (Full: 0); Style: (...$T.@ButtonLabelStyle, FontSize: 14); }
+          LayoutMode: Left;
+          Group { Anchor: (Width: 24, Height: 24, Left: 12, Right: 8); Background: (TexturePath: "../SimTale/Icons/white/skull.png"); }
+          Label { Text: %ui.simdebug.btnHungerZero; FlexWeight: 1; Anchor: (Height: @DebugBtnH, Right: 12); Style: (...$T.@ButtonLabelStyle, FontSize: 13); }
         }
         Button #BtnResetNeeds {
           Anchor: (Width: @DebugBtnW, Height: @DebugBtnH);
           Style: $T.@BtnTertiary;
-          Label { Text: %ui.simdebug.btnResetNeeds; Anchor: (Full: 0); Style: (...$T.@ButtonLabelStyle, FontSize: 14, TextColor: $T.@AccentLike); }
+          LayoutMode: Left;
+          Group { Anchor: (Width: 24, Height: 24, Left: 12, Right: 8); Background: (TexturePath: "../SimTale/Icons/white/family.png"); }
+          Label { Text: %ui.simdebug.btnResetNeeds; FlexWeight: 1; Anchor: (Height: @DebugBtnH, Right: 12); Style: (...$T.@ButtonLabelStyle, FontSize: 13); }
         }
       }
     }
@@ -152,7 +188,7 @@ Group {
         Label { Text: %ui.simdebug.btnPrev; Anchor: (Full: 0); Style: (...$T.@ButtonLabelStyle, FontSize: 14); }
       }
       Label #NpcIndex {
-        Text: "1 / 1";
+        Text: "";
         Anchor: (Width: 238, Height: @DebugBtnH, Right: 10);
         Style: (...$T.@BodyStrong, HorizontalAlignment: Center);
       }

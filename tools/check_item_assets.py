@@ -15,7 +15,20 @@ def lang_keys(path: Path) -> set[str]:
         for match in re.finditer(r"^\s*([\w.]+)\s*=", path.read_text(), re.MULTILINE)
     }
 
-locales = {p.parent.name: lang_keys(p) for p in LANGUAGES.glob("*/general.lang")}
+locales = {}
+for locale_dir in LANGUAGES.iterdir():
+    if not locale_dir.is_dir():
+        continue
+    keys = set()
+    general = locale_dir / "general.lang"
+    server = locale_dir / "server.lang"
+    if general.exists():
+        keys.update(lang_keys(general))
+    if server.exists():
+        # TranslationProperties uses the language asset filename as its namespace:
+        # server.lang's "items.X.name" is referenced as "server.items.X.name".
+        keys.update(f"server.{key}" for key in lang_keys(server))
+    locales[locale_dir.name] = keys
 errors: list[str] = []
 
 # SimTale's item definitions live at this level. Nested folders are imported

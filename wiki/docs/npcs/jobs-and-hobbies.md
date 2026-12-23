@@ -9,15 +9,15 @@ title: Jobs and hobbies
 
 | Job | What it does |
 |---|---|
-| `UNEMPLOYED` | Nothing in particular |
-| `MINER` | Goes on mining expeditions and returns with ores |
-| `FARMER` | Claims a Scarecrow, harvests, and replants specific crops |
-| `FISHERMAN` | Claims a Fishing Post and gathers fish |
-| `LUMBERJACK` | Claims a Lumber Post and gathers wood. (He is a lumberjack, but very calm. No rage please) |
-| `GUARD` | Night watch — sleeps by day |
-| `EXPLORER` | Exploring |
-| `BUILDER` | Walks to construction sites |
-| `HUNTER` | Goes on hunting expeditions and returns with raw meat |
+| <img className="wiki-ui-icon" src="/img/ui-icons/profession-unemployed.svg" alt="" aria-hidden="true" /> `UNEMPLOYED` | Nothing in particular |
+| <img className="wiki-ui-icon" src="/img/ui-icons/profession-miner.svg" alt="" aria-hidden="true" /> `MINER` | Goes on mining expeditions and returns with ores |
+| <img className="wiki-ui-icon" src="/img/ui-icons/profession-farmer.svg" alt="" aria-hidden="true" /> `FARMER` | Claims a Scarecrow, harvests, and replants specific crops |
+| <img className="wiki-ui-icon" src="/img/ui-icons/profession-fisherman.svg" alt="" aria-hidden="true" /> `FISHERMAN` | Claims a Fishing Post and gathers fish |
+| <img className="wiki-ui-icon" src="/img/ui-icons/profession-lumberjack.svg" alt="" aria-hidden="true" /> `LUMBERJACK` | Claims a Lumber Post and gathers wood |
+| <img className="wiki-ui-icon" src="/img/ui-icons/profession-guard.svg" alt="" aria-hidden="true" /> `GUARD` | Keeps night watch and sleeps during the day |
+| <img className="wiki-ui-icon" src="/img/ui-icons/profession-explorer.svg" alt="" aria-hidden="true" /> `EXPLORER` | Explores the region |
+| <img className="wiki-ui-icon" src="/img/ui-icons/profession-builder.svg" alt="" aria-hidden="true" /> `BUILDER` | Walks to construction sites |
+| <img className="wiki-ui-icon" src="/img/ui-icons/profession-hunter.svg" alt="" aria-hidden="true" /> `HUNTER` | Goes on hunting expeditions and returns with raw meat |
 
 ### Assigning a job
 

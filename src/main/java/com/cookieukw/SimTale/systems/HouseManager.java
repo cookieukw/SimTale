@@ -315,7 +315,7 @@ public class HouseManager {
      */
     public static boolean tryRegisterValidBed(World world, HouseBlockPos bedPos) {
         if (world == null || bedPos == null) return false;
-        if (!VillageManager.isNearVillage(bedPos.x, bedPos.z)) return false;
+        if (!VillageManager.isNearVillage(world, bedPos.x, bedPos.z)) return false;
 
         ScanReport report = scanAndClassify(world, bedPos, null);
         if (report.outcome != ScanOutcome.NEW_HOUSE_SINGLE_OWNER
@@ -330,12 +330,12 @@ public class HouseManager {
             return false;
         }
 
-        UUID reusedId = findHouseIdForRoom(bedPos, report.raw.interiorBlocks);
+        UUID reusedId = findHouseIdForRoom(world, bedPos, report.raw.interiorBlocks);
         if (reusedId != null) {
-            HouseData existing = HOUSES_BY_ID.get(reusedId);
+            HouseData existing = houses(world).get(reusedId);
             if (existing != null) {
                 existing.addBed(bedPos);
-                registerHouse(existing);
+                registerHouse(world, existing);
                 assignOwnerlessHouses(world);
                 return true;
             }
@@ -355,7 +355,7 @@ public class HouseManager {
             }
         }
         house.addBed(bedPos);
-        registerHouse(house);
+        registerHouse(world, house);
         LOGGER.info("[SimTale] Bed ({},{},{}) registered as an ownerless house ({} interior blocks)",
                 bedPos.x, bedPos.y, bedPos.z, report.raw.interiorBlocks.size());
         HytaleLogger.forEnclosingClass().atInfo().log("SimTale: bed at ("
@@ -401,7 +401,7 @@ public class HouseManager {
         if (world == null) return 0;
         int assigned = 0;
 
-        for (HouseData house : new ArrayList<>(HOUSES_BY_ID.values())) {
+        for (HouseData house : new ArrayList<>(houses(world).values())) {
             if (house == null || house.beds == null || house.beds.isEmpty()) continue;
 
             Set<String> owners = house.owners != null ? house.owners : new HashSet<>();
@@ -411,14 +411,15 @@ public class HouseManager {
             lost. Repair that first; it is what makes the map marker green again.
             */
             for (SimNPCComponent npc : SimTale.ACTIVE_NPCS) {
-                if (npc == null || npc.entityId == null || npc.bedLocation == null) continue;
+                if (npc == null || npc.entityId == null || npc.bedLocation == null
+                        || WorldUtil.fromEntityRef(npc.entityRef) != world) continue;
                 HouseBlockPos sleepingAt = new HouseBlockPos(
                         npc.bedLocation.x, npc.bedLocation.y, npc.bedLocation.z);
                 if (!house.beds.contains(sleepingAt)) continue;
 
                 if (owners.add(npc.entityId.toString())) {
                     house.addBed(sleepingAt);
-                    registerHouse(house);
+                    registerHouse(world, house);
                     SimNPCPersistence.saveNPC(npc);
                     assigned++;
                     LOGGER.info("[SimTale] NPC '{}' adopted ownerless house {} at bed ({},{},{})",
@@ -429,13 +430,13 @@ public class HouseManager {
             if (!owners.isEmpty()) continue;
 
             HouseBlockPos bed = house.bedPos != null ? house.bedPos : house.beds.iterator().next();
-            if (bed == null || !BedRegistry.exists(bed.x, bed.y, bed.z)) continue;
+            if (bed == null || !BedRegistry.exists(world, bed.x, bed.y, bed.z)) continue;
 
             SimNPCComponent candidate = null;
             double bestDistSq = Double.MAX_VALUE;
             for (SimNPCComponent npc : SimTale.ACTIVE_NPCS) {
                 if (npc == null || npc.entityId == null || npc.isReaper) continue;
-                if (npc.entityRef == null || !npc.entityRef.isValid()) continue;
+                if (WorldUtil.fromEntityRef(npc.entityRef) != world) continue;
                 if (npc.bedLocation != null) continue; // already has a home
                 if (InteractionManager.isNpcAChild(npc)) continue; // children share parents
 
@@ -455,7 +456,7 @@ public class HouseManager {
 
             if (candidate == null) continue;
 
-            SimBedData.BedPos registered = BedRegistry.find(bed.x, bed.y, bed.z);
+            SimBedData.BedPos registered = BedRegistry.find(world, bed.x, bed.y, bed.z);
             float yaw = registered != null ? registered.yaw : 0f;
             candidate.bedLocation = new SimBedData.BedPos(bed.x, bed.y, bed.z, yaw);
             if (candidate.family != null) {
@@ -466,7 +467,7 @@ public class HouseManager {
             }
             owners.add(candidate.entityId.toString());
             house.addBed(bed);
-            registerHouse(house);
+            registerHouse(world, house);
             SimNPCPersistence.saveNPC(candidate);
             assigned++;
             LOGGER.info("[SimTale] Homeless NPC '{}' moved into empty house {} at bed ({},{},{})",
@@ -560,15 +561,17 @@ public class HouseManager {
     }
 
     /** Takes an NPC out of the owners of the house it lived in before, when it moves to another. */
-    private static void leavePreviousHouse(UUID npcId, UUID newHouseId) {
+    private static void leavePreviousHouse(World world, UUID npcId, UUID newHouseId) {
         if (npcId == null) return;
-        UUID oldId = OWNER_TO_HOUSE_ID.get(npcId);
+        Map<UUID, UUID> owners = world == null || world == WorldUtil.first()
+                ? OWNER_TO_HOUSE_ID : indexes(world).ownerToHouseId;
+        UUID oldId = owners.get(npcId);
         if (oldId == null || oldId.equals(newHouseId)) return;
-        HouseData old = HOUSES_BY_ID.get(oldId);
+        HouseData old = houses(world).get(oldId);
         if (old == null || old.owners == null) return;
         if (old.owners.remove(npcId.toString())) {
-            OWNER_TO_HOUSE_ID.remove(npcId, oldId);
-            saveHouse(old);
+            owners.remove(npcId, oldId);
+            saveHouse(world, old);
         }
     }
 
@@ -687,8 +690,11 @@ public class HouseManager {
     }
 
     public static ScanReport scanAndClassify(World world, HouseBlockPos bedPos, UUID scanningOwner) {
-        HouseScanResult raw = scanHouseFromBed(world, bedPos);
+        return scanAndClassify(world, bedPos, scanningOwner, scanHouseFromBed(world, bedPos));
+    }
 
+    private static ScanReport scanAndClassify(World world, HouseBlockPos bedPos, UUID scanningOwner,
+                                              HouseScanResult raw) {
         boolean toleratedOpening = raw.exposedOutside && !raw.bedExposedToSky
                 && raw.openingEdges <= MAX_TOLERATED_OPENING_BLOCKS;
         if (raw.overflowed || raw.hitUnloaded || (raw.exposedOutside && !toleratedOpening)) {
@@ -698,9 +704,9 @@ public class HouseManager {
         if (raw.doorBlocks.isEmpty()) return new ScanReport(ScanOutcome.NO_ENTRANCE, Set.of(), null, raw);
 
         for (HouseBlockPos pos : raw.interiorBlocks) {
-            UUID existingHouseId = BLOCK_TO_HOUSE_ID.get(pos);
+            UUID existingHouseId = houseBlocks(world).get(pos);
             if (existingHouseId != null) {
-                HouseData existing = HOUSES_BY_ID.get(existingHouseId);
+                HouseData existing = houses(world).get(existingHouseId);
                 if (existing != null) {
                     boolean matchesOtherBed = false;
                     for (HouseBlockPos otherBed : raw.otherBeds) {
@@ -721,15 +727,15 @@ public class HouseManager {
 
         Set<UUID> freshOwners = new HashSet<>();
         for (HouseBlockPos otherBedPos : raw.otherBeds) {
-            UUID existingHouseId = getHouseIdByBedPos(otherBedPos);
+            UUID existingHouseId = getHouseIdByBedPos(world, otherBedPos);
 
             if (existingHouseId == null) {
-                UUID bedOwner = getBedOwnerUuid(otherBedPos);
+                UUID bedOwner = getBedOwnerUuid(world, otherBedPos);
                 if (bedOwner != null) {
                     freshOwners.add(bedOwner);
                 }
             } else {
-                UUID myHouseId = getHouseIdByBedPos(bedPos);
+                UUID myHouseId = getHouseIdByBedPos(world, bedPos);
                 if (!existingHouseId.equals(myHouseId)) {
                     return new ScanReport(ScanOutcome.MERGED_INTO_EXISTING, Set.of(), existingHouseId, raw);
                 }
@@ -839,9 +845,34 @@ public class HouseManager {
         return indexes(world).blockToHouseId.containsKey(key);
     }
 
-    private static UUID getBedOwnerUuid(HouseBlockPos pos) {
+    private static Map<UUID, HouseData> houses(World world) {
+        return world == null || world == WorldUtil.first() ? HOUSES_BY_ID : indexes(world).housesById;
+    }
+
+    private static Map<HouseBlockPos, UUID> houseBlocks(World world) {
+        return world == null || world == WorldUtil.first() ? BLOCK_TO_HOUSE_ID : indexes(world).blockToHouseId;
+    }
+
+    private static void registerHouse(World world, HouseData house) {
+        if (world == null || world == WorldUtil.first()) {
+            registerHouse(house);
+            return;
+        }
+        HouseIndexes local = indexes(world);
+        UUID houseId = UUID.fromString(house.houseId);
+        HouseData previous = local.housesById.put(houseId, house);
+        if (previous != null) {
+            previous.interior.forEach(pos -> local.blockToHouseId.remove(pos, houseId));
+            local.ownerToHouseId.values().removeIf(houseId::equals);
+        }
+        indexHouse(local, house);
+        saveHouse(world, house);
+        VillageManager.markDirty(world);
+    }
+
+    private static UUID getBedOwnerUuid(World world, HouseBlockPos pos) {
         for (SimNPCComponent npc : SimTale.ACTIVE_NPCS) {
-            if (npc.bedLocation != null &&
+            if (WorldUtil.fromEntityRef(npc.entityRef) == world && npc.bedLocation != null &&
                 npc.bedLocation.x == pos.x &&
                 npc.bedLocation.y == pos.y &&
                 npc.bedLocation.z == pos.z) {
@@ -851,8 +882,8 @@ public class HouseManager {
         return null;
     }
 
-    private static UUID getHouseIdByBedPos(HouseBlockPos pos) {
-        for (HouseData house : HOUSES_BY_ID.values()) {
+    private static UUID getHouseIdByBedPos(World world, HouseBlockPos pos) {
+        for (HouseData house : houses(world).values()) {
             if (house == null) continue;
             if ((house.beds != null && house.beds.contains(pos))
                     || (house.bedPos != null && house.bedPos.equals(pos))) {
@@ -987,10 +1018,17 @@ public class HouseManager {
     }
 
     public static HouseCompatibilityResult checkFullCompatibility(World world, HouseBlockPos bedPos, UUID scanningOwner) {
-        ScanReport structural = scanAndClassify(world, bedPos, scanningOwner);
+        return checkFullCompatibility(world, bedPos, scanningOwner, scanHouseFromBed(world, bedPos));
+    }
+
+    static HouseCompatibilityResult checkFullCompatibility(World world, HouseBlockPos bedPos, UUID scanningOwner,
+                                                           HouseScanResult raw) {
+        ScanReport structural = scanAndClassify(world, bedPos, scanningOwner, raw);
 
         boolean structuralOk = structural.outcome == ScanOutcome.NEW_HOUSE_SINGLE_OWNER
-            || structural.outcome == ScanOutcome.NEW_HOUSE_MULTI_OWNER;
+            || structural.outcome == ScanOutcome.NEW_HOUSE_MULTI_OWNER
+            || (structural.conflictingHouseId != null
+                && houses(world).containsKey(structural.conflictingHouseId));
 
         if (!structuralOk) {
             return new HouseCompatibilityResult(structural.outcome, null, false);
@@ -1042,6 +1080,7 @@ public class HouseManager {
     }
 
     public static boolean validateAndClaimBed(World world, SimBedData.BedPos bestBed, SimNPCComponent npc) {
+        if (isBedTakenByAnotherNpc(bestBed, npc)) return false;
         HouseBlockPos houseBed = new HouseBlockPos(bestBed.x, bestBed.y, bestBed.z);
         ScanReport report = scanAndClassify(world, houseBed, npc.entityId);
         if (report.outcome == ScanOutcome.NEW_HOUSE_SINGLE_OWNER || 
@@ -1059,11 +1098,11 @@ public class HouseManager {
             bed. Then scanAndClassify returned CONFLICT_WITH_EXISTING for the entire room and
             no NPC could claim any bed there anymore.
             */
-            UUID reusedId = findHouseIdForRoom(houseBed, report.raw.interiorBlocks);
+            UUID reusedId = findHouseIdForRoom(world, houseBed, report.raw.interiorBlocks);
             Set<UUID> owners = new HashSet<>(report.freshBedOwners);
 
             if (reusedId != null) {
-                HouseData previous = HOUSES_BY_ID.get(reusedId);
+                HouseData previous = houses(world).get(reusedId);
                 if (previous != null && previous.owners != null) {
                     // Don't evict existing occupants when updating the record.
                     for (String ownerStr : previous.owners) {
@@ -1088,8 +1127,8 @@ public class HouseManager {
                 }
             }
             house.addBed(houseBed);
-            leavePreviousHouse(npc.entityId, UUID.fromString(house.houseId));
-            registerHouse(house);
+            leavePreviousHouse(world, npc.entityId, UUID.fromString(house.houseId));
+            registerHouse(world, house);
             
             npc.bedLocation = bestBed;
             npc.family.homeX = bestBed.x;
@@ -1123,7 +1162,7 @@ public class HouseManager {
             forbidding any NPC from sleeping.
             */
             HouseData existing = report.conflictingHouseId != null
-                    ? HOUSES_BY_ID.get(report.conflictingHouseId)
+                    ? houses(world).get(report.conflictingHouseId)
                     : null;
 
             if (existing == null) {
@@ -1135,16 +1174,10 @@ public class HouseManager {
                 return false;
             }
 
-            if (isBedTakenByAnotherNpc(bestBed, npc)) {
-                LOGGER.warn("[SimTale] Bed ({},{},{}) already claimed; NPC '{}' will look for another.",
-                        bestBed.x, bestBed.y, bestBed.z, npc.name);
-                return false;
-            }
-
-            leavePreviousHouse(npc.entityId, UUID.fromString(existing.houseId));
+            leavePreviousHouse(world, npc.entityId, UUID.fromString(existing.houseId));
             existing.owners.add(npc.entityId.toString());
             existing.addBed(houseBed);
-            registerHouse(existing);
+            registerHouse(world, existing);
 
             npc.bedLocation = bestBed;
             npc.family.homeX = bestBed.x;
@@ -1174,13 +1207,17 @@ public class HouseManager {
      * will do, since having just one belonging to a house means it's the same room.
      */
     private static UUID findHouseIdForRoom(HouseBlockPos bedPos, Set<HouseBlockPos> interior) {
-        UUID byBed = BLOCK_TO_HOUSE_ID.get(bedPos);
-        if (byBed != null && HOUSES_BY_ID.containsKey(byBed)) return byBed;
+        return findHouseIdForRoom(null, bedPos, interior);
+    }
+
+    private static UUID findHouseIdForRoom(World world, HouseBlockPos bedPos, Set<HouseBlockPos> interior) {
+        UUID byBed = houseBlocks(world).get(bedPos);
+        if (byBed != null && houses(world).containsKey(byBed)) return byBed;
 
         if (interior != null) {
             for (HouseBlockPos pos : interior) {
-                UUID id = BLOCK_TO_HOUSE_ID.get(pos);
-                if (id != null && HOUSES_BY_ID.containsKey(id)) return id;
+                UUID id = houseBlocks(world).get(pos);
+                if (id != null && houses(world).containsKey(id)) return id;
             }
         }
         return null;
@@ -1251,13 +1288,15 @@ public class HouseManager {
      * have multiple residents, so what matters is the bed being free, not the room.
      */
     private static boolean isBedTakenByAnotherNpc(SimBedData.BedPos bed, SimNPCComponent self) {
+        World world = self == null ? null : WorldUtil.fromEntityRef(self.entityRef);
         for (SimNPCComponent other : SimTale.ACTIVE_NPCS) {
             if (other == self) continue;
-            if (other.entityId != null && self.entityId != null && other.entityId.equals(self.entityId)) continue;
+            if (self != null && other.entityId != null && other.entityId.equals(self.entityId)) continue;
+            if (world != null && WorldUtil.fromEntityRef(other.entityRef) != world) continue;
 
             SimBedData.BedPos b = other.bedLocation;
             if (b != null && b.x == bed.x && b.y == bed.y && b.z == bed.z) {
-                if (FamilyBonds.isChildOf(self, other)) {
+                if (self != null && FamilyBonds.isChildOf(self, other)) {
                     continue;
                 }
                 return true;

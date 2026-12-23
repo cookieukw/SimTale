@@ -1,5 +1,6 @@
 package com.cookieukw.SimTale.logic;
 
+import com.cookieukw.SimTale.core.Currency;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
@@ -21,13 +22,16 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import javax.annotation.Nonnull;
 import java.util.UUID;
 
-/** Deposit and withdraw screen opened by the piggy bank item. */
+/** Deposit and withdraw screen opened by clicking a placed piggy bank. */
 public final class PiggyBankPage extends InteractiveCustomUIPage<String> {
-    private static final long WITHDRAW_SMALL = 100L;
-    private static final long WITHDRAW_LARGE = 1_000L;
+    private static final long MAX_SELECTION = 999_999L;
 
     private final PlayerRef playerRef;
     private final Player player;
+    private long copperSelection = 100L;
+    private long thoriumSelection = 100L;
+    private long goldSelection = 100L;
+    private Message status = Message.raw("");
 
     public PiggyBankPage(@Nonnull PlayerRef playerRef, @Nonnull Player player) {
         super(playerRef, CustomPageLifetime.CanDismiss,
@@ -39,31 +43,51 @@ public final class PiggyBankPage extends InteractiveCustomUIPage<String> {
     @Override
     public void build(@Nonnull Ref<EntityStore> playerRef, UICommandBuilder cmd,
                       @Nonnull UIEventBuilder events, @Nonnull Store<EntityStore> store) {
-        cmd.append("PiggyBank/PiggyBank.ui");
+        cmd.append("SimTale/PiggyBank.ui");
         World world = store.getExternalData().getWorld();
         UUID playerId = this.playerRef.getUuid();
         long balance = PiggyBankService.balance(world, playerId);
+        long gold = balance / Currency.GOLD_VALUE;
+        long remainder = balance % Currency.GOLD_VALUE;
+        long thorium = remainder / Currency.THORIUM_VALUE;
+        long copper = remainder % Currency.THORIUM_VALUE;
 
         cmd.set("#Title.TextSpans", Message.translation("ui.piggy.title"));
-        cmd.set("#Subtitle.TextSpans", Message.translation("ui.piggy.subtitle"));
-        cmd.set("#Balance.TextSpans",
-                Message.translation("ui.piggy.balance").param("coins", Long.toString(balance)));
-        cmd.set("#Hint.TextSpans", Message.translation("ui.piggy.hint"));
+        cmd.set("#BalanceHeading.TextSpans", Message.translation("ui.piggy.saved"));
+        cmd.set("#CopperBalance.TextSpans", Message.raw(Long.toString(copper)));
+        cmd.set("#ThoriumBalance.TextSpans", Message.raw(Long.toString(thorium)));
+        cmd.set("#GoldBalance.TextSpans", Message.raw(Long.toString(gold)));
+        cmd.set("#WithdrawHeading.TextSpans", Message.translation("ui.piggy.withdraw"));
         cmd.set("#DepositLabel.TextSpans", Message.translation("ui.piggy.deposit"));
-        cmd.set("#Withdraw100Label.TextSpans", Message.translation("ui.piggy.withdraw100"));
-        cmd.set("#Withdraw1000Label.TextSpans", Message.translation("ui.piggy.withdraw1000"));
-        cmd.set("#WithdrawAllLabel.TextSpans", Message.translation("ui.piggy.withdrawAll"));
+        cmd.set("#WithdrawCopperLabel.TextSpans", Message.translation("ui.piggy.withdraw.copper"));
+        cmd.set("#WithdrawThoriumLabel.TextSpans", Message.translation("ui.piggy.withdraw.thorium"));
+        cmd.set("#WithdrawGoldLabel.TextSpans", Message.translation("ui.piggy.withdraw.gold"));
         cmd.set("#CloseLabel.TextSpans", Message.translation("ui.piggy.close"));
-        cmd.set("#Status.TextSpans", Message.raw(""));
+        cmd.set("#CopperAmount.TextSpans", Message.raw(Long.toString(copperSelection)));
+        cmd.set("#ThoriumAmount.TextSpans", Message.raw(Long.toString(thoriumSelection)));
+        cmd.set("#GoldAmount.TextSpans", Message.raw(Long.toString(goldSelection)));
+        cmd.set("#Status.TextSpans", status);
 
         events.addEventBinding(CustomUIEventBindingType.Activating, "#BtnDepositAll",
                 new EventData().append("button", "DepositAll"), false);
-        events.addEventBinding(CustomUIEventBindingType.Activating, "#BtnWithdraw100",
-                new EventData().append("button", "Withdraw100"), false);
-        events.addEventBinding(CustomUIEventBindingType.Activating, "#BtnWithdraw1000",
-                new EventData().append("button", "Withdraw1000"), false);
-        events.addEventBinding(CustomUIEventBindingType.Activating, "#BtnWithdrawAll",
-                new EventData().append("button", "WithdrawAll"), false);
+        events.addEventBinding(CustomUIEventBindingType.Activating, "#CopperMinus",
+                new EventData().append("button", "CopperMinus"), false);
+        events.addEventBinding(CustomUIEventBindingType.Activating, "#CopperPlus",
+                new EventData().append("button", "CopperPlus"), false);
+        events.addEventBinding(CustomUIEventBindingType.Activating, "#ThoriumMinus",
+                new EventData().append("button", "ThoriumMinus"), false);
+        events.addEventBinding(CustomUIEventBindingType.Activating, "#ThoriumPlus",
+                new EventData().append("button", "ThoriumPlus"), false);
+        events.addEventBinding(CustomUIEventBindingType.Activating, "#GoldMinus",
+                new EventData().append("button", "GoldMinus"), false);
+        events.addEventBinding(CustomUIEventBindingType.Activating, "#GoldPlus",
+                new EventData().append("button", "GoldPlus"), false);
+        events.addEventBinding(CustomUIEventBindingType.Activating, "#BtnWithdrawCopper",
+                new EventData().append("button", "WithdrawCopper"), false);
+        events.addEventBinding(CustomUIEventBindingType.Activating, "#BtnWithdrawThorium",
+                new EventData().append("button", "WithdrawThorium"), false);
+        events.addEventBinding(CustomUIEventBindingType.Activating, "#BtnWithdrawGold",
+                new EventData().append("button", "WithdrawGold"), false);
         events.addEventBinding(CustomUIEventBindingType.Activating, "#BtnClose",
                 new EventData().append("button", "Close"), false);
     }
@@ -76,6 +100,22 @@ public final class PiggyBankPage extends InteractiveCustomUIPage<String> {
             return;
         }
 
+        if (data.contains("CopperMinus") || data.contains("CopperPlus")) {
+            copperSelection = adjust(copperSelection, data.contains("CopperPlus"));
+            this.rebuild();
+            return;
+        }
+        if (data.contains("ThoriumMinus") || data.contains("ThoriumPlus")) {
+            thoriumSelection = adjust(thoriumSelection, data.contains("ThoriumPlus"));
+            this.rebuild();
+            return;
+        }
+        if (data.contains("GoldMinus") || data.contains("GoldPlus")) {
+            goldSelection = adjust(goldSelection, data.contains("GoldPlus"));
+            this.rebuild();
+            return;
+        }
+
         World world = store.getExternalData().getWorld();
         UUID playerId = this.playerRef.getUuid();
         CombinedItemContainer inventory = InventoryComponent.getCombined(store, playerRef,
@@ -85,27 +125,48 @@ public final class PiggyBankPage extends InteractiveCustomUIPage<String> {
         if (data.contains("DepositAll")) {
             long deposited = PiggyBankService.depositAll(inventory, world, playerId);
             if (deposited <= 0L) {
-                this.playerRef.sendMessage(Message.translation("ui.piggy.status.no_coins"));
+                status = Message.translation("ui.piggy.status.no_coins");
             } else {
-                this.playerRef.sendMessage(Message.translation("ui.piggy.status.deposited")
-                        .param("amount", Long.toString(deposited)));
+                status = Message.translation("ui.piggy.status.deposited");
             }
             this.rebuild();
             return;
         }
 
-        long requested = data.contains("Withdraw1000") ? WITHDRAW_LARGE
-                : data.contains("Withdraw100") ? WITHDRAW_SMALL
-                : 0L; // WithdrawAll
-        long withdrawn = PiggyBankService.withdraw(inventory, world, playerId, requested);
-        if (withdrawn == PiggyBankService.INVENTORY_FULL) {
-            this.playerRef.sendMessage(Message.translation("ui.piggy.status.inventory_full"));
-        } else if (withdrawn <= 0L) {
-            this.playerRef.sendMessage(Message.translation("ui.piggy.status.empty"));
+        String coinId;
+        long selection;
+        String coinNameKey;
+        if (data.contains("WithdrawCopper")) {
+            coinId = Currency.COPPER_ID;
+            selection = copperSelection;
+            coinNameKey = "ui.piggy.coin.copper";
+        } else if (data.contains("WithdrawThorium")) {
+            coinId = Currency.THORIUM_ID;
+            selection = thoriumSelection;
+            coinNameKey = "ui.piggy.coin.thorium";
+        } else if (data.contains("WithdrawGold")) {
+            coinId = Currency.GOLD_ID;
+            selection = goldSelection;
+            coinNameKey = "ui.piggy.coin.gold";
         } else {
-            this.playerRef.sendMessage(Message.translation("ui.piggy.status.withdrawn")
-                    .param("amount", Long.toString(withdrawn)));
+            return;
+        }
+        long withdrawn = PiggyBankService.withdrawCoins(inventory, world, playerId, coinId, selection);
+        if (withdrawn == PiggyBankService.INVENTORY_FULL) {
+            status = Message.translation("ui.piggy.status.inventory_full");
+        } else if (withdrawn <= 0L) {
+            status = Message.translation("ui.piggy.status.empty_coin").param("coin",
+                    Message.translation(coinNameKey));
+        } else {
+            status = Message.translation("ui.piggy.status.withdrawn_coins")
+                    .param("amount", Long.toString(withdrawn))
+                    .param("coin", Message.translation(coinNameKey));
         }
         this.rebuild();
+    }
+
+    private static long adjust(long current, boolean increase) {
+        if (increase) return Math.min(MAX_SELECTION, current + 100L);
+        return Math.max(100L, current - 100L);
     }
 }

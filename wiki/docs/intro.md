@@ -36,7 +36,7 @@ During instantiation, each NPC is assigned randomized properties for personality
 - **Talks.** Seeks out other NPCs within 20 blocks after too long alone, and mood is contagious.
 - **Has a hobby.** Someone who likes fishing walks to the water; a reader goes home.
 - **Ages.** Marries, gets pregnant, has children, and those children grow from baby to adult.
-- **Starves.** If hunger drops below 5, it cries, stops working entirely, and drops all tasks until someone feeds it. It does not die of hunger — death is reserved for aging and disease.
+- **Gets hungry.** At 5 Hunger or below, it stops working, becomes sad and cries. Hunger does not kill; NPCs are protected from damage by default. If `hostileMobsCanAttackNpcs` is enabled, hostile mobs can kill them outside a village safe zone.
 - **Dies.** When an NPC reaches the end of their life, they enter a dying state. The Grim Reaper spawns to conduct the ceremony and collect their soul.
 
 ![Grim Reaper Ceremony](/img/reaper_ceremony.png)

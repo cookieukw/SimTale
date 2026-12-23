@@ -27,8 +27,9 @@ Abra o painel e leia a lista de coisas **odiadas**. Cada NPC odeia até seis coi
 
 ### Por que tudo é tão lento?
 
-É proposital. Um NPC leva cerca de quatro horas no jogo para começar a procurar comida e treze para chegar
-ao fundo do poço. O mod foi feito para rodar em segundo plano enquanto você joga, não para ser supervisionado a todo instante.
+Com a Fome cheia, um NPC começa a procurar comida quando está ocioso após cerca de 4,2 horas no jogo. Com 25 de Fome
+(aproximadamente 10,4 horas), ele interrompe a tarefa para comer. Com 5 (cerca de 13,2 horas), para de trabalhar,
+fica triste e chora. Fome não mata. Veja [Necessidades](./npcs/needs) para os limiares e as regras de alimentação.
 
 ### Os guardas dormem alguma vez?
 

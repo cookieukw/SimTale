@@ -8,6 +8,10 @@ import org.joml.Vector3i;
 import java.util.UUID;
 
 public class RoutineAIComponent implements Component<EntityStore> {
+    public record LadderRoute(int x, int z, int entryY, int exitY, int exitX, int exitZ, TaskType task) {}
+
+    public LadderRoute ladderRoute;
+    public int ladderWaypoint;
     
     public enum TaskType {
         IDLE,
@@ -69,6 +73,10 @@ public class RoutineAIComponent implements Component<EntityStore> {
     public long taskStartTime = 0;
     public Vector3d lastLeashPos = null;
     public long lastLeashTick = 0;
+    /** Progress check for the current walk: where the NPC was last seen moving, and for how long. */
+    public Vector3d moveSamplePos = null;
+    public long moveSampleTick = 0;
+    public int moveStuckStrikes = 0;
     // Death & Reaper fields
     public UUID dyingEntityId = null;
     public UUID reaperEntityId = null;
@@ -227,6 +235,13 @@ public class RoutineAIComponent implements Component<EntityStore> {
         comp.nextSocialSearchTick = this.nextSocialSearchTick;
         comp.lastLeashPos = this.lastLeashPos;
         comp.lastLeashTick = this.lastLeashTick;
+        comp.ladderRoute = this.ladderRoute;
+        comp.ladderWaypoint = this.ladderWaypoint;
+        if (this.moveSamplePos != null) {
+            comp.moveSamplePos = new Vector3d(this.moveSamplePos);
+        }
+        comp.moveSampleTick = this.moveSampleTick;
+        comp.moveStuckStrikes = this.moveStuckStrikes;
         comp.forcedByDebug = this.forcedByDebug;
         comp.nextBedSearchTick = this.nextBedSearchTick;
         comp.nextFoodSearchTick = this.nextFoodSearchTick;

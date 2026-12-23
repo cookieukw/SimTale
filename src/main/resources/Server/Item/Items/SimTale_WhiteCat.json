@@ -1,7 +1,7 @@
 {
   "TranslationProperties": {
-    "Name": "simtale.item.white_cat.name",
-    "Description": "simtale.item.white_cat.description"
+    "Name": "server.items.SimTale_WhiteCat.name",
+    "Description": "server.items.SimTale_WhiteCat.description"
   },
   "Icon": "Icons/Items/SimTale_WhiteCat.png",
   "Model": "NPC/Animals/Cat/WhiteCat.blockymodel",

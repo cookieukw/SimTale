@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SimTale — Comparativo HUD do Calhambeque</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1017;--panel:#151e2a;--line:#2d3b4d;--gold:#f0d18a;--muted:#9eafc3;--active:#61d18a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#26384b,#0b1017 56%);font:14px system-ui,sans-serif;color:#e9eef5}main{max-width:1280px;margin:auto;padding:28px}h1{margin:0 0 8px;color:var(--gold);font-size:26px}h2{font-size:16px;margin:0 0 14px;color:#fff}p{color:var(--muted);margin:6px 0 18px}.grid{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:16px}.card{background:#111923dd;border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:0 12px 34px #0005}.sheet{width:100%;height:620px;object-fit:contain;background:#00aff0;border-radius:8px}.slices{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.slice{height:170px;background:#202a36;border-radius:8px;display:grid;place-items:center;position:relative}.slice img{max-width:90%;max-height:145px;object-fit:contain}.slice small{position:absolute;bottom:6px;left:8px;color:var(--muted)}.hud{height:620px;position:relative;background:linear-gradient(145deg,#1b2b3c,#0e151e);border:1px solid #35485d;border-radius:8px;overflow:hidden}.hud-panel{position:absolute;right:18px;bottom:18px;width:480px;height:350px;background:#101820e8;border:1px solid #47596d;border-radius:8px;padding:14px;box-shadow:0 10px 26px #0008}.hud-title{color:var(--gold);font-weight:700;font-size:15px}.speed{position:absolute;right:14px;top:12px;color:var(--gold);font:700 21px Georgia}.status{display:flex;gap:18px;margin-top:9px;color:#b9d8bf;font-size:11px}.status span:nth-child(2){color:#a9c7e8}.status span:nth-child(3){color:#e8a5a0}.part{position:absolute;object-fit:contain}.wheel{width:156px;height:156px;left:22px;top:72px}.gear{width:62px;height:186px;left:202px;top:62px}.clutch{width:46px;height:68px;left:296px;top:170px}.brake,.gas{width:42px;height:82px;left:350px;top:155px}.gas{width:53px;height:75px;left:402px;top:160px}.hand{width:38px;height:82px;left:430px;top:155px}.hud-label{position:absolute;color:#d8dde5;font-size:11px}.steer-label{left:22px;top:232px;width:156px;text-align:center}.gear-label{left:188px;top:252px;width:90px;text-align:center}.pedal-label{left:289px;top:252px;width:210px;text-align:center}.actions{position:absolute;left:22px;bottom:14px;width:456px;text-align:center;color:#a7b4c5;font-size:11px}.active{color:var(--active)!important;text-shadow:0 0 10px #61d18a99}.controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.key{border:1px solid var(--line);background:#202d3b;color:#fff;border-radius:6px;padding:7px 10px;cursor:pointer}.key.down,.key:hover{border-color:var(--active);background:#234534}.legend{margin-top:18px;display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:12px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--active);margin-right:5px}.note{margin-top:14px;padding:10px;border-left:3px solid var(--gold);background:#1c2632;color:#c9d4e1;font-size:12px}@media(max-width:1050px){.grid{grid-template-columns:1fr}.sheet{height:500px}.hud{height:500px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Comparativo — HUD do Calhambeque</h1>
+<p>À esquerda está a sprite sheet original. No meio estão os PNGs fatiados. À direita está uma simulação da composição usada pela UI do Hytale. Use os botões ou as teclas para testar os estados.</p>
+<section class="grid">
+  <article class="card"><h2>1. Arte original recebida</h2><img class="sheet" src="assets/original-sprite-sheet.png" alt="Sprite sheet original"></article>
+  <article class="card"><h2>2. Sprites PNG separados</h2><div class="slices" id="slices"></div></article>
+  <article class="card"><h2>3. Composição da HUD</h2><div class="hud">
+    <div class="hud-panel">
+      <div class="hud-title">CALHAMBEQUE 1930</div><div class="speed" id="speed">0 km/h</div>
+      <div class="status"><span id="engine">ENGINE OFF</span><span id="lights">LIGHTS OFF</span><span id="handState"></span></div>
+      <img id="wheelCenter" class="part wheel" src="assets/SteeringWheelCenter.png"><img id="wheelLeft" class="part wheel" hidden src="assets/SteeringWheelLeft.png"><img id="wheelRight" class="part wheel" hidden src="assets/SteeringWheelRight.png">
+      <img id="gearDrive" class="part gear" src="assets/GearShifterDrive.png"><img id="gearReverse" class="part gear" hidden src="assets/GearShifterReverse.png">
+      <img class="part clutch" src="assets/ClutchPedal.png">
+      <img id="brakeNormal" class="part brake" src="assets/BrakePedalNormal.png"><img id="brakePressed" class="part brake" hidden src="assets/BrakePedalPressed.png">
+      <img id="gasNormal" class="part gas" src="assets/AcceleratorPedalNormal.png"><img id="gasPressed" class="part gas" hidden src="assets/AcceleratorPedalPressed.png">
+      <img id="handNormal" class="part hand" src="assets/HandbrakeNormal.png"><img id="handPressed" class="part hand" hidden src="assets/HandbrakePressed.png">
+      <div id="steerLabel" class="hud-label steer-label">A / D STEER</div><div id="gearLabel" class="hud-label gear-label">W / S DRIVE</div><div id="pedalLabel" class="hud-label pedal-label">SPACE HANDBRAKE</div><div class="actions">R ENGINE&nbsp;&nbsp; H HORN&nbsp;&nbsp; L LIGHTS&nbsp;&nbsp; F EXIT</div>
+    </div>
+  </div><div class="controls" id="buttons"></div></article>
+</section>
+<div class="legend"><span><i class="dot"></i>estado pressionado</span><span>Solte a tecla para voltar ao frame normal</span><span>R/L são alternâncias</span></div>
+<div class="note">Esta prévia reproduz a solução compatível com o Hytale: imagens PNG independentes e troca de visibilidade. Não usa SVG nem animação CSS dentro da UI do jogo.</div>
+</main>
+<script>
+const root='assets/';
+const sprites=['SteeringWheelCenter','SteeringWheelLeft','SteeringWheelRight','GearShifterDrive','GearShifterReverse','ClutchPedal','BrakePedalNormal','BrakePedalPressed','AcceleratorPedalNormal','AcceleratorPedalPressed','HandbrakeNormal','HandbrakePressed'];
+document.querySelector('#slices').innerHTML=sprites.map(n=>`<div class="slice"><img src="${root+n}.png"><small>${n}</small></div>`).join('');
+const state={w:false,s:false,a:false,d:false,space:false,engine:false,lights:false};
+const map={w:'W',s:'S',a:'A',d:'D',space:'SPACE'};
+function setHidden(id,v){document.getElementById(id).hidden=v}
+function render(){
+  setHidden('wheelCenter',state.a||state.d);setHidden('wheelLeft',!state.a||state.d);setHidden('wheelRight',!state.d||state.a);
+  const reverse=state.s;setHidden('gearDrive',reverse);setHidden('gearReverse',!reverse);
+  setHidden('brakeNormal',state.s);setHidden('brakePressed',!state.s);setHidden('gasNormal',state.w);setHidden('gasPressed',!state.w);setHidden('handNormal',state.space);setHidden('handPressed',!state.space);
+  document.querySelector('#engine').textContent=state.engine?'ENGINE ON':'ENGINE OFF';document.querySelector('#lights').textContent=state.lights?'LIGHTS ON':'LIGHTS OFF';document.querySelector('#handState').textContent=state.space?'HANDBRAKE':'';
+  document.querySelector('#steerLabel').textContent=state.a&&!state.d?'A LEFT':state.d&&!state.a?'D RIGHT':'A / D STEER';document.querySelector('#gearLabel').textContent=state.s?'S REVERSE':state.w?'W DRIVE':'W / S DRIVE';document.querySelector('#pedalLabel').textContent=state.space?'SPACE HANDBRAKE':state.s?'S BRAKE':'SPACE HANDBRAKE';
+  document.querySelector('#engine').classList.toggle('active',state.engine);document.querySelector('#lights').classList.toggle('active',state.lights);document.querySelector('#handState').classList.toggle('active',state.space);
+  Object.entries(map).forEach(([k,label])=>document.querySelector(`[data-key="${k}"]`)?.classList.toggle('down',state[k]));
+}
+const buttons=[['w','W ACCEL'],['s','S BRAKE/REV'],['a','A LEFT'],['d','D RIGHT'],['space','SPACE HAND'],['engine','R ENGINE'],['lights','L LIGHTS']];
+document.querySelector('#buttons').innerHTML=buttons.map(([k,t])=>`<button class="key" data-key="${k}">${t}</button>`).join('');
+document.querySelectorAll('.key').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.key;state[k]=['engine','lights'].includes(k)?!state[k]:!state[k];render()}));
+addEventListener('keydown',e=>{const k=e.code==='Space'?'space':e.key.toLowerCase();if(map[k]&&!e.repeat){state[k]=true;render();e.preventDefault()}if(e.key.toLowerCase()==='r'&&!e.repeat){state.engine=!state.engine;render()}if(e.key.toLowerCase()==='l'&&!e.repeat){state.lights=!state.lights;render()}});
+addEventListener('keyup',e=>{const k=e.code==='Space'?'space':e.key.toLowerCase();if(map[k]){state[k]=false;render();e.preventDefault()}});render();
+</script>
+</body></html>

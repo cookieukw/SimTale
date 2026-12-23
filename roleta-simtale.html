@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#211d19">
+  <title>Roleta da Vila · SimTale</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #211d19;
+      --panel: #2d2822;
+      --panel-raised: #383128;
+      --line: #554a3d;
+      --text: #f0e6d8;
+      --muted: #c0b19d;
+      --quiet: #978773;
+      --amber: #d5a961;
+      --green: #8eae7c;
+      --blue: #89aebe;
+      --rose: #c58d83;
+      --lavender: #a79bc2;
+      --cream: #ede0c9;
+      --danger: #d38e81;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 50% -20%, #554634 0, transparent 54%),
+        var(--bg);
+      color: var(--text);
+    }
+    button, select { font: inherit; }
+    button:focus-visible, select:focus-visible {
+      outline: 3px solid var(--amber);
+      outline-offset: 3px;
+    }
+    .shell { width: min(1180px, calc(100% - 40px)); margin: 0 auto; padding: 36px 0 48px; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 24px;
+      padding: 0 2px 22px;
+      border-bottom: 1px solid var(--line);
+    }
+    .eyebrow {
+      margin: 0 0 9px;
+      color: var(--amber);
+      font-size: 12px;
+      font-weight: 750;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 0; font-size: clamp(30px, 4vw, 44px); letter-spacing: -.04em; line-height: 1.05; }
+    .intro { max-width: 46ch; margin: 12px 0 0; color: var(--muted); line-height: 1.55; }
+    .count {
+      flex: 0 0 auto;
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      color: var(--cream);
+      background: #29241f;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(350px, 1.1fr) minmax(310px, .9fr);
+      gap: clamp(28px, 5vw, 70px);
+      align-items: start;
+      padding-top: 30px;
+    }
+    .wheel-column { display: grid; justify-items: center; }
+    .controls {
+      display: flex;
+      align-items: end;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      width: 100%;
+      margin-bottom: 24px;
+    }
+    .field { display: grid; gap: 7px; }
+    .field label, .toggle { color: var(--muted); font-size: 12px; font-weight: 700; }
+    select {
+      min-width: 190px;
+      min-height: 42px;
+      padding: 0 34px 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      color: var(--text);
+      background: var(--panel);
+    }
+    .toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 42px;
+      cursor: pointer;
+    }
+    .toggle input { width: 17px; height: 17px; accent-color: var(--amber); }
+    .wheel-wrap {
+      position: relative;
+      width: min(100%, 470px);
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      margin: 3px 0 24px;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      filter: drop-shadow(0 14px 22px #0005);
+      transition: transform 5s cubic-bezier(.12,.72,.08,1);
+    }
+    .pointer {
+      position: absolute;
+      z-index: 2;
+      top: -9px;
+      left: 50%;
+      width: 0;
+      height: 0;
+      transform: translateX(-50%);
+      border-left: 14px solid transparent;
+      border-right: 14px solid transparent;
+      border-top: 29px solid var(--cream);
+      filter: drop-shadow(0 3px 2px #0008);
+    }
+    .spin {
+      min-width: 210px;
+      min-height: 52px;
+      padding: 0 25px;
+      border: 1px solid #e6c483;
+      border-radius: 7px;
+      background: var(--amber);
+      color: #282117;
+      font-weight: 850;
+      letter-spacing: .02em;
+      cursor: pointer;
+      transition: background .16s ease, transform .16s ease, opacity .16s ease;
+    }
+    .spin:hover:not(:disabled) { background: #e3bd7e; transform: translateY(-1px); }
+    .spin:active:not(:disabled) { transform: translateY(1px); }
+    .spin:disabled { opacity: .5; cursor: not-allowed; }
+    .side { display: grid; gap: 24px; }
+    .result {
+      min-height: 210px;
+      padding: 22px 22px 20px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--panel);
+    }
+    .result-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .result-label {
+      margin: 0;
+      color: var(--amber);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .tag {
+      padding: 5px 9px;
+      border-radius: 99px;
+      color: var(--text);
+      background: #4b4032;
+      font-size: 11px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+    .result h2 { margin: 23px 0 9px; font-size: 25px; line-height: 1.2; letter-spacing: -.025em; }
+    .result p { margin: 0; color: var(--muted); line-height: 1.55; }
+    .result-actions { display: flex; gap: 9px; margin-top: 20px; }
+    .small-button {
+      min-height: 36px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      color: var(--text);
+      background: #332d26;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .small-button:hover { background: #41392f; }
+    .history-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 10px; }
+    .history-head h2 { margin: 0; font-size: 17px; }
+    .history-head span { color: var(--quiet); font-size: 12px; }
+    .history-list { display: grid; gap: 0; border-top: 1px solid var(--line); }
+    .history-item {
+      display: grid;
+      grid-template-columns: 28px 1fr auto;
+      gap: 10px;
+      align-items: center;
+      min-height: 49px;
+      border-bottom: 1px solid #423a31;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .history-num { color: var(--quiet); font-size: 11px; font-variant-numeric: tabular-nums; }
+    .history-category { color: var(--quiet); font-size: 10px; text-align: right; }
+    .empty { padding: 17px 0; color: var(--quiet); font-size: 13px; }
+    .note { margin: -6px 0 0; color: var(--quiet); font-size: 12px; line-height: 1.5; }
+    .notice {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      padding: 11px 14px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      color: var(--text);
+      background: var(--panel-raised);
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity .2s ease, transform .2s ease;
+      pointer-events: none;
+      font-size: 13px;
+    }
+    .notice.show { opacity: 1; transform: translateY(0); }
+    @media (max-width: 820px) {
+      .shell { width: min(640px, calc(100% - 30px)); padding-top: 25px; }
+      header { align-items: start; }
+      .layout { grid-template-columns: 1fr; gap: 32px; }
+      .wheel-wrap { width: min(100%, 440px); }
+      .side { grid-row: 2; }
+    }
+    @media (max-width: 480px) {
+      header { display: block; }
+      .count { display: inline-block; margin-top: 15px; }
+      .controls { justify-content: stretch; }
+      .field { flex: 1; }
+      select { min-width: 0; width: 100%; }
+      .toggle { flex: 1 0 100%; }
+      .result { padding: 19px; }
+      .result h2 { font-size: 22px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: .01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div>
+        <p class="eyebrow">Ferramenta para criadores</p>
+        <h1>Roleta da Vila</h1>
+        <p class="intro">Sem ideia para o próximo episódio? Gire a roleta e deixe a vida da vila escolher seu próximo objetivo.</p>
+      </div>
+      <div class="count" id="count">62 ideias</div>
+    </header>
+
+    <div class="layout">
+      <section class="wheel-column" aria-label="Roleta de desafios">
+        <div class="controls">
+          <div class="field">
+            <label for="category">Escolha um tema</label>
+            <select id="category">
+              <option value="all">Todos os temas</option>
+              <option value="Vila">Vila e construção</option>
+              <option value="Moradores">Vida dos moradores</option>
+              <option value="Relações">Relações e família</option>
+              <option value="Trabalho">Profissões e hobbies</option>
+              <option value="Desafio">Desafios de episódio</option>
+              <option value="Comércio">Comércio e ferramentas</option>
+            </select>
+          </div>
+          <label class="toggle"><input id="no-repeat" type="checkbox" checked> Sem repetir até acabar</label>
+        </div>
+
+        <div class="wheel-wrap">
+          <span class="pointer" aria-hidden="true"></span>
+          <canvas id="wheel" width="900" height="900" role="img" aria-label="Roleta com ideias de episódios numeradas"></canvas>
+        </div>
+        <button class="spin" id="spin" type="button">GIRAR A ROLETA</button>
+      </section>
+
+      <aside class="side">
+        <section class="result" aria-live="polite" aria-atomic="true">
+          <div class="result-top">
+            <p class="result-label">Seu próximo episódio</p>
+            <span class="tag" id="result-category">Pronto para girar</span>
+          </div>
+          <h2 id="result-title">O que vai acontecer na vila?</h2>
+          <p id="result-description">A roleta tem 62 objetivos. Escolha um tema ou misture tudo.</p>
+          <div class="result-actions">
+            <button class="small-button" id="copy" type="button" disabled>Copiar ideia</button>
+            <button class="small-button" id="reset" type="button">Zerar histórico</button>
+          </div>
+        </section>
+
+        <section aria-labelledby="history-title">
+          <div class="history-head">
+            <h2 id="history-title">Ideias que já saíram</h2>
+            <span id="history-count">0 sorteadas</span>
+          </div>
+          <div class="history-list" id="history"></div>
+        </section>
+        <p class="note">As ideias sorteadas ficam salvas neste navegador. Trocar o tema não apaga o histórico. Quando uma categoria acabar, você pode zerar ou desligar “Sem repetir”.</p>
+      </aside>
+    </div>
+  </main>
+  <div class="notice" id="notice" role="status"></div>
+
+  <script>
+    const ideas = [
+      ["Vila", "Convide um novo morador", "Use um Contrato de Imigração e encontre um lugar para a nova pessoa viver."],
+      ["Vila", "Construa uma casa do zero", "Faça um cômodo fechado com teto, luz, assento e superfície. Depois confira com o Projeto de Casa."],
+      ["Vila", "Transforme três casas em uma vila", "Construa casas com camas a até 64 blocos umas das outras e veja a vila crescer no mapa."],
+      ["Vila", "Monte uma praça central", "Escolha um ponto entre as casas e crie um espaço comunitário para os moradores."],
+      ["Vila", "Construa uma hospedaria", "Faça quartos válidos, coloque camas e veja quantos moradores conseguem reivindicá-los."],
+      ["Vila", "Melhore a casa mais simples", "Escolha a residência mais básica e deixe-a mais confortável sem perder a estrutura válida."],
+      ["Vila", "Crie um bairro temático", "Construa três casas com uma identidade visual em comum e conecte-as à vila."],
+      ["Vila", "Planeje uma rua principal", "Ligue as casas com caminhos e organize os pontos importantes da vila ao redor dela."],
+      ["Vila", "Abra espaço para um novo morador", "Prepare uma casa válida com cama livre antes de convidar alguém."],
+      ["Vila", "Faça uma casa compacta", "Projete uma residência pequena, mas com todos os requisitos necessários para ser aceita."],
+      ["Vila", "Construa uma casa para um casal", "Prepare um lar adequado para duas pessoas casadas compartilharem."],
+      ["Vila", "Reorganize os baús da vila", "Separe os baús das casas e crie um baú comunitário dentro da vila, mas fora das residências."],
+      ["Moradores", "Descubra o que mais preocupa alguém", "Abra o painel de interação e escolha um morador. Veja suas necessidades, humor, traços e profissão."],
+      ["Moradores", "Ajude um morador com fome", "Confira a fome e ofereça comida quando ela estiver baixa o suficiente para a pessoa comer na hora."],
+      ["Moradores", "Prepare uma despensa comunitária", "Coloque comida em um baú global acessível aos moradores que não encontram alimento em casa."],
+      ["Moradores", "Dê um presente favorito", "Descubra uma preferência e entregue um presente de que o morador goste."],
+      ["Moradores", "Faça alguém rir", "Conte uma piada para um morador e veja como personalidade e humor influenciam a reação."],
+      ["Moradores", "Ajude alguém a relaxar", "Observe quem está com pouca Diversão e prepare um local para um hobby."],
+      ["Moradores", "Cuide da higiene da vila", "Coloque uma banheira SimTale e espere alguém com pouca Higiene usá-la."],
+      ["Moradores", "Descubra do que um morador precisa", "Abra o painel de interação e confira as necessidades, o humor e a atividade de alguém da vila."],
+      ["Moradores", "Organize um toque de recolher", "Use o Sino da Cidade à noite e acompanhe os moradores próximos voltando para casa."],
+      ["Moradores", "Faça uma festa de aniversário", "Use um Bolo de Aniversário perto de um morador e registre a comemoração."],
+      ["Moradores", "Compare dois moradores", "Confira seus traços, gostos, necessidades ou profissões e conte o que torna cada um diferente."],
+      ["Moradores", "Acompanhe um dia inteiro", "Siga um morador do início ao fim do dia e registre trabalho, descanso e interações."],
+      ["Moradores", "Ajude alguém a encontrar uma cama", "Confira as camas com o Livro do Estalajadeiro e prepare uma residência livre."],
+      ["Moradores", "Melhore o humor de alguém", "Escolha uma ação social ou um presente e veja se o humor do morador melhora."],
+      ["Relações", "Faça uma nova amizade", "Converse com um morador que ainda não conhece bem e acompanhe a relação no painel."],
+      ["Relações", "Descubra se alguém está pronto para namorar", "Confira Romance e Amizade; tente flertar apenas se a pessoa estiver receptiva."],
+      ["Relações", "Prepare um pedido de casamento", "Construa Romance e Amizade até pelo menos 80 e 70, depois tente com um Anel de Casamento."],
+      ["Relações", "Organize uma cerimônia de casamento", "Se houver um casal, construa um espaço de cerimônia e celebre a união na sua série."],
+      ["Relações", "Veja se dois NPCs se aproximam", "Deixe dois adultos interagirem por conta própria e observe se a amizade e o romance evoluem."],
+      ["Relações", "Apresente moradores que ainda não conversaram", "Escolha dois NPCs compatíveis, aproxime-os e acompanhe se começam a conversar."],
+      ["Relações", "Ajude uma família a se preparar", "Prepare uma casa confortável para um casal e organize um quarto para a família."],
+      ["Relações", "Acompanhe uma gravidez", "Use o Teste de Gravidez ou o painel para acompanhar uma gestação existente."],
+      ["Relações", "Dê boas-vindas a um bebê", "Se nascer uma criança, mostre o item Bebê e organize como a família vai cuidar dela."],
+      ["Trabalho", "Encontre um emprego para um morador", "Segure a ferramenta adequada, abra o painel e tente atribuir uma profissão que combine com a pessoa."],
+      ["Trabalho", "Abra uma fazenda", "Coloque um Espantalho, atribua a profissão de fazendeiro e acompanhe o trabalho."],
+      ["Trabalho", "Monte um posto de pesca", "Coloque uma Armadilha de Pesca perto da água e dê a profissão de pescador a um morador."],
+      ["Trabalho", "Ajude um lenhador a começar", "Coloque um Posto de Lenhador perto de árvores e atribua a profissão de lenhador."],
+      ["Trabalho", "Envie alguém para minerar", "Atribua a profissão de minerador com uma picareta e espere o retorno da expedição."],
+      ["Trabalho", "Monte uma equipe de guardas", "Atribua a profissão de guarda usando uma arma e equipe a vila para se defender."],
+      ["Trabalho", "Crie um canteiro para hobbies", "Prepare um espaço com itens de jardinagem ou pesca para os moradores usarem no lazer."],
+      ["Trabalho", "Descubra uma profissão que combina", "Leia os traços de um morador e escolha uma profissão que faça sentido para sua personalidade."],
+      ["Trabalho", "Veja uma criança praticar um hobby", "Prepare um espaço de lazer e observe uma criança se divertir sem atribuir um emprego adulto."],
+      ["Desafio", "Resolva tudo sem usar comandos", "Durante o episódio, use apenas ferramentas e interações disponíveis dentro do jogo."],
+      ["Desafio", "Construa usando apenas materiais da região", "Escolha uma área e faça uma casa usando os recursos que você conseguir encontrar por perto."],
+      ["Desafio", "Um episódio, uma casa", "Comece com um terreno vazio e termine com uma casa válida pronta para receber um morador."],
+      ["Desafio", "Não convide ninguém até ter uma casa", "Prepare primeiro a residência completa, depois faça o Contrato de Imigração."],
+      ["Desafio", "Deixe a vila crescer sem escolher tudo", "Convide moradores e observe como suas necessidades, empregos e relações moldam a comunidade."],
+      ["Desafio", "Faça uma entrevista com um morador", "Apresente seus traços, gostos, humor e profissão como se fosse uma entrevista do canal."],
+      ["Desafio", "Acompanhe um morador até o trabalho", "Use Seguir no painel ou `/simtale follow` e veja se ele chega ao posto de trabalho. Fome e sono podem interromper o caminho."],
+      ["Desafio", "Resolva um problema sem demolir", "Escolha uma casa ou área desorganizada e encontre uma solução reaproveitando o que já existe."],
+      ["Desafio", "Faça uma vila para três residentes", "Convide moradores suficientes para receber um mercador viajante e prepare a vila para a visita."],
+      ["Desafio", "Sorteie um morador para ser o protagonista", "Escolha alguém da vila ao acaso e dedique o episódio a acompanhar suas necessidades e relações."],
+      ["Comércio", "Confira todas as camas", "Use o Livro do Estalajadeiro e descubra quem já tem casa e quais camas estão livres."],
+      ["Comércio", "Investigue os baús da vila", "Use a Lupa do Intendente para conferir os baús comunitários e o que foi armazenado."],
+      ["Comércio", "Prepare-se para o mercador", "Organize moedas, confira o saldo do Porquinho e planeje o que gostaria de comprar."],
+      ["Comércio", "Faça sua primeira compra", "Quando o mercador aparecer, escolha um item do estoque e explique por que ele ajuda a vila."],
+      ["Comércio", "Venda algo para o mercador", "Venda um item, acompanhe o pagamento e veja o que muda no estoque da banca."],
+      ["Comércio", "Guarde moedas no Porquinho", "Deposite suas moedas e mostre como o saldo fica guardado para aquele mundo."],
+      ["Comércio", "Faça uma meta de economia", "Escolha um item desejado, confira o preço e junte moedas até conseguir comprá-lo."],
+      ["Comércio", "Siga o mapa da vila", "Confira os marcadores de casas e vilas e use o mapa para decidir onde expandir depois."]
+    ];
+
+    const colors = {
+      "Vila": "#829a70",
+      "Moradores": "#7195a3",
+      "Relações": "#b77f78",
+      "Trabalho": "#bd985a",
+      "Desafio": "#8d83a7",
+      "Comércio": "#b77d53"
+    };
+    const key = "simtale-wheel-v1";
+    const canvas = document.querySelector("#wheel");
+    const ctx = canvas.getContext("2d");
+    const spinButton = document.querySelector("#spin");
+    const filter = document.querySelector("#category");
+    const noRepeat = document.querySelector("#no-repeat");
+    const resultTitle = document.querySelector("#result-title");
+    const resultDescription = document.querySelector("#result-description");
+    const resultCategory = document.querySelector("#result-category");
+    const copyButton = document.querySelector("#copy");
+    const historyElement = document.querySelector("#history");
+    const notice = document.querySelector("#notice");
+    let state = loadState();
+    let rotation = 0;
+    let spinning = false;
+    let currentIdea = null;
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(key) || "{}");
+        return {
+          used: Array.isArray(saved.used) ? saved.used.filter(n => Number.isInteger(n) && n >= 0 && n < ideas.length) : [],
+          history: Array.isArray(saved.history) ? saved.history.filter(item => item && Number.isInteger(item.index) && item.index >= 0 && item.index < ideas.length).slice(0, 12) : []
+        };
+      } catch {
+        return { used: [], history: [] };
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(key, JSON.stringify(state));
+    }
+
+    function candidates() {
+      const category = filter.value;
+      const pool = ideas.map((idea, index) => ({ idea, index }))
+        .filter(({ idea }) => category === "all" || idea[0] === category);
+      if (!noRepeat.checked) return pool;
+      const fresh = pool.filter(item => !state.used.includes(item.index));
+      return fresh.length ? fresh : pool;
+    }
+
+    function drawWheel(items) {
+      const size = canvas.width;
+      const center = size / 2;
+      const radius = center - 9;
+      ctx.clearRect(0, 0, size, size);
+      if (!items.length) return;
+      const step = Math.PI * 2 / items.length;
+      const start = -Math.PI / 2;
+      items.forEach(({ idea }, i) => {
+        const a0 = start + i * step;
+        const a1 = a0 + step;
+        ctx.beginPath();
+        ctx.moveTo(center, center);
+        ctx.arc(center, center, radius, a0, a1);
+        ctx.closePath();
+        ctx.fillStyle = colors[idea[0]];
+        ctx.globalAlpha = i % 2 === 0 ? .92 : .73;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = "#211d19";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        const mid = a0 + step / 2;
+        ctx.save();
+        ctx.translate(center + Math.cos(mid) * radius * .81, center + Math.sin(mid) * radius * .81);
+        ctx.rotate(mid + Math.PI / 2);
+        ctx.fillStyle = "#f5ecde";
+        ctx.font = "700 16px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(String(i + 1).padStart(2, "0"), 0, 0);
+        ctx.restore();
+      });
+      ctx.beginPath();
+      ctx.arc(center, center, 55, 0, Math.PI * 2);
+      ctx.fillStyle = "#29241f";
+      ctx.fill();
+      ctx.strokeStyle = "#ede0c9";
+      ctx.lineWidth = 5;
+      ctx.stroke();
+      ctx.fillStyle = "#ede0c9";
+      ctx.font = "800 15px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("SIM", center, center - 9);
+      ctx.fillText("TALE", center, center + 10);
+      document.querySelector("#count").textContent = `${items.length} ${items.length === 1 ? "ideia" : "ideias"} nesta roleta`;
+      spinButton.disabled = spinning || items.length === 0;
+      if (noRepeat.checked && !items.some(item => !state.used.includes(item.index))) {
+        spinButton.textContent = "GIRAR DE NOVO";
+      } else {
+        spinButton.textContent = spinning ? "A VILA ESTÁ DECIDINDO..." : "GIRAR A ROLETA";
+      }
+    }
+
+    function renderHistory() {
+      document.querySelector("#history-count").textContent = `${state.history.length} ${state.history.length === 1 ? "sorteada" : "sorteadas"}`;
+      if (!state.history.length) {
+        historyElement.innerHTML = '<div class="empty">Nenhuma ideia sorteada ainda. A primeira pode render um episódio inteiro.</div>';
+        return;
+      }
+      historyElement.innerHTML = state.history.map((item, i) => `
+        <div class="history-item">
+          <span class="history-num">${String(state.history.length - i).padStart(2, "0")}</span>
+          <span>${escapeHtml(ideas[item.index][1])}</span>
+          <span class="history-category">${escapeHtml(ideas[item.index][0])}</span>
+        </div>`).join("");
+    }
+
+    function escapeHtml(text) {
+      return text.replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[char]);
+    }
+
+    function announce(message) {
+      notice.textContent = message;
+      notice.classList.add("show");
+      window.clearTimeout(announce.timer);
+      announce.timer = window.setTimeout(() => notice.classList.remove("show"), 2100);
+    }
+
+    function spin() {
+      if (spinning) return;
+      const pool = candidates();
+      if (!pool.length) return;
+      spinning = true;
+      const selectedPosition = Math.floor(Math.random() * pool.length);
+      const selected = pool[selectedPosition];
+      const segment = 360 / pool.length;
+      const centerAngle = (selectedPosition + .5) * segment;
+      const currentMod = ((rotation % 360) + 360) % 360;
+      const targetMod = (360 - centerAngle) % 360;
+      const delta = (targetMod - currentMod + 360) % 360;
+      rotation += 360 * (6 + Math.floor(Math.random() * 3)) + delta;
+      canvas.style.transform = `rotate(${rotation}deg)`;
+      spinButton.disabled = true;
+      spinButton.textContent = "A VILA ESTÁ DECIDINDO...";
+
+      window.setTimeout(() => {
+        currentIdea = selected;
+        resultTitle.textContent = selected.idea[1];
+        resultDescription.textContent = selected.idea[2];
+        resultCategory.textContent = selected.idea[0];
+        resultCategory.style.background = colors[selected.idea[0]];
+        resultCategory.style.color = "#211d19";
+        copyButton.disabled = false;
+        state.used = [...new Set([...state.used, selected.index])];
+        state.history = [{ index: selected.index, at: Date.now() }, ...state.history].slice(0, 12);
+        saveState();
+        renderHistory();
+        spinning = false;
+        drawWheel(candidates());
+      }, 5150);
+    }
+
+    filter.addEventListener("change", () => {
+      if (spinning) return;
+      canvas.style.transition = "none";
+      canvas.style.transform = "rotate(0deg)";
+      rotation = 0;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        canvas.style.transition = "";
+        drawWheel(candidates());
+      }));
+    });
+    noRepeat.addEventListener("change", () => !spinning && drawWheel(candidates()));
+    spinButton.addEventListener("click", spin);
+    copyButton.addEventListener("click", async () => {
+      if (!currentIdea) return;
+      const text = `${currentIdea.idea[1]}: ${currentIdea.idea[2]}`;
+      try {
+        await navigator.clipboard.writeText(text);
+        announce("Ideia copiada para a área de transferência.");
+      } catch {
+        announce(text);
+      }
+    });
+    document.querySelector("#reset").addEventListener("click", () => {
+      if (spinning) return;
+      state = { used: [], history: [] };
+      currentIdea = null;
+      resultTitle.textContent = "O que vai acontecer na vila?";
+      resultDescription.textContent = `A roleta tem ${ideas.length} objetivos. Escolha um tema ou misture tudo.`;
+      resultCategory.textContent = "Pronto para girar";
+      resultCategory.removeAttribute("style");
+      copyButton.disabled = true;
+      saveState();
+      renderHistory();
+      drawWheel(candidates());
+      announce("Histórico zerado. Todas as ideias estão disponíveis.");
+    });
+
+    renderHistory();
+    drawWheel(candidates());
+  </script>
+</body>
+</html>

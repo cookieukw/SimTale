@@ -54,6 +54,7 @@ import org.joml.Vector3d;
 import com.hypixel.hytale.server.core.entity.entities.player.windows.ContainerWindow;
 import com.hypixel.hytale.server.core.inventory.container.ItemContainer;
 import com.hypixel.hytale.server.core.inventory.InventoryComponent;
+import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.cookieukw.SimTale.core.lifecycle.BabyCareManager;
 import com.cookieukw.SimTale.core.RelationshipStatus;
 import com.hypixel.hytale.protocol.AttachedToType;
@@ -72,6 +73,9 @@ import java.util.Objects;
 import java.util.UUID;
 import java.util.List;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import javax.annotation.Nonnull;
 
 @SuppressWarnings("null")
@@ -80,11 +84,16 @@ public class NPCInteractionPage extends InteractiveCustomUIPage<String> {
     /** How close a non-guard must be for the interaction menu to offer Follow. Guards ignore
      *  this check, so they always expose the action (the "100% with guards" rule). */
     private static final double FOLLOW_MENU_RANGE_SQ = 6.0 * 6.0;
+    /** MainPanel width (620) minus its 20 px horizontal padding on each side. */
+    private static final int SINGLE_ACTION_BUTTON_WIDTH = 580;
 
     private final SimNPCComponent npc;
     private final Player player;
     private final PlayerRef playerRefComp;
     private Rotation3f originalRotation;
+    private final UUID interactionSessionId = UUID.randomUUID();
+    private Mood lastRenderedMood;
+    private static final Set<NPCInteractionPage> OPEN_PAGES = ConcurrentHashMap.newKeySet();
 
     public NPCInteractionPage(@Nonnull PlayerRef playerRefComp, Player player, SimNPCComponent npc) {
         BuilderCodec<String> codec = BuilderCodec.builder(String.class, String::new).build();
@@ -330,6 +339,7 @@ public class NPCInteractionPage extends InteractiveCustomUIPage<String> {
             gets steered away by the role's own Idle motion.
             */
             npc.uiInteractionPlayer = playerRefComp.getUuid();
+            npc.uiInteractionSession = interactionSessionId;
             if (npc.entityRef != null && npc.entityRef.isValid()) {
                 // 1. Rotate NPC to face the player
                 TransformComponent pTrans = store.getComponent(playerRef, TransformComponent.getComponentType());
@@ -393,7 +403,33 @@ public class NPCInteractionPage extends InteractiveCustomUIPage<String> {
             SimNPCPersistence.saveNPC(npc);
         }
 
+        /*
+         * The profile is backed by the saved profession field, not inferred from equipment.
+         * A Hunter can retain her bow after an older/partial save says UNEMPLOYED, so reconcile
+         * that specific, unambiguous equipment signal once when the profile is opened.
+         */
+        if (!InteractionManager.isNpcAChild(npc)
+                && (npc.profession == null || npc.profession == Profession.UNEMPLOYED)
+                && npc.entityRef != null && npc.entityRef.isValid()) {
+            ItemStack heldItem = InventoryComponent.getItemInHand(store, npc.entityRef);
+            if (heldItem != null && !heldItem.isEmpty()
+                    && Profession.fromItemId(heldItem.getItemId()) == Profession.HUNTER) {
+                npc.profession = Profession.HUNTER;
+                SimNPCPersistence.saveNPC(npc);
+            }
+        }
+
         commandBuilder.set("#NpcName.Text", npc.name);
+
+        String activeProfessionIcon = InteractionManager.isNpcAChild(npc)
+                ? "#ProfessionDefaultIcon" : professionIconSelector(npc.profession);
+        for (String icon : List.of(
+                "#ProfessionDefaultIcon", "#ProfessionUnemployedIcon", "#ProfessionMinerIcon",
+                "#ProfessionFarmerIcon", "#ProfessionFishermanIcon", "#ProfessionLumberjackIcon",
+                "#ProfessionGuardIcon", "#ProfessionExplorerIcon", "#ProfessionBuilderIcon",
+                "#ProfessionHunterIcon", "#ProfessionMerchantIcon")) {
+            commandBuilder.set(icon + ".Visible", icon.equals(activeProfessionIcon));
+        }
 
         
         if (InteractionManager.isNpcAChild(npc)) {
@@ -401,40 +437,24 @@ public class NPCInteractionPage extends InteractiveCustomUIPage<String> {
             Message stageName = (gc != null && gc.stage != null)
                 ? Message.translation("ui.stage." + gc.stage.name().toLowerCase())
                 : Message.translation("ui.stage.child");
-            commandBuilder.set("#NpcProfession.TextSpans", Message.translation("ui.stage").insert(Message.raw(" ")).insert(stageName));
+            commandBuilder.set("#NpcProfession.TextSpans", stageName);
         } else {
             Message profMsg = npc.profession != null && npc.profession != Profession.UNEMPLOYED 
                 ? Message.translation("ui.prof." + npc.profession.name().toLowerCase()) 
                 : Message.translation("ui.prof.unemployed");
-            commandBuilder.set("#NpcProfession.TextSpans", Message.translation("ui.job").insert(Message.raw(" ")).insert(profMsg));
+            commandBuilder.set("#NpcProfession.TextSpans", profMsg);
         }
         
-        Mood currentMood = npc.getMood();
-        String moodEmoji = switch (currentMood) {
-            case HAPPY -> " :)";
-            case ANGRY -> " >:(";
-            case SAD -> " :(";
-            case SCARED -> " D:";
-            case SLEEPY -> " -.-";
-            case EXCITED -> " :D";
-            default -> "";
-        };
-        // Mood isn't fully translated yet, fallback to raw text but we can add it later
-        Message moodMsg = Message.translation("ui.mood." + currentMood.name().toLowerCase());
-        commandBuilder.set("#NpcMood.TextSpans", Message.translation("ui.mood").insert(Message.raw(" ")).insert(moodMsg).insert(Message.raw(moodEmoji)));
-
-        if (currentMood == Mood.ANGRY) {
-            commandBuilder.set("#NpcName.Style.TextColor", "#FF6666");
-        } else if (currentMood == Mood.SAD) {
-            commandBuilder.set("#NpcName.Style.TextColor", "#6688CC");
-        }
+        renderMood(commandBuilder, npc.getMood());
+        OPEN_PAGES.add(this);
 
         // --- Info Panel Static UI Overrides ---
-        commandBuilder.set("#InfoHeader.TextSpans", Message.translation("ui.info"));
+        commandBuilder.set("#InfoHeader.TextSpans", Message.translation("ui.traits"));
         commandBuilder.set("#ChatButtonText.TextSpans", Message.translation("ui.button.chat"));
         commandBuilder.set("#JokeButtonText.TextSpans", Message.translation("ui.button.joke"));
         commandBuilder.set("#FlirtButtonText.TextSpans", Message.translation("ui.button.flirt"));
         commandBuilder.set("#GiftButtonText.TextSpans", Message.translation("ui.button.gift"));
+        commandBuilder.set("#ChildGiftButtonText.TextSpans", Message.translation("ui.button.gift"));
         /* Your own child gets "Scold" where everyone else gets "Insult". Same button, because the
         slot is the same social gesture — but insulting your daughter and insulting a stranger
         are not the same act, and the panel should not pretend they are.
@@ -445,18 +465,18 @@ public class NPCInteractionPage extends InteractiveCustomUIPage<String> {
         commandBuilder.set("#AssignProfessionButtonText.TextSpans", Message.translation("ui.button.prof"));
         commandBuilder.set("#PregnancyButtonText.TextSpans", Message.translation("ui.button.pregnancy"));
 
-        // Traits
-        if (npc.personality != null && npc.personality.traits != null && !npc.personality.traits.isEmpty()) {
-            Message traitsMsg = Message.raw("");
-            boolean first = true;
-            for (Trait t : npc.personality.traits) {
-                if (!first) {
-                    traitsMsg = traitsMsg.insert(Message.raw(", "));
-                }
-                traitsMsg = traitsMsg.insert(Message.translation("ui.trait." + t.name().toLowerCase()));
-                first = false;
-            }
-            commandBuilder.set("#NpcTraits.TextSpans", Message.translation("ui.traits").insert(Message.raw(" ")).insert(traitsMsg));
+        // Render the three personality traits as individual chips, matching the reference layout.
+        List<Trait> visibleTraits = npc.personality != null && npc.personality.traits != null
+                ? new ArrayList<>(npc.personality.traits) : new ArrayList<>();
+        visibleTraits.sort(Comparator.comparing(Trait::name));
+        String[] traitLabels = {"#NpcTraits", "#NpcTrait2", "#NpcTrait3"};
+        String[] traitChips = {"#TraitChip1", "#TraitChip2", "#TraitChip3"};
+        for (int i = 0; i < traitLabels.length; i++) {
+            boolean present = i < visibleTraits.size();
+            commandBuilder.set(traitChips[i] + ".Visible", i < 3 && (present || i == 0));
+            commandBuilder.set(traitLabels[i] + ".TextSpans", present
+                    ? Message.translation("ui.trait." + visibleTraits.get(i).name().toLowerCase())
+                    : Message.raw(i == 0 ? "—" : ""));
         }
         
         // Preferences
@@ -489,7 +509,6 @@ public class NPCInteractionPage extends InteractiveCustomUIPage<String> {
 
         Relationship rel = npc.getRelationship(playerRefComp.getUuid());
         Message statusMsg;
-        Message relValues;
         if (isOwnChild) {
             Gender gender = npc.gender;
             if (gender == null && npcGrowth != null) {
@@ -502,26 +521,14 @@ public class NPCInteractionPage extends InteractiveCustomUIPage<String> {
             } else {
                 statusMsg = Message.translation("ui.rel.child");
             }
-            relValues = Message.translation("ui.relationship.child.values")
-                .param("status", statusMsg)
-                .param("friendship", String.valueOf(rel.friendship))
-                .param("affinity", String.valueOf(rel.affinity));
         } else {
             statusMsg = Message.translation("ui.rel." + rel.getStatusName().toLowerCase());
-            relValues = Message.translation("ui.relationship.values")
-                .param("status", statusMsg)
-                .param("friendship", String.valueOf(rel.friendship))
-                .param("affinity", String.valueOf(rel.affinity));
         }
-        commandBuilder.set("#NpcRelationship.TextSpans", 
-            Message.translation("ui.relationship").insert(Message.raw(" ")).insert(relValues));
+        commandBuilder.set("#NpcRelationship.TextSpans", statusMsg);
 
         int relAffinity = Math.clamp(rel.affinity, 0, 100);
-        int relBarWidth = Math.max(8, (int) (430.0 * (relAffinity / 100.0)));
-        Anchor relAnchor = new Anchor();
-        relAnchor.setWidth(Value.of(relBarWidth));
-        relAnchor.setHeight(Value.of(6));
-        commandBuilder.setObject("#RelationshipBarFill.Anchor", relAnchor);
+        commandBuilder.set("#RelationshipBarFill.Value", relAffinity / 100.0f);
+        commandBuilder.set("#RelationshipPercent.TextSpans", Message.raw(relAffinity + "%"));
 
         // --- Family Info Panel Population ---
         Message parentsMsg;
@@ -574,9 +581,13 @@ public class NPCInteractionPage extends InteractiveCustomUIPage<String> {
             }
         }
 
+        commandBuilder.set("#AssignProfessionButton.Visible", !isChild);
+        commandBuilder.set("#ButtonRow2.Visible", !isChild);
+        commandBuilder.set("#GiftButton.Visible", !isChild);
+        commandBuilder.set("#ChildActionRow.Visible", isChild);
+        commandBuilder.set("#ButtonRow5.Visible", !isChild);
         if (isChild) {
             commandBuilder.set("#FlirtButton.Visible", false);
-            commandBuilder.set("#AssignProfessionButton.Visible", false);
         }
 
         /* Carrying is offered only for the player's own small children, and only while she is not
@@ -585,10 +596,17 @@ public class NPCInteractionPage extends InteractiveCustomUIPage<String> {
         */
         boolean canCarry = ChildCarryHelper.isCarriable(npc, playerRefComp.getUuid())
                 && !ChildCarryHelper.isBeingCarried(store, npc);
-        commandBuilder.set("#CarryButton.Visible", canCarry);
+        commandBuilder.set("#CarryButton.Visible", canCarry && !isChild);
+        commandBuilder.set("#ChildCarryRow.Visible", isChild && canCarry);
+        commandBuilder.set("#ChildCarryButton.Visible", isChild && canCarry);
         if (canCarry) {
-            eventBuilder.addEventBinding(CustomUIEventBindingType.Activating, "#CarryButton",
-                    new EventData().append("button", "CarryButton"), false);
+            if (isChild) {
+                eventBuilder.addEventBinding(CustomUIEventBindingType.Activating, "#ChildCarryButton",
+                        new EventData().append("button", "CarryButton"), false);
+            } else {
+                eventBuilder.addEventBinding(CustomUIEventBindingType.Activating, "#CarryButton",
+                        new EventData().append("button", "CarryButton"), false);
+            }
         }
 
         if (isChild) {
@@ -615,23 +633,22 @@ public class NPCInteractionPage extends InteractiveCustomUIPage<String> {
                     || rel.status == RelationshipStatus.ENGAGED
                     || rel.status == RelationshipStatus.MARRIED);
         commandBuilder.set("#KissButton.Visible", canKiss);
-        Anchor professionAnchor = new Anchor();
-        professionAnchor.setWidth(Value.of(canKiss ? 213 : 436));
-        professionAnchor.setHeight(Value.of(38));
+        commandBuilder.set("#ButtonRow3.Visible", canKiss);
         if (canKiss) {
-            professionAnchor.setRight(Value.of(10));
+            Anchor kissAnchor = new Anchor();
+            kissAnchor.setWidth(Value.of(SINGLE_ACTION_BUTTON_WIDTH));
+            kissAnchor.setHeight(Value.of(46));
+            commandBuilder.setObject("#KissButton.Anchor", kissAnchor);
         }
-        commandBuilder.setObject("#AssignProfessionButton.Anchor", professionAnchor);
         boolean isPregnant = !isChild && npc.pregnancy != null && npc.pregnancy.pregnant;
-        commandBuilder.set("#ButtonRow3.Visible", !isChild);
         commandBuilder.set("#ButtonRow4.Visible", isMarried || isPregnant || isMerchant);
 
         boolean showInventory = isMarried;
         boolean showPregnancy = isPregnant;
-        if (showInventory ^ showPregnancy) {
+        if ((showInventory ^ showPregnancy) && !isMerchant) {
             Anchor singleUtilityAnchor = new Anchor();
-            singleUtilityAnchor.setWidth(Value.of(436));
-            singleUtilityAnchor.setHeight(Value.of(38));
+            singleUtilityAnchor.setWidth(Value.of(SINGLE_ACTION_BUTTON_WIDTH));
+            singleUtilityAnchor.setHeight(Value.of(46));
             commandBuilder.setObject(showInventory
                     ? "#InventoryButton.Anchor"
                     : "#PregnancyButton.Anchor", singleUtilityAnchor);
@@ -652,17 +669,35 @@ public class NPCInteractionPage extends InteractiveCustomUIPage<String> {
                 && (npc.profession == Profession.GUARD || isPlayerNear(store, playerRef));
         boolean followingPlayer = canFollow
                 && playerRefComp.getUuid().equals(followAi.followPlayerId);
-        commandBuilder.set("#FollowButton.Visible", canFollow);
+        commandBuilder.set("#FollowButton.Visible", canFollow && !isChild);
+        commandBuilder.set("#ChildFollowButton.Visible", canFollow && isChild);
         if (canFollow) {
-            commandBuilder.set("#FollowButtonText.TextSpans",
-                    Message.translation(followingPlayer ? "ui.button.stop_follow" : "ui.button.follow"));
+            Message followLabel = Message.translation(
+                    followingPlayer ? "ui.button.stop_follow" : "ui.button.follow");
+            commandBuilder.set("#FollowButtonText.TextSpans", followLabel);
+            commandBuilder.set("#ChildFollowButtonText.TextSpans", followLabel);
+            if (isChild) {
+                eventBuilder.addEventBinding(CustomUIEventBindingType.Activating, "#ChildFollowButton",
+                        new EventData().append("button", "FollowButton"), false);
+            }
         }
-        /* Row 5 is shared with Insult. Keep the destructive action full width when Follow is
-        hidden instead of leaving a visibly off-centre half-row.
-        */
+        boolean actionsPaired = canFollow && !isChild;
+        if (!actionsPaired) {
+            Anchor followAnchor = new Anchor();
+            followAnchor.setWidth(Value.of(SINGLE_ACTION_BUTTON_WIDTH));
+            followAnchor.setHeight(Value.of(46));
+            commandBuilder.setObject("#FollowButton.Anchor", followAnchor);
+
+            Anchor professionAnchor = new Anchor();
+            professionAnchor.setWidth(Value.of(SINGLE_ACTION_BUTTON_WIDTH));
+            professionAnchor.setHeight(Value.of(46));
+            commandBuilder.setObject("#AssignProfessionButton.Anchor", professionAnchor);
+        }
+
+        // Insult is the final action and always occupies a full row to make the destructive choice distinct.
         Anchor insultAnchor = new Anchor();
-        insultAnchor.setWidth(Value.of(canFollow ? 213 : 436));
-        insultAnchor.setHeight(Value.of(36));
+        insultAnchor.setWidth(Value.of(SINGLE_ACTION_BUTTON_WIDTH));
+        insultAnchor.setHeight(Value.of(46));
         commandBuilder.setObject("#InsultButton.Anchor", insultAnchor);
 
         // --- Button Event Bindings ---
@@ -672,11 +707,33 @@ public class NPCInteractionPage extends InteractiveCustomUIPage<String> {
         eventBuilder.addEventBinding(CustomUIEventBindingType.Activating, "#KissButton", new EventData().append("button", "KissButton"), false);
         eventBuilder.addEventBinding(CustomUIEventBindingType.Activating, "#InsultButton", new EventData().append("button", "InsultButton"), false);
         eventBuilder.addEventBinding(CustomUIEventBindingType.Activating, "#GiftButton", new EventData().append("button", "GiftButton"), false);
+        eventBuilder.addEventBinding(CustomUIEventBindingType.Activating, "#ChildGiftButton", new EventData().append("button", "GiftButton"), false);
         eventBuilder.addEventBinding(CustomUIEventBindingType.Activating, "#AssignProfessionButton", new EventData().append("button", "AssignProfessionButton"), false);
         eventBuilder.addEventBinding(CustomUIEventBindingType.Activating, "#PregnancyButton", new EventData().append("button", "PregnancyButton"), false);
         eventBuilder.addEventBinding(CustomUIEventBindingType.Activating, "#InventoryButton", new EventData().append("button", "InventoryButton"), false);
         eventBuilder.addEventBinding(CustomUIEventBindingType.Activating, "#TradeButton", new EventData().append("button", "TradeButton"), false);
         eventBuilder.addEventBinding(CustomUIEventBindingType.Activating, "#FollowButton", new EventData().append("button", "FollowButton"), false);
+    }
+
+    /**
+     * Resolves a profession icon without making future enum additions depend on an asset path.
+     * Unknown or null professions use the generic briefcase icon declared in the UI.
+     */
+    private static String professionIconSelector(Profession profession) {
+        if (profession == null) return "#ProfessionUnemployedIcon";
+        return switch (profession) {
+            case UNEMPLOYED -> "#ProfessionUnemployedIcon";
+            case MINER -> "#ProfessionMinerIcon";
+            case FARMER -> "#ProfessionFarmerIcon";
+            case FISHERMAN -> "#ProfessionFishermanIcon";
+            case LUMBERJACK -> "#ProfessionLumberjackIcon";
+            case GUARD -> "#ProfessionGuardIcon";
+            case EXPLORER -> "#ProfessionExplorerIcon";
+            case BUILDER -> "#ProfessionBuilderIcon";
+            case HUNTER -> "#ProfessionHunterIcon";
+            case MERCHANT -> "#ProfessionMerchantIcon";
+            default -> "#ProfessionDefaultIcon";
+        };
     }
 
     /** Proximity gate for the Follow action; guards bypass it in {@link #build}. */
@@ -703,7 +760,7 @@ public class NPCInteractionPage extends InteractiveCustomUIPage<String> {
             RoutineAIComponent reaperAi = store.getComponent(npc.entityRef, SimTale.ROUTINE_AI_COMPONENT_TYPE);
             if (reaperAi != null && reaperAi.currentTask == TaskType.REAPING && reaperAi.dyingEntityId != null) {
                 if (Math.random() < 0.5) {
-                    playerRefComp.sendMessage(Message.raw("Grim Reaper nodded. The life was spared... this time."));
+                    playerRefComp.sendMessage(Message.translation("ui.reaper.spared"));
                     World w = WorldUtil.fromEntityRef(storeRef);
                     if (w != null) {
                         Ref<EntityStore> dyingRef = w.getEntityStore().getRefFromUUID(reaperAi.dyingEntityId);
@@ -729,7 +786,7 @@ public class NPCInteractionPage extends InteractiveCustomUIPage<String> {
                         }
                     }
                 } else {
-                    playerRefComp.sendMessage(Message.raw("Grim Reaper coldly ignored you..."));
+                    playerRefComp.sendMessage(Message.translation("ui.reaper.ignored"));
                     reaperAi.reapTimer = 0;
                     store.putComponent(npc.entityRef, SimTale.ROUTINE_AI_COMPONENT_TYPE, reaperAi);
                 }
@@ -842,26 +899,74 @@ public class NPCInteractionPage extends InteractiveCustomUIPage<String> {
     @Override
     public void onDismiss(@Nonnull Ref<EntityStore> playerRef, @Nonnull Store<EntityStore> store) {
         super.onDismiss(playerRef, store);
+        OPEN_PAGES.remove(this);
 
         try {
-            if (npc != null) {
-                npc.isInteractingViaUI = false;
-                npc.uiInteractionPlayer = null;
-                if (npc.entityRef != null && npc.entityRef.isValid()) {
+            if (npc != null && npc.entityRef != null && npc.entityRef.isValid()) {
+                NpcFreezeUtil.runWhenSafe(npc.entityRef, () -> {
+                    // A newer page may already have taken over this NPC while this cleanup waited.
+                    if (!interactionSessionId.equals(npc.uiInteractionSession)
+                            || npc.entityRef == null || !npc.entityRef.isValid()) {
+                        return;
+                    }
+
                     AnimationUtils.stopAnimation(npc.entityRef, AnimationSlot.Movement, true, store);
-                    RoutineAIComponent ai = store.getComponent(npc.entityRef, SimTale.ROUTINE_AI_COMPONENT_TYPE);
+                    RoutineAIComponent ai =
+                            store.getComponent(npc.entityRef, SimTale.ROUTINE_AI_COMPONENT_TYPE);
                     if (ai != null) {
+                        NPCMovementHelper.clearMoveTarget(npc.entityRef, ai);
                         ai.currentTask = RoutineAIComponent.TaskType.IDLE;
                         ai.taskStartTime = 0;
+                        ai.targetBlockPosition = null;
                     }
-                }
-                releaseMovementAnimation(store);
-                unfreezeNpc(store);
+                    releaseMovementAnimation(store);
+                    NpcFreezeUtil.unfreeze(store, npc.entityRef);
+                    npc.uiInteractionPlayer = null;
+                    npc.uiInteractionSession = null;
+                    npc.isInteractingViaUI = false;
+                });
             }
         } finally {
             resetNpcCamera();
             restorePlayerRotation(playerRef, store);
         }
+    }
+
+    /** Refreshes mood displays for open pages; invoked from the NPC tick after mood simulation. */
+    public static void refreshOpenPages(SimNPCComponent npc) {
+        if (npc == null || OPEN_PAGES.isEmpty()) return;
+        Mood mood = npc.getMood();
+        for (NPCInteractionPage page : OPEN_PAGES) {
+            if (page.npc != npc || page.lastRenderedMood == mood) continue;
+            UICommandBuilder update = new UICommandBuilder();
+            page.renderMood(update, mood);
+            page.sendUpdate(update, false);
+        }
+    }
+
+    private void renderMood(UICommandBuilder builder, Mood mood) {
+        String activeMoodIcon = switch (mood) {
+            case HAPPY -> "#MoodHappyIcon";
+            case ANGRY -> "#MoodAngryIcon";
+            case SAD -> "#MoodSadIcon";
+            case SCARED -> "#MoodScaredIcon";
+            case SLEEPY -> "#MoodSleepyIcon";
+            case EXCITED -> "#MoodExcitedIcon";
+            case NEUTRAL -> "#MoodNeutralIcon";
+            case BORED -> "#MoodBoredIcon";
+        };
+        for (String icon : List.of(
+                "#MoodHappyIcon", "#MoodNeutralIcon", "#MoodAngryIcon", "#MoodSadIcon",
+                "#MoodScaredIcon", "#MoodSleepyIcon", "#MoodExcitedIcon", "#MoodBoredIcon")) {
+            builder.set(icon + ".Visible", icon.equals(activeMoodIcon));
+        }
+        builder.set("#NpcMood.TextSpans", Message.translation("ui.mood." + mood.name().toLowerCase()));
+        builder.set("#NpcName.Style.TextColor", switch (mood) {
+            case ANGRY -> "#FF6666";
+            case SAD -> "#6688CC";
+            default -> "#F2E5CE";
+        });
+        lastRenderedMood = mood;
     }
 
     private String getParentName(UUID parentId) {
@@ -961,14 +1066,13 @@ public class NPCInteractionPage extends InteractiveCustomUIPage<String> {
             int visibleSlots, String lockedSelector) {
         int available = items != null ? items.size() : 0;
         int shown = Math.min(available, Math.clamp(visibleSlots, 0, TASTE_SLOTS));
-
         for (int i = 0; i < TASTE_SLOTS; i++) {
             String selector = prefix + i;
-            if (i < shown) {
-                commandBuilder.set(selector + ".Visible", true);
+            boolean show = i < shown;
+            commandBuilder.set(selector + ".Visible", show);
+            commandBuilder.set(selector + " #Icon.Visible", show);
+            if (show) {
                 commandBuilder.set(selector + " #Icon.ItemId", items.get(i));
-            } else {
-                commandBuilder.set(selector + ".Visible", false);
             }
         }
 
@@ -1023,10 +1127,7 @@ public class NPCInteractionPage extends InteractiveCustomUIPage<String> {
         }
 
 
-        Message hungerText = Message.translation("ui.needs.hunger")
-                .param("hunger", String.valueOf(hunger))
-                .param("state", hungerState);
-        commandBuilder.set("#NpcHunger.TextSpans", hungerText);
+        commandBuilder.set("#NpcHunger.TextSpans", Message.raw(hunger + " / 100"));
         commandBuilder.set("#NpcHunger.Style.TextColor", hungerColor);
 
         Message energyState;
@@ -1042,23 +1143,12 @@ public class NPCInteractionPage extends InteractiveCustomUIPage<String> {
             energyColor = "#44ff88";
         }
 
-        Message energyText = Message.translation("ui.needs.energy")
-                .param("energy", String.valueOf(energy))
-                .param("state", energyState);
-        commandBuilder.set("#NpcEnergy.TextSpans", energyText);
+        commandBuilder.set("#NpcEnergy.TextSpans", Message.raw(energy + " / 100"));
         commandBuilder.set("#NpcEnergy.Style.TextColor", energyColor);
 
-        // Visual progress bars
-        int hungerBarWidth = Math.max(8, (int) (430.0 * (Math.clamp(hunger, 0, 100) / 100.0)));
-        Anchor hungerAnchor = new Anchor();
-        hungerAnchor.setWidth(Value.of(hungerBarWidth));
-        hungerAnchor.setHeight(Value.of(8));
-        commandBuilder.setObject("#HungerBarFill.Anchor", hungerAnchor);
-
-        int energyBarWidth = Math.max(8, (int) (430.0 * (Math.clamp(energy, 0, 100) / 100.0)));
-        Anchor energyAnchor = new Anchor();
-        energyAnchor.setWidth(Value.of(energyBarWidth));
-        energyAnchor.setHeight(Value.of(8));
-        commandBuilder.setObject("#EnergyBarFill.Anchor", energyAnchor);
+        // Use the native Hytale ProgressBar value (0–1) so its fill starts at the left
+        // edge of the padded track instead of being laid out as a centered, resized Group.
+        commandBuilder.set("#HungerBarFill.Value", Math.clamp(hunger, 0, 100) / 100.0f);
+        commandBuilder.set("#EnergyBarFill.Value", Math.clamp(energy, 0, 100) / 100.0f);
     }
 }

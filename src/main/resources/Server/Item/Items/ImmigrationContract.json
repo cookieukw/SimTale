@@ -1,7 +1,7 @@
 {
   "TranslationProperties": {
-    "Name": "item.immigration_contract.name",
-    "Description": "item.immigration_contract.description"
+    "Name": "server.items.ImmigrationContract.name",
+    "Description": "server.items.ImmigrationContract.description"
   },
   "Icon": "Icons/Items/ImmigrationContract.png",
   "Model": "Resources/ImmigrationContract/ImmigrationContract.blockymodel",

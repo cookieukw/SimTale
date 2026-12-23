@@ -10,5 +10,6 @@
   "villageChestDepositChance": 0.3,
   "villageSafeZoneEnabled": true,
   "villageRegenEnabled": true,
+  "immigrationServerLimit": 0,
   "hostileMobsCanAttackNpcs": false
 }

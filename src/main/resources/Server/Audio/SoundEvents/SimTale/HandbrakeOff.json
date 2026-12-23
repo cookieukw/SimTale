@@ -1,0 +1,19 @@
+{
+  "Layers": [
+    {
+      "Files": [
+        "Sounds/SimTale/Calhambeque/handbrake_off_01.ogg",
+        "Sounds/SimTale/Calhambeque/handbrake_off_02.ogg",
+        "Sounds/SimTale/Calhambeque/handbrake_off_03.ogg",
+        "Sounds/SimTale/Calhambeque/handbrake_off_04.ogg"
+      ],
+      "RoundRobinHistorySize": 4,
+      "Volume": 0.0
+    }
+  ],
+  "Volume": -2.0,
+  "MaxInstance": 2,
+  "PreventSoundInterruption": true,
+  "MaxDistance": 32.0,
+  "StartAttenuationDistance": 3.0
+}

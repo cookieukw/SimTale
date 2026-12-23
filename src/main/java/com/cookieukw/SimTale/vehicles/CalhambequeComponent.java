@@ -22,13 +22,14 @@ public class CalhambequeComponent implements Component<EntityStore> {
                     (c, s) -> c.driverUuid = null,
                     c -> null)
             .add()
+            // A world reload leaves the car parked with nobody at the wheel.
             .append(new KeyedCodec<>("Speed", Codec.FLOAT),
-                    (c, s) -> c.speed = s != null ? s : 0f,
-                    c -> c.speed)
+                    (c, s) -> c.speed = 0f,
+                    c -> null)
             .add()
             .append(new KeyedCodec<>("EngineRunning", Codec.BOOLEAN),
-                    (c, s) -> c.engineRunning = s != null ? s : false,
-                    c -> c.engineRunning)
+                    (c, s) -> c.engineRunning = false,
+                    c -> null)
             .add()
             .build();
 
@@ -38,8 +39,24 @@ public class CalhambequeComponent implements Component<EntityStore> {
     public float steerAngle = 0f;
     public float velocityY = 0f;
     public boolean engineRunning = false;
-    public long lastHonkTick = 0L;
-    public String currentAnim = null;
+    public boolean headlightsOn = false;
+    /** Held native input state; deliberately not persisted across a save/reload. */
+    public boolean acceleratorHeld = false;
+    public boolean brakeHeld = false;
+    public boolean steerLeftHeld = false;
+    public boolean steerRightHeld = false;
+    public boolean handbrakeHeld = false;
+    public boolean hornHeld = false;
+    public boolean nativePedals;
+    public boolean nativeSteering;
+    public boolean nativeHandbrake;
+    public boolean handbrakeSoundActive;
+    public long lastHonkNanos = Long.MIN_VALUE;
+    public long engineSoundStartedNanos;
+    public long engineSoundDurationNanos;
+    public boolean engineStopSoundPending;
+    public long lastBrakeSoundTick = Long.MIN_VALUE;
+    public boolean reverseGearEngaged = false;
 
     /*
     Not saved: tuning bookkeeping for the physics system. The seats are no longer stored here;
@@ -49,14 +66,17 @@ public class CalhambequeComponent implements Component<EntityStore> {
     public int appliedTuneVersion = -1;
     /** Scale last requested through SimNPCFactory.applyModel, so it is not re-sent every tick. */
     public float requestedScale = 0f;
-    /** Last movement state sent to the client: 0 parked, 1 forward, 2 reverse (not saved). */
-    public int movementState = -1;
 
     public CalhambequeComponent() {
     }
 
     public boolean hasDriver() {
         return driverUuid != null;
+    }
+
+    public boolean isReversing() {
+        return speed < 0f || (speed == 0f && engineRunning
+                && brakeHeld && !acceleratorHeld && !handbrakeHeld);
     }
 
     @Override
@@ -68,7 +88,41 @@ public class CalhambequeComponent implements Component<EntityStore> {
         copy.steerAngle = this.steerAngle;
         copy.velocityY = this.velocityY;
         copy.engineRunning = this.engineRunning;
-        copy.lastHonkTick = this.lastHonkTick;
+        copy.headlightsOn = this.headlightsOn;
+        copy.acceleratorHeld = this.acceleratorHeld;
+        copy.brakeHeld = this.brakeHeld;
+        copy.steerLeftHeld = this.steerLeftHeld;
+        copy.steerRightHeld = this.steerRightHeld;
+        copy.handbrakeHeld = this.handbrakeHeld;
+        copy.hornHeld = this.hornHeld;
+        copy.nativePedals = this.nativePedals;
+        copy.nativeSteering = this.nativeSteering;
+        copy.nativeHandbrake = this.nativeHandbrake;
+        copy.handbrakeSoundActive = this.handbrakeSoundActive;
+        copy.lastHonkNanos = this.lastHonkNanos;
+        copy.engineSoundStartedNanos = this.engineSoundStartedNanos;
+        copy.engineSoundDurationNanos = this.engineSoundDurationNanos;
+        copy.engineStopSoundPending = this.engineStopSoundPending;
+        copy.lastBrakeSoundTick = this.lastBrakeSoundTick;
+        copy.reverseGearEngaged = this.reverseGearEngaged;
+        copy.appliedTuneVersion = this.appliedTuneVersion;
+        copy.requestedScale = this.requestedScale;
         return copy;
+    }
+
+    public void clearInputState() {
+        acceleratorHeld = false;
+        brakeHeld = false;
+        steerLeftHeld = false;
+        steerRightHeld = false;
+        handbrakeHeld = false;
+        hornHeld = false;
+        nativePedals = false;
+        nativeSteering = false;
+        nativeHandbrake = false;
+        handbrakeSoundActive = false;
+        steerAngle = 0f;
+        lastBrakeSoundTick = Long.MIN_VALUE;
+        reverseGearEngaged = false;
     }
 }

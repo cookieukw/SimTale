@@ -52,6 +52,24 @@ public final class PiggyBankService {
     }
 
     /**
+     * Withdraws an exact denomination. The return value is the number of coins delivered,
+     * {@code 0} when there is no balance in that denomination, or {@link #INVENTORY_FULL}.
+     */
+    public static long withdrawCoins(CombinedItemContainer inventory, World world, UUID playerId,
+                                    String itemId, long requestedCoins) {
+        long unitValue = Currency.valueOf(itemId);
+        long bank = PiggyBankPersistence.get(world, playerId);
+        if (unitValue <= 0L || requestedCoins <= 0L || bank < unitValue) return 0L;
+
+        long count = Math.min(requestedCoins, bank / unitValue);
+        var stacks = Currency.stacksOf(itemId, count);
+        if (!inventory.canAddItemStacks(stacks)) return INVENTORY_FULL;
+        inventory.addItemStacks(stacks);
+        PiggyBankPersistence.set(world, playerId, bank - count * unitValue);
+        return count;
+    }
+
+    /**
      * Pays a merchant from the inventory first and from the piggy bank for the remainder.
      *
      * @return false when inventory plus savings cannot cover the price; no money is moved then

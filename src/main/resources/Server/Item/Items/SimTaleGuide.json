@@ -1,7 +1,7 @@
 {
   "TranslationProperties": {
-    "Name": "item.simtale_guide.name",
-    "Description": "item.simtale_guide.description"
+    "Name": "server.items.SimTaleGuide.name",
+    "Description": "server.items.SimTaleGuide.description"
   },
   "Model": "Resources/InspectorsJournal/InspectorsJournal.blockymodel",
   "Texture": "Resources/InspectorsJournal/InspectorsJournal_texture.png",

@@ -27,6 +27,7 @@ import sys
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RESOURCES = os.path.join(REPO, "src/main/resources")
 UI_ROOT = os.path.join(RESOURCES, "Common/UI")
+GENERATED_UI_ROOT = os.path.join(REPO, "build/generated/ui-icons/Common/UI")
 LANG_DIR = os.path.join(RESOURCES, "Server/Languages")
 
 # A .ui may reference the game's own assets as freely as the mod's — the theme is built almost
@@ -61,6 +62,12 @@ def load_lang_keys():
 def search_dirs(here):
     """Where a relative reference from `here` may legitimately point: the mod, then the game."""
     dirs = [here]
+    try:
+        ui_relative = os.path.relpath(here, UI_ROOT)
+        if not ui_relative.startswith(".."):
+            dirs.append(os.path.join(GENERATED_UI_ROOT, ui_relative))
+    except ValueError:
+        pass
     if GAME_ASSETS and os.path.isdir(GAME_ASSETS):
         inside_resources = os.path.relpath(here, RESOURCES)
         if not inside_resources.startswith(".."):

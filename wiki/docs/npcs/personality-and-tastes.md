@@ -8,7 +8,7 @@ title: Personality and tastes
 Every NPC is rolled at spawn and never changes. This is what makes two villagers with the same job
 behave differently.
 
-## Traits
+## <img className="wiki-ui-icon" src="/img/ui-icons/traits.svg" alt="" aria-hidden="true" /> Traits
 
 | Trait | Effect |
 |---|---|
@@ -21,12 +21,14 @@ behave differently.
 | `FUNNY` | Loses fun at half speed |
 | `LOYAL` | Friendships do not decay over time (Planned) |
 
-## Tastes
+## <img className="wiki-ui-icon" src="/img/ui-icons/like.svg" alt="" aria-hidden="true" /> Tastes
 
 Each NPC rolls:
 
-- 2–3 **favourite foods** and 2–3 **hated foods**
-- 2–3 **favourite items** and 2–3 **hated items**
+- <img className="wiki-ui-icon" src="/img/ui-icons/like.svg" alt="" aria-hidden="true" /> 2–3 **favourite foods**
+- <img className="wiki-ui-icon" src="/img/ui-icons/dislike.svg" alt="" aria-hidden="true" /> 2–3 **hated foods**
+- <img className="wiki-ui-icon" src="/img/ui-icons/like.svg" alt="" aria-hidden="true" /> 2–3 **favourite items**
+- <img className="wiki-ui-icon" src="/img/ui-icons/dislike.svg" alt="" aria-hidden="true" /> 2–3 **hated items**
 
 That is up to six things she dislikes. The interaction panel shows the **whole list** as icons, not
 a sample — showing only the first one made NPCs look like they did not hate something they very
@@ -43,7 +45,7 @@ someone you did not expect, open the panel and check her actual list before assu
 
 Cosmetic for now — shown in the panel, used to colour dialogue.
 
-## Mood
+## <img className="wiki-ui-icon" src="/img/ui-icons/mood-happy.svg" alt="" aria-hidden="true" /> Mood
 
 Mood is the plumbob above the head: `NEUTRAL`, `HAPPY`, `ANGRY`, `SAD`, `SCARED`, `SLEEPY`,
 `EXCITED`, `BORED`.

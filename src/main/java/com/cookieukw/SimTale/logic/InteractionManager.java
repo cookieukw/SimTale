@@ -221,8 +221,11 @@ public class InteractionManager {
 
     private static InteractionOutcome handleFriendly(SimNPCComponent npc, UUID playerUuid, PlayerRef playerRef, Relationship rel, boolean missedLongTime) {
         Message response = getContextualGreeting(npc, playerUuid, playerRef, rel);
-        if (missedLongTime) {
-            response = Message.translation("npc-dialogues.context.missed").param("name", npc.name).insert(Message.raw(" ")).insert(response);
+        if (missedLongTime && playerRef != null) {
+            // Keep the reunion line separate from the greeting. Concatenating them makes the
+            // speaker/name prefix in the greeting run directly into the missed-you sentence.
+            playerRef.sendMessage(
+                    Message.translation("npc-dialogues.context.missed").param("name", npc.name));
         }
         
         int fGain = rel.status == RelationshipStatus.STRANGER ? 8 : (rel.status == RelationshipStatus.ENEMIES ? 1 : 5);

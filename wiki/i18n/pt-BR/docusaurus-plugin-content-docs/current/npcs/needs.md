@@ -10,26 +10,25 @@ com o NPC e restauradas quando o servidor reinicia, então a fome é cumulativa 
 
 | Necessidade | O que ela motiva a fazer |
 |---|---|
-| <img src="/img/need_hunger.svg" width="22" height="22" align="absmiddle" /> **Fome** | Procurar por comida; se chegar no fundo, ele para de fazer qualquer outra coisa. (O bolo pode ser uma mentira, mas ainda enche a barriga) |
-| <img src="/img/need_energy.svg" width="22" height="22" align="absmiddle" /> **Energia** | Ir para a cama |
-| <img src="/img/need_social.svg" width="22" height="22" align="absmiddle" /> **Social** | Procurar outros NPCs para conversar |
-| <img src="/img/need_fun.svg" width="22" height="22" align="absmiddle" /> **Diversão** | Sair para praticar um hobby. (Muito trabalho e pouca diversão fazem do NPC um aldeão muito chato) |
-| <img src="/img/need_hygiene.svg" width="22" height="22" align="absmiddle" /> **Higiene** | Procurar água ou uma Banheira SimTale colocada para tomar banho. O NPC senta na banheira enquanto se lava. |
+| <img className="wiki-ui-icon" src="/img/ui-icons/hunger.svg" alt="" aria-hidden="true" /> **Fome** | Faz o NPC procurar comida. Com 5 ou menos, ele para de trabalhar e chora. |
+| <img className="wiki-ui-icon" src="/img/ui-icons/energy.svg" alt="" aria-hidden="true" /> **Energia** | Quando baixa, faz o NPC procurar uma cama. |
+| <img className="wiki-ui-icon" src="/img/ui-icons/chat.svg" alt="" aria-hidden="true" /> **Social** | Incentiva o NPC a procurar alguém para conversar. |
+| <img className="wiki-ui-icon" src="/img/ui-icons/popcorn.svg" alt="" aria-hidden="true" /> **Diversão** | Leva o NPC a procurar um hobby. |
+| <img className="wiki-ui-icon" src="/img/ui-icons/bathtub.svg" alt="" aria-hidden="true" /> **Higiene** | Faz o NPC procurar água ou uma Banheira SimTale. Ele senta na banheira para se lavar. |
 
-Os traços alteram a velocidade. Um NPC `PREGUIÇOSO` (`LAZY`) gasta energia duas vezes mais rápido; um `ENGRAÇADO` (`FUNNY`) perde diversão pela metade da velocidade.
+Os traços mudam o ritmo das necessidades. Um NPC `PREGUIÇOSO` (`LAZY`) gasta energia duas vezes mais rápido; um `ENGRAÇADO` (`FUNNY`) perde diversão na metade da velocidade.
 
 ## Fome em detalhes
 
-A fome é a necessidade com as consequências mais duras, por isso ela tem limites claros:
+A fome tem três limiares importantes:
 
 | Fome | O que acontece |
 |---|---|
-| abaixo de 70 | procura comida **quando estiver ocioso** |
-| abaixo de 25 | **larga o que estiver fazendo** para comer |
+| abaixo de 70 | procura comida **quando está ocioso** |
+| abaixo de 25 | **interrompe a tarefa** para comer |
 | abaixo de 5 | para de trabalhar, fica triste e chora |
 
-A interrupção aos 25 existe porque um NPC ocupado acabaria passando fome ao lado de uma despensa cheia —
-antes, a fome só era checada enquanto ele estivesse ocioso.
+O limiar de 25 impede que um NPC ocupado passe fome ao lado de uma despensa cheia. Antes, ele só procurava comida quando estava ocioso.
 
 ### Linha do tempo
 
@@ -43,9 +42,7 @@ Começando de barriga cheia:
 
 ### Fome não mata
 
-Um NPC que fica sem comida não morre. Ele fica miserável e inútil: ele abandona seu emprego, seu
-hobby e sua vida social, e fica desse jeito até que alguém o alimente. A morte é reservada ao envelhecimento
-e a doenças, que ainda não foram implementados.
+Fome não mata o NPC. Com 5 ou menos, ele para de trabalhar, fica triste e chora. Pode se recuperar quando encontrar comida; envelhecimento e doenças não causam morte.
 
 Ele ainda consegue pegar comida por conta própria — estar passando fome não o impede de caminhar até um baú, e
 a fome normal não interrompe o sono. `/simtale forceeat` é a exceção: mantém o NPC na tarefa de
@@ -77,15 +74,13 @@ são de nível 1; qualquer coisa cozida ou preparada é de nível 2 ou 3.
 | 2 | +45 | +14 |
 | 3 (cozido) | +65 | +24 |
 
-Ao escolher de um baú, o nível importa mais que o gosto: uma torta odiada ainda ganha de um suculento, porém cru, pedaço de
-carne que ele ama.
+Ao escolher comida de um baú, o nível importa mais que o gosto. Uma torta que o NPC detesta ainda vale mais que um pedaço cru de carne de que ele gosta.
 
 ## Alimentando à mão
 
-Dê comida para um NPC cuja fome está em 70 ou menos e ela a comerá na mesma hora em vez de guardar
-no bolso — restaurando fome e vida, e rendendo muito mais gratidão a você do que um presente comum.
+Dê comida a um NPC com Fome em 70 ou menos. Ele come na hora, recupera Fome e vida, e reage melhor do que a um presente comum.
 
-Comida odiada ainda alimenta. Ela come reclamando, ganha menos status e sofre uma queda no humor.
+Mesmo comida odiada alimenta. O NPC reclama, recebe menos benefício e fica de pior humor.
 
 ## Vendo os números
 

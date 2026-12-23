@@ -36,7 +36,7 @@ Durante a instanciação, cada NPC recebe propriedades aleatórias de personalid
 - **Conversa.** Procura outros NPCs em um raio de 20 blocos após ficar muito tempo sozinho, e o humor é contagiante.
 - **Tem um hobby.** Alguém que gosta de pescar caminha até a água; um leitor vai para casa.
 - **Envelhece.** Casa-se, engravida, tem filhos, e essas crianças crescem de bebê a adulto.
-- **Passa fome.** Se a fome cair abaixo de 5, ele chora, para de trabalhar totalmente e abandona todas as tarefas até que alguém o alimente. Ele não morre de fome — a morte é reservada para envelhecimento e doenças.
+- **Sente fome.** Com 5 de Fome ou menos, para de trabalhar, fica triste e chora. Fome não mata. Por padrão, NPCs são protegidos contra dano; se `hostileMobsCanAttackNpcs` estiver ativado, mobs hostis podem matá-los fora da zona segura da vila.
 - **Morre.** Quando um NPC chega ao fim da vida, ele entra em estado de morte. A Ceifadora (Grim Reaper) aparece para conduzir a cerimônia e coletar sua alma.
 
 ![Grim Reaper Ceremony](/img/reaper_ceremony.png)

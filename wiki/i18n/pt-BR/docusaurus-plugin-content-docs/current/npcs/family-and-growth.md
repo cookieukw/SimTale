@@ -5,82 +5,72 @@ title: Família e crescimento
 
 # Família e crescimento
 
-## Gravidez
+## <img className="wiki-ui-icon" src="/img/ui-icons/pregnancy.svg" alt="" aria-hidden="true" /> Gravidez
 
 Um NPC casado pode engravidar. A gravidez se divide em três trimestres, e a velocidade de movimento cai
 gradualmente conforme avança.
 
 | Trimestre | Sintomas |
 |---|---|
-| 1º | Ligeiro aumento na perda de fome e energia |
-| 2º | Aumento moderado na perda, lentidão moderada |
-| 3º | Perda intensa, lentidão severa |
+| 1º | Fome e energia caem um pouco mais rápido |
+| 2º | Fome e energia caem mais rápido; movimento fica moderadamente lento |
+| 3º | Fome e energia caem bastante; movimento fica bem mais lento |
 
-Abra o painel de **Ver gravidez** (View Pregnancy) na tela de interação para acompanhar o progresso: dia atual,
-porcentagem, e tempo estimado restante em minutos reais.
+Abra **Ver gravidez** no painel de interação para acompanhar o dia, a porcentagem e o tempo restante em minutos reais.
 
 A gravidez para o jogador também existe e segue um caminho próprio.
 
-Os NPCs também podem se casar entre si agora, por conta própria — veja
-[Relacionamentos](./relationships) para saber como um cortejo vira casamento sem nenhum jogador
-envolvido. Depois de casado, o casal de NPCs passa pelo mesmo caminho de gravidez, nascimento e
-crescimento descrito aqui.
+NPCs adultos também podem se casar por conta própria. Veja [Relacionamentos](./relationships) para
+entender como isso acontece. Depois do casamento, eles seguem o mesmo ciclo de gravidez, nascimento
+e crescimento descrito aqui.
 
-:::note Nem todo NPC quer uma família grande
-Cada NPC decide, discretamente, na primeira vez que isso importa, quantos filhos quer ter no total —
-de zero a quatro — e esse número não muda depois. Quando dois NPCs são casados entre si, uma
-gravidez natural só acontece enquanto os dois ainda quiserem mais um filho; se um já está satisfeito
-e o outro não, aquele casal simplesmente para por ali. O casamento do jogador não é afetado por isso
-de forma alguma — continua funcionando exatamente como sempre funcionou.
+:::note Cada NPC tem seu próprio limite de filhos
+Na primeira vez que a decisão importa, cada NPC define quantos filhos quer ter: de zero a quatro.
+Esse número não muda. Um casal de NPCs só terá outra gravidez enquanto os dois ainda quiserem mais
+um filho. Essa regra não se aplica a casais com o jogador.
 :::
 
 ## Nascimento
 
-No fim da gestação, o bebê nasce como um **item** que vai para o inventário. Você carrega o
-bebê por aí, e pode entregá-lo para o outro pai/mãe.
+No fim da gestação, o bebê nasce como um **item** no inventário. Você pode carregá-lo e entregá-lo ao outro responsável.
 
 ![Item Bebê](/img/Baby.png)
 
-## Fases de crescimento
+## <img className="wiki-ui-icon" src="/img/ui-icons/children.svg" alt="" aria-hidden="true" /> Fases de crescimento
 
 | Fase | Notas |
 |---|---|
-| `BEBÊ` (`BABY`) | Carregado como item no inventário ou colocado em berço/cuidados |
-| `CRIANÇA PEQUENA` (`TODDLER`) | Anda pela casa, brinca, herda a cama dos pais para dividir o sono |
-| `CRIANÇA` (`CHILD`) | Modelo com escala reduzida, explora, dorme na mesma cama dos pais ou em cama própria, pratica hobbies |
-| `ADOLESCENTE` (`TEEN`) | Modelo levemente reduzido, já pode assumir empregos formais |
-| `ADULTO` (`ADULT`) | Rotina adulta completa: carreiras, reivindicação de casa própria e relacionamentos independentes |
+| `BEBÊ` (`BABY`) | É um item no inventário ou pode ser colocado em um local de cuidado |
+| `CRIANÇA PEQUENA` (`TODDLER`) | Anda, brinca e pode dormir na cama dos pais |
+| `CRIANÇA` (`CHILD`) | Explora, pratica hobbies e pode dormir com os pais ou em sua própria cama |
+| `ADOLESCENTE` (`TEEN`) | Tem o modelo um pouco menor e já pode receber um emprego formal |
+| `ADULTO` (`ADULT`) | Segue a rotina adulta, pode reivindicar uma casa e iniciar relacionamentos |
 
-As crianças crescem com o tempo por conta própria, e o tamanho do modelo aumenta suavemente a cada fase.
+As crianças avançam de fase com o tempo. O modelo cresce junto.
 
-## Vínculos Familiares e Co-Sleeping (Dividir Cama)
+## <img className="wiki-ui-icon" src="/img/ui-icons/family.svg" alt="" aria-hidden="true" /> Vínculos familiares e sono compartilhado
 
-Através do sistema `FamilyBonds`, os NPCs mantêm laços hereditários com seus pais biológicos:
+O sistema `FamilyBonds` mantém os vínculos entre NPCs, seus pais biológicos e irmãos:
 
-- **Divisão de Cama / Co-Sleeping**: Crianças pequenas (`TODDLER`) e Crianças (`CHILD`) não precisam de uma casa ou cama separada para descansar. Ao chegar o horário de dormir (`FINDING_BED`), elas buscam a cama registrada de seus pais (`FamilyBonds.findParentBed`). Se o pai ou a mãe já estiver deitado, a criança deita junto na mesma cama sem expulsar o progenitor.
-- **Proteção Durante o Sono**: Crianças em fase de crescimento dentro de uma cama permanecem protegidas durante os ciclos de vida, sem travar nem serem expulsas da animação de descanso.
-- **Reconhecimento Parental**: Interagir com o próprio filho abre uma interface adaptada para laços filiais, exibindo a fase da vida e o título de parentesco ("Filho", "Filha").
-- **Como ela te chama**: Um filho chama a mãe de "mãe" (ou o carinhoso "mamãe") e o pai de "pai" (ou "papai"), escolhido na hora com base em como o vínculo entre vocês está indo agora — não é decidido uma vez e travado. Se o vínculo azedar o suficiente, o título some também: o filho passa a te chamar pelo seu nome. (Por enquanto isso aparece em algumas falas de diálogo de crianças pequenas.)
+- Crianças pequenas (`TODDLER`) e crianças (`CHILD`) podem dormir na cama registrada dos pais. Se um dos pais já estiver dormindo, a criança se deita junto sem ocupar outra cama ou acordá-lo.
+- Crianças que estão dormindo não são interrompidas durante as mudanças de fase.
+- Ao interagir com seu filho, o painel mostra a fase da vida e o vínculo parental, como "Filho" ou "Filha".
+- A forma como a criança chama você depende do vínculo atual. Pode dizer "mãe" ou "mamãe", "pai" ou "papai". Se a relação piorar muito, ela passa a usar seu nome. Por enquanto, isso aparece em algumas falas de crianças pequenas.
 
-## Regras de Trabalho e Hobbies
+## <img className="wiki-ui-icon" src="/img/ui-icons/profession.svg" alt="" aria-hidden="true" /> Trabalho e hobbies
 
-O SimTale inclui proteção para menores:
-- **Imunidade a Trabalho Formal**: NPCs nas fases `BABY`, `TODDLER` e `CHILD` não podem receber profissões de adultos. Tentar atribuir um emprego com uma ferramenta gerará uma recusa amigável ("Eu sou só uma criança!").
-- **Hobbies e Ajuda Familiar**: Crianças ainda podem se divertir com atividades como pescar ou jardinagem quando a diversão baixar, podendo interagir perto de hortas ou rios da família sem assumir compromisso formal de trabalho.
+NPCs nas fases `BABY`, `TODDLER` e `CHILD` não aceitam empregos de adulto; ao tentar atribuir um, respondem: "I'm just a kid!". Ainda podem pescar ou cuidar da horta como hobby quando a Diversão está baixa.
 
 ## Cuidados
 
-Bebês precisam de cuidados. Passar o bebê de um pai para o outro divide o fardo, e existe uma
-simulação offline para que o tempo que você passa fora do servidor ainda conte. Você pode pegar e carregar crianças no colo ou nas costas quando necessário. E não há limite de carregar só uma: dá para empilhar até dez crianças ao mesmo tempo nos ombros.
+Bebês precisam de cuidados. Os pais podem revezar o colo, e o cuidado continua sendo simulado enquanto o servidor está desligado. Você também pode carregar crianças pequenas ou crianças nas costas e nos ombros. Dá para carregar até dez de uma vez.
 
 ![Várias crianças carregadas ao mesmo tempo](/img/child_carry_stack.png)
 
 ## Morte
 
-Quando um NPC morre, o fluxo de morte do SimTale assume o controle: o corpo permanece no local e começa a sangrar visualmente. A Ceifadora (Grim Reaper) aparece
-sozinha, caminha até o corpo, realiza o ritual de coleta de alma, deixa uma lápide e remove os registros
-completamente. Interagir com a Ceifadora no meio do ritual segurando um Coração do Vazio (<img src="/img/Ingredient_Voidheart.png" width="20" style={{verticalAlign: "middle"}} /> `Ingredient_Voidheart`) cancela a
-coleta e revive o NPC.
+Quando um NPC morre, o corpo fica no local e começa a sangrar. A Ceifadora aparece, realiza o ritual,
+deixa uma lápide e arquiva o registro no cemitério. Durante o ritual, dê a ela um <img src="/img/Ingredient_Voidheart.png" width="20" style={{verticalAlign: "middle"}} /> Coração do Vazio (`Ingredient_Voidheart`) para interromper a coleta e reviver o NPC.
 
 ![NPC sangrando após a morte](/img/npc_bleeding.png)
 
@@ -88,7 +78,6 @@ coleta e revive o NPC.
 
 ![Grim Reaper Ceremony](/img/reaper_ceremony.png)
 
-:::note Nada mata um NPC ainda
-A fome, de propósito, não mata. NPCs famintos apenas choram e param de trabalhar. Envelhecimento e doenças ainda não foram implementados.
-Atualmente, o fluxo de morte só pode ser ativado por comandos administrativos de teste, que existem para que a Ceifadora possa ser testada sem precisar esperar por uma causa de morte que ainda não existe no jogo.
+:::note O que pode matar um NPC
+A fome não mata: NPCs famintos choram e param de trabalhar. Por padrão, eles são protegidos contra dano. Se `hostileMobsCanAttackNpcs` estiver ativado, mobs hostis podem matá-los fora da zona segura da vila. Envelhecimento e doenças não causam morte. Administradores podem usar `/simtale forcekill` para testar a Ceifadora e o cemitério.
 :::

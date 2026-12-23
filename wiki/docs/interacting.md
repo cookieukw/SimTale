@@ -33,17 +33,19 @@ When the interaction panel opens, the camera dynamically adjusts its distance, h
 
 | Button | What it does |
 |---|---|
-| **Chat** | Conversation. Grants a small boost to Friendship (+5) and Affinity (+5 to +10). If Generative AI is enabled, the NPC will actively write a response back. |
-| **Tell joke** | Lands or flops depending on her humour. Fails entirely if enemies. Cheers up sad/angry partners. NPCs with the `FUNNY` trait give a massive +15 affinity boost. |
-| **Flirt** | Requires a good baseline relationship (hidden/disabled for children). Unlike a certain life simulator game, you can't just spam this 50 times in a row until they marry you. Guaranteed to fail and drop relationship points if enemies, strangers, or angry. When successful, the NPC blushes with a cheerful expression, blows a kiss emote, and spawns heart particles (`Hearts`) over their head! |
-| **Give gift** | Hands over whatever you are holding. (See below for gift logic) |
-| **Insult** | Costs up to -30 trust and affinity, and she remembers it. (Clementine will remember that). Highly offended or aggressive NPCs will physically shove you backwards with a punch animation and real knockback impulse! |
+| <img className="wiki-ui-icon" src="/img/ui-icons/chat.svg" alt="" aria-hidden="true" /> **Chat** | Raises Friendship by 5 and Affinity by 5–10. With Generative AI enabled, the NPC writes a reply. |
+| <img className="wiki-ui-icon" src="/img/ui-icons/joke.svg" alt="" aria-hidden="true" /> **Tell joke** | The reaction depends on the NPC's sense of humour. Enemies reject jokes; a successful joke can cheer up a sad or angry NPC. The `FUNNY` trait grants +15 Affinity. |
+| <img className="wiki-ui-icon" src="/img/ui-icons/flirt-heart.svg" alt="" aria-hidden="true" /> **Flirt** | Requires a positive relationship and is unavailable for children. Strangers, enemies and angry NPCs reject it and the relationship worsens. A successful flirt can trigger a blush, a kiss emote and heart particles. |
+| <img className="wiki-ui-icon" src="/img/ui-icons/gift.svg" alt="" aria-hidden="true" /> **Give gift** | Gives the NPC the item you are holding. See [Gifts](#gifts) for how each NPC reacts. |
+| <img className="wiki-ui-icon" src="/img/ui-icons/insult.svg" alt="" aria-hidden="true" /> **Insult** | Can lower Trust and Affinity by up to 30 points. The NPC remembers the insult; highly offended or aggressive NPCs may shove you. |
 | **Scold** | Specific to your children. Reactions vary by age: Teens become angry, Adults become bored, and Babies/Toddlers become sad. Repeated scolding drops trust and affinity. |
 | **Pick Up / Carry** | Allows carrying toddlers or children on your back or shoulders. Release by crouching and right-clicking a block or typing `/simtale putdown`. |
-| **Assign job** | Sets her job from the tool you are holding (e.g., holding a hoe assigns Farmer). Protected: young children will refuse to work. |
-| **Follow / Stop following** | Available while you are close to the NPC; **guards always offer it**. The NPC follows with normal walking and pathfinding, stopping about 2.5 blocks away. Sleep and hunger can interrupt briefly, then the follow resumes. It climbs stairs and small ledges but does not teleport onto roofs or over tall walls. |
+| <img className="wiki-ui-icon" src="/img/ui-icons/profession.svg" alt="" aria-hidden="true" /> **Assign job** | Assigns a job based on the tool you are holding, such as a hoe for Farmer. Young children refuse adult jobs. |
+| <img className="wiki-ui-icon" src="/img/ui-icons/follow.svg" alt="" aria-hidden="true" /> **Follow / Stop following** | Starts or stops following you. The NPC walks using normal pathfinding and stops about 2.5 blocks away. Sleep and hunger can pause following; it resumes afterward. NPCs can climb stairs and small ledges, but not roofs or tall walls. Guards always offer this action. |
 | **View pregnancy** | Opens the gestation panel |
 | **Inventory** | Opens her inventory |
+
+You can also make the nearest NPC follow you with `/simtale follow`. Use `/simtale follow stop` to stop every NPC currently following you.
 
 ### Celebrations & Ambient Interactions
 - **Birthday Celebration**: Holding a **Birthday Cake** (`BirthdayCake`) and interacting/right-clicking next to a villager triggers an immediate celebration! The NPC eats a slice, completely refilling hunger, sparkling with joyous particles, boosting affinity, and setting their mood to maximum happiness (**EXCITED** at 1.0 intensity).

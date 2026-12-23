@@ -1,7 +1,7 @@
 {
   "TranslationProperties": {
-    "Name": "item.inspectors_journal.name",
-    "Description": "item.inspectors_journal.description"
+    "Name": "server.items.InspectorsJournal.name",
+    "Description": "server.items.InspectorsJournal.description"
   },
   "Icon": "Icons/Items/InspectorsJournal.png",
   "Model": "Resources/InspectorsJournal/InspectorsJournal.blockymodel",

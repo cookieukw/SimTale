@@ -5,10 +5,9 @@ title: Personalidade e gostos
 
 # Personalidade e gostos
 
-Cada NPC é gerado (rolado) no momento do spawn e nunca muda. É isso que faz com que dois moradores com o mesmo emprego
-se comportem de forma diferente.
+A personalidade de cada NPC é definida quando ele aparece e não muda. Por isso, dois moradores com o mesmo emprego podem agir de formas diferentes.
 
-## Traços
+## <img className="wiki-ui-icon" src="/img/ui-icons/traits.svg" alt="" aria-hidden="true" /> Traços
 
 | Traço | Efeito |
 |---|---|
@@ -21,18 +20,18 @@ se comportem de forma diferente.
 | `ENGRAÇADO` (`FUNNY`) | Perde diversão pela metade da velocidade |
 | `LEAL` (`LOYAL`) | Amizades não decaem com o tempo (Planejado) |
 
-## Gostos
+## <img className="wiki-ui-icon" src="/img/ui-icons/like.svg" alt="" aria-hidden="true" /> Gostos
 
 Cada NPC sorteia:
 
-- 2–3 **comidas favoritas** e 2–3 **comidas odiadas**
-- 2–3 **itens favoritos** e 2–3 **itens odiados**
+- <img className="wiki-ui-icon" src="/img/ui-icons/like.svg" alt="" aria-hidden="true" /> 2–3 **comidas favoritas**
+- <img className="wiki-ui-icon" src="/img/ui-icons/dislike.svg" alt="" aria-hidden="true" /> 2–3 **comidas odiadas**
+- <img className="wiki-ui-icon" src="/img/ui-icons/like.svg" alt="" aria-hidden="true" /> 2–3 **itens favoritos**
+- <img className="wiki-ui-icon" src="/img/ui-icons/dislike.svg" alt="" aria-hidden="true" /> 2–3 **itens odiados**
 
-Isso dá até seis coisas de que ele não gosta. O painel de interação mostra a **lista inteira** como ícones, não
-apenas uma amostra — quando o painel mostrava apenas o primeiro item, fazia os NPCs parecerem não odiar algo que, na verdade, odiavam
-muito.
+Cada NPC pode odiar até seis coisas. O painel mostra a **lista inteira**; antes, exibia só o primeiro item e escondia o resto.
 
-Dar um favorito é sempre bom. Dar algo odiado custa afinidade e piora o humor.
+Dar um item favorito melhora a relação. Um item odiado reduz a Afinidade e piora o humor.
 
 :::tip Gostos coincidem
 A variedade de comidas é pequena, então é comum que dois NPCs odeiem a mesma coisa. Se um presente der errado com
@@ -41,13 +40,13 @@ alguém de quem você não esperava, abra o painel e verifique a lista real ante
 
 ## Estação e clima favoritos
 
-Por enquanto, é apenas visual — mostrado no painel, usado para dar um tom nos diálogos.
+Por enquanto, estação e clima favoritos só aparecem no painel e influenciam o tom dos diálogos.
 
-## Humor
+## <img className="wiki-ui-icon" src="/img/ui-icons/mood-happy.svg" alt="" aria-hidden="true" /> Humor
 
-O humor é representado pelo cristal (plumbob) flutuando sobre a cabeça: `NEUTRO` (`NEUTRAL`), `FELIZ` (`HAPPY`), `BRAVO` (`ANGRY`), `TRISTE` (`SAD`), `ASSUSTADO` (`SCARED`), `COM SONO` (`SLEEPY`), `ANIMADO` (`EXCITED`), `ENTEDIADO` (`BORED`).
+O plumbob sobre a cabeça mostra o humor: `NEUTRO` (`NEUTRAL`), `FELIZ` (`HAPPY`), `BRAVO` (`ANGRY`), `TRISTE` (`SAD`), `ASSUSTADO` (`SCARED`), `COM SONO` (`SLEEPY`), `ANIMADO` (`EXCITED`) ou `ENTEDIADO` (`BORED`).
 
-Ele reage ao que acontece: comer o prato favorito, ser insultado, uma boa conversa, praticar um
-hobby. O humor é **contagioso** — um NPC feliz conversando com um triste pode animá-lo.
+O humor muda com os acontecimentos: comer algo de que gosta, receber um insulto, conversar ou praticar
+um hobby. Também pode passar de um NPC para outro; uma conversa com alguém feliz pode animar quem está triste.
 
-Qualquer necessidade caindo abaixo de 10 o deixará miserável, independentemente de qualquer outra coisa.
+Quando qualquer necessidade cai abaixo de 10, o NPC fica miserável.

@@ -1,6 +1,7 @@
 package com.cookieukw.SimTale.systems;
 
 import com.cookieukw.SimTale.tests.Assert;
+import com.hypixel.hytale.builtin.mounts.MountedComponent;
 import com.hypixel.hytale.component.AddReason;
 import com.hypixel.hytale.component.Component;
 import com.hypixel.hytale.component.ComponentRegistry;
@@ -27,6 +28,19 @@ public final class PlumbobWorldTests {
     public static void run() {
         Assert.suite("Plumbobs reject live refs from another world", PlumbobWorldTests::worldTransfer);
         Assert.suite("Plumbob removal uses only the owning store", PlumbobWorldTests::removal);
+        Assert.suite("Player plumbob is a passive attachment above its owner", PlumbobWorldTests::attachment);
+    }
+
+    private static void attachment() {
+        try (Stores stores = new Stores()) {
+            Ref<EntityStore> owner = stores.spawn(stores.source);
+            MountedComponent mount = PlumbobSystem.playerAttachment(owner, 2.2);
+            Assert.equal(mount.getMountedToEntity(), owner, "The attachment references the player");
+            Assert.isTrue(mount.isPassenger(), "A cosmetic never controls the player");
+            Assert.floatEqual(mount.getAttachmentOffset().x(), 0f, "No sideways offset");
+            Assert.floatEqual(mount.getAttachmentOffset().y(), 2.2f, "Offset above the player");
+            Assert.floatEqual(mount.getAttachmentOffset().z(), 0f, "No forward offset");
+        }
     }
 
     public static void main(String[] args) {

@@ -197,6 +197,8 @@ public class SimBathDebugPage extends InteractiveCustomUIPage<String> {
                 .param("current", selectedIndex + 1)
                 .param("total", totalPages)
                 .param("count", baths.size()));
+        cmd.set("#BtnPrevPage.Disabled", selectedIndex == 0);
+        cmd.set("#BtnNextPage.Disabled", selectedIndex >= totalPages - 1);
 
         eventBuilder.addEventBinding(CustomUIEventBindingType.Activating, "#BtnPrevPage", new EventData().append("action", "prev_page"), false);
         eventBuilder.addEventBinding(CustomUIEventBindingType.Activating, "#BtnNextPage", new EventData().append("action", "next_page"), false);

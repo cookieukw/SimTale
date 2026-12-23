@@ -139,15 +139,19 @@ public final class NPCLeisureHelper {
 
         Vector3d pos = transform.getPosition();
         Vector3i target = ai.targetBlockPosition;
-        double dx = (target.x + 0.5) - pos.x;
-        double dz = (target.z + 0.5) - pos.z;
+        Vector3i approachBlock = NPCMovementHelper.findStandableBeside(target, transform, world);
+        Vector3i destination = approachBlock != null ? approachBlock : target;
+        double dx = (destination.x + 0.5) - pos.x;
+        double dz = (destination.z + 0.5) - pos.z;
+        double dy = destination.y - pos.y;
 
-        if (dx * dx + dz * dz < REACH_DISTANCE_SQ) {
+        if (dx * dx + dz * dz < REACH_DISTANCE_SQ && Math.abs(dy) <= 2.0
+                && (approachBlock == null || NPCMovementHelper.hasClearPath(world, pos, approachBlock))) {
             NPCMovementHelper.clearMoveTarget(ref, ai);
             ai.currentTask = TaskType.DOING_HOBBY;
             ai.taskStartTime = world.getTick();
         } else {
-            NPCMovementHelper.moveTo(ref, ai, world, new Vector3d(target.x + 0.5, pos.y, target.z + 0.5));
+            NPCMovementHelper.moveTo(ref, ai, world, new Vector3d(destination.x + 0.5, destination.y, destination.z + 0.5));
         }
     }
 

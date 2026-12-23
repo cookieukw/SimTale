@@ -208,6 +208,9 @@ once per NPC per tick for nothing.
         */
         World world = WorldUtil.fromEntityRef(ref);
         if (world == null) return;
+        if (ai.ladderRoute != null && ai.ladderRoute.task() != ai.currentTask) {
+            NPCLadderHelper.stop(ref, ai);
+        }
         npc.lastTaskName = ai.currentTask.name();
 
         /* Being carried by a player suspends the routine entirely.
@@ -1321,6 +1324,9 @@ once per NPC per tick for nothing.
     }
 
     private static void clearAutonomyState(RoutineAIComponent ai, SimNPCComponent npc, World world, Store<EntityStore> store) {
+        /* A sleep/hunger interrupt changes the task without going through abandonTask; free any
+        claimed fishing/lumber/farm post here or it stays reserved until the NPC happens to die. */
+        if (npc != null) NPCWorkHelper.releaseWorkPost(ai, npc);
         if (ai.socializeTargetId != null && npc != null && npc.entityId != null && world != null && store != null) {
             Ref<EntityStore> targetRef = world.getEntityStore().getRefFromUUID(ai.socializeTargetId);
             if (targetRef != null && targetRef.isValid()) {
@@ -1370,16 +1376,18 @@ once per NPC per tick for nothing.
             }
         }
 
-        double angle = Math.random() * Math.PI * 2.0;
-        double radius = 2.0 + Math.random() * (wanderRadius - 2.0);
+        Vector3i wanderTarget = NPCMovementHelper.findWanderTarget(
+                world, transform.getPosition(), centerX, centerZ, 2.0, wanderRadius, 24);
+        if (wanderTarget == null) {
+            ai.currentTask = TaskType.IDLE;
+            ai.targetBlockPosition = null;
+            NPCMovementHelper.clearMoveTarget(ref, ai);
+            return;
+        }
 
         ai.currentTask = TaskType.WANDERING;
         ai.wanderTimer = 0;
-        ai.targetBlockPosition = new Vector3i(
-                (int) (centerX + Math.cos(angle) * radius),
-                (int) transform.getPosition().y,
-                (int) (centerZ + Math.sin(angle) * radius)
-        );
+        ai.targetBlockPosition = wanderTarget;
         NPCMovementHelper.playAnim(ref, NPCSocialHelper.walkAnimation(), "Walk", store);
     }
 
@@ -1428,7 +1436,7 @@ once per NPC per tick for nothing.
 
     private static void handleNpcSeparation(Ref<EntityStore> ref, SimNPCComponent npc, TransformComponent transform, RoutineAIComponent ai, Store<EntityStore> store) {
         if (ai == null || npc == null || transform == null) return;
-        if (ai.currentTask == TaskType.SLEEPING || ai.currentTask == TaskType.ENTERING_BED
+        if (ai.ladderRoute != null || ai.currentTask == TaskType.SLEEPING || ai.currentTask == TaskType.ENTERING_BED
                 || ai.currentTask == TaskType.SITTING || ai.currentTask == TaskType.MOVING_TO_CHAIR
                 || ChildCarryHelper.isBeingCarried(store, npc)) {
             return;
@@ -1471,7 +1479,13 @@ once per NPC per tick for nothing.
         }
 
         if (overlapCount > 0) {
+            double length = Math.hypot(pushX, pushZ);
+            if (length > 0.25) {
+                pushX *= 0.25 / length;
+                pushZ *= 0.25 / length;
+            }
             Vector3d newPos = new Vector3d(myPos.x + pushX, myPos.y, myPos.z + pushZ);
+            if (NPCMovementHelper.isEmbeddedInBlock(store.getExternalData().getWorld(), newPos)) return;
             transform.setPosition(newPos);
             if (ai.currentTask == TaskType.IDLE && ai.lastLeashPos == null) {
                 NPCComponent npcEntity = store.getComponent(ref, NPCComponent.getComponentType());

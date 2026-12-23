@@ -14,7 +14,11 @@ Você precisa convidar um residente para iniciar sua vila. Faça (craft) um <img
 - 1x <img src="/img/Deco_Inkwell.png" width="24" align="absmiddle"/> Tinteiro (`Deco_Inkwell`)
 - 1x <img src="/img/Ingredient_Leather_Light.png" width="24" align="absmiddle"/> Couro Leve (`Ingredient_Leather_Light`)
 
-Use o contrato para invocar um novo residente. 
+Use o contrato para convidar um novo morador. O primeiro pode chegar sem casa.
+Depois, cada convite precisa de uma cama livre em uma casa válida a até 64 blocos na horizontal,
+depois de descontar as vagas necessárias para os moradores próximos que ainda não têm cama.
+Não existe um ciclo diário de imigração. Administradores podem definir `immigrationServerLimit`
+em `simtale-config.json`; com `0`, a capacidade depende da moradia.
 
 O NPC gerado recebe um dos **800 modelos visuais distintos** e é instanciado com propriedades aleatórias para nome, matriz de personalidade, traços comportamentais, ocupação, hobbies e preferências alimentares.
 

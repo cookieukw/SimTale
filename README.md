@@ -78,6 +78,8 @@ This section is for **players**. If you run a server or want to work on the code
 | Caskara (database) | `>= 3.0.4` | yes                                            |
 | RuneCore           | `>= 1.0.12` | yes — used to apply damage and healing to NPCs |
 | Java               | 25         | only to build                                  |
+| Python 3           | `3.x`      | only to build                                  |
+| Inkscape           | `1.0+`     | only to render UI SVG icons during the build   |
 
 > **Nota:** Where these numbers come from
 > `ServerVersion` and `Dependencies` in the mod's `manifest.json`. RuneCore is declared there and
@@ -105,6 +107,10 @@ something new.
 The build can use the installed API jars instead of the older fallback jars in `libs/`. Set
 `hytale.server.jar`, `caskara.api.jar` and `runecore.api.jar` in your local `local.properties`, or
 override individual jars with `-P` when compiling another channel:
+
+UI icon SVG sources live in `src/main/ui-icons`. The build renders only icons referenced by `.ui`
+files to temporary PNGs under `build/`; those PNGs are packaged in the mod, while SVG source files
+are not. This requires Python 3 and Inkscape 1.0 or newer on the build machine.
 
 ```bash
 ./gradlew -Phytale.server.jar=/path/to/pre-release/Server/HytaleServer.jar compileJava
@@ -1175,3 +1181,15 @@ and `npm run crowdin:sync`.
 
 > **Caution:** uploading translations can overwrite newer unapproved text in Crowdin. Prefer
 > uploading a single locale when you only changed that language.
+
+## Icon credits
+
+Seven icons are based on Font Awesome Free 6.7.2 by Fonticons, Inc.: `bed`, `carry`
+(`hands-holding-child`), `link`, `unlink` (`link-slash`), `piggy-bank`,
+`profession-farmer` (`seedling`), and `profession-fisherman` (`fish`). They are licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The icons were recolored, resized,
+centered, and exported; their original geometry was retained. No Font Awesome font files are
+distributed.
+
+See [`licenses/SIMTALE-ICON-ATTRIBUTION.md`](licenses/SIMTALE-ICON-ATTRIBUTION.md) for source links
+and [`licenses/FONT-AWESOME-LICENSE.txt`](licenses/FONT-AWESOME-LICENSE.txt) for the license text.

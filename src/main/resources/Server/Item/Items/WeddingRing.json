@@ -1,7 +1,7 @@
 {
   "TranslationProperties": {
-    "Name": "item.wedding_ring.name",
-    "Description": "item.wedding_ring.description"
+    "Name": "server.items.WeddingRing.name",
+    "Description": "server.items.WeddingRing.description"
   },
   "Icon": "Icons/Items/WeddingRing.png",
   "Quality": "Legendary",

@@ -10,6 +10,7 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.protocol.AnimationSlot;
 import com.hypixel.hytale.protocol.MovementStates;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
+import com.hypixel.hytale.protocol.BlockMaterial;
 import com.hypixel.hytale.server.core.entity.AnimationUtils;
 import com.hypixel.hytale.server.core.entity.movement.MovementStatesComponent;
 import com.hypixel.hytale.server.core.modules.entity.component.ActiveAnimationComponent;
@@ -27,11 +28,18 @@ import com.hypixel.hytale.math.util.ChunkUtil;
 import com.hypixel.hytale.server.core.universe.world.chunk.section.BlockSection;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.chunk.BlockOperations;
+import java.util.Locale;
 import java.util.Objects;
 
 public class NPCMovementHelper {
     private static final SimLog LOGGER = SimLog.forClass(NPCMovementHelper.class);
     private static final double LEASH_UPDATE_THRESHOLD_SQ = 0.5 * 0.5;
+    /** How often a walking NPC is checked for actual displacement. */
+    private static final int MOVE_PROGRESS_INTERVAL_TICKS = 40;
+    /** Less than this in two seconds means the body is wedged or the path never started. */
+    private static final double MOVE_PROGRESS_MIN_DISTANCE_SQ = 0.35 * 0.35;
+    private static final double MOVE_ARRIVAL_SKIP_SQ = 1.25 * 1.25;
+    private static final int RECOVERY_SEARCH_RADIUS = 3;
     /**
      * State the NPC roles enter to walk to their leash point.
      * <p>
@@ -69,6 +77,13 @@ public class NPCMovementHelper {
             }
         }
 
+        // Never hand the pathfinder a point inside a wall, closed furniture or liquid. The
+        // nearest standable tile is within the reach thresholds the callers already use.
+        if (world != null) {
+            effectiveTarget = resolveWalkableTarget(world, effectiveTarget);
+        }
+        if (NPCLadderHelper.advance(ref, ai, world, effectiveTarget)) return;
+
         boolean needsUpdate;
 
         if (ai.lastLeashPos == null) {
@@ -95,6 +110,129 @@ public class NPCMovementHelper {
                 stateSupport.setState(ref, STATE_MOVING, null, ref.getStore());
             }
         }
+
+        monitorMovementProgress(ref, ai, world, ref.getStore(), effectiveTarget);
+    }
+
+    /**
+     * Keeps pathfinding from being handed targets inside solid geometry. Many errands point at
+     * the furniture, trunk or block centre; those are interaction anchors, not places to stand.
+     */
+    static Vector3d resolveWalkableTarget(World world, Vector3d target) {
+        if (world == null || target == null) return target;
+        Vector3i block = new Vector3i(
+                (int) Math.floor(target.x), (int) Math.floor(target.y), (int) Math.floor(target.z));
+        if (isStandable(block, world)) return target;
+        Vector3i nearby = findNearestStandable(world, block, 2);
+        if (nearby == null) return target;
+        return new Vector3d(nearby.x + 0.5, nearby.y, nearby.z + 0.5);
+    }
+
+    /** Nearest standable tile around {@code origin}, preferring the same floor level. */
+    public static Vector3i findNearestStandable(World world, Vector3i origin, int maxRadius) {
+        if (world == null || origin == null) return null;
+        int[] dyOrder = {0, 1, -1, 2, -2, 3, -3};
+        Vector3i best = null;
+        double bestDistSq = Double.MAX_VALUE;
+        for (int dy : dyOrder) {
+            if (Math.abs(dy) > maxRadius) continue;
+            for (int dx = -maxRadius; dx <= maxRadius; dx++) {
+                for (int dz = -maxRadius; dz <= maxRadius; dz++) {
+                    if (dx * dx + dz * dz > maxRadius * maxRadius) continue;
+                    Vector3i candidate = new Vector3i(origin.x + dx, origin.y + dy, origin.z + dz);
+                    if (!isStandable(candidate, world)) continue;
+                    // Slightly penalise vertical offsets so a same-level neighbour wins ties.
+                    double distSq = dx * dx + dz * dz + Math.abs(dy) * 4.0;
+                    if (distSq < bestDistSq) {
+                        bestDistSq = distSq;
+                        best = candidate;
+                    }
+                }
+            }
+            if (best != null) return best;
+        }
+        return null;
+    }
+
+    /**
+     * Repaths a blocked NPC and, if it is actually embedded in a block (wall, water, furniture),
+     * moves it to the closest standable tile. This only triggers after real lack of movement,
+     * so normal walking around corners is never interrupted.
+     */
+    private static void monitorMovementProgress(Ref<EntityStore> ref, RoutineAIComponent ai,
+                                                World world, Store<EntityStore> store,
+                                                Vector3d target) {
+        if (world == null || store == null) return;
+        TransformComponent transform = store.getComponent(ref, TransformComponent.getComponentType());
+        if (transform == null) return;
+        Vector3d current = transform.getPosition();
+        long now = world.getTick();
+
+        if (current.distanceSquared(target) <= MOVE_ARRIVAL_SKIP_SQ) {
+            ai.moveSamplePos = new Vector3d(current);
+            ai.moveSampleTick = now;
+            ai.moveStuckStrikes = 0;
+            return;
+        }
+        if (ai.moveSamplePos == null) {
+            ai.moveSamplePos = new Vector3d(current);
+            ai.moveSampleTick = now;
+            ai.moveStuckStrikes = 0;
+            return;
+        }
+        if (now - ai.moveSampleTick < MOVE_PROGRESS_INTERVAL_TICKS) return;
+
+        if (current.distanceSquared(ai.moveSamplePos) >= MOVE_PROGRESS_MIN_DISTANCE_SQ) {
+            ai.moveSamplePos.set(current);
+            ai.moveSampleTick = now;
+            ai.moveStuckStrikes = 0;
+            return;
+        }
+
+        ai.moveSamplePos.set(current);
+        ai.moveSampleTick = now;
+        ai.moveStuckStrikes++;
+        if (NPCLadderHelper.tryStart(ref, ai, world, current, target)) return;
+        recoverStuckNpc(ref, ai, world, store, transform, current, target);
+    }
+
+    private static void recoverStuckNpc(Ref<EntityStore> ref, RoutineAIComponent ai, World world,
+                                        Store<EntityStore> store, TransformComponent transform,
+                                        Vector3d current, Vector3d target) {
+        if (isEmbeddedInBlock(world, current)) {
+            Vector3i origin = new Vector3i(
+                    (int) Math.floor(current.x), (int) Math.floor(current.y), (int) Math.floor(current.z));
+            Vector3i safe = findNearestStandable(world, origin, RECOVERY_SEARCH_RADIUS);
+            if (safe != null) {
+                Vector3d destination = new Vector3d(safe.x + 0.5, safe.y, safe.z + 0.5);
+                transform.getPosition().set(destination);
+                ai.moveSamplePos = new Vector3d(destination);
+                ai.moveSampleTick = world.getTick();
+                LOGGER.debug("[SimTale] moved NPC out of solid geometry at ({},{},{}) to ({},{},{})",
+                        current.x, current.y, current.z, destination.x, destination.y, destination.z);
+            }
+        }
+
+        // Make the role recompute its Seek path instead of pushing into the same obstacle.
+        StateSupport stateSupport = StateSupport.get(ref, store);
+        if (stateSupport != null) {
+            stateSupport.setState(ref, "Idle", null, store);
+            stateSupport.setState(ref, STATE_MOVING, null, store);
+        }
+        LOGGER.debug("[SimTale] NPC stuck for {} checks while moving toward ({},{},{})",
+                ai.moveStuckStrikes, target.x, target.y, target.z);
+    }
+
+    /** True when the block occupied by the NPC's feet or head is not passable. */
+    static boolean isEmbeddedInBlock(World world, Vector3d pos) {
+        if (world == null || pos == null) return false;
+        int bx = (int) Math.floor(pos.x);
+        int by = (int) Math.floor(pos.y + 0.1);
+        int bz = (int) Math.floor(pos.z);
+        BlockType feet = getBlockTypeSafe(world, bx, by, bz);
+        BlockType head = getBlockTypeSafe(world, bx, by + 1, bz);
+        if (feet == null || head == null) return false;
+        return (!isPassable(feet) && !isPassableFloorDecor(feet)) || !isPassable(head);
     }
 
     /**
@@ -127,8 +265,12 @@ public class NPCMovementHelper {
     }
 
     public static void clearMoveTarget(Ref<EntityStore> npcRef, RoutineAIComponent ai) {
+        NPCLadderHelper.stop(npcRef, ai);
         ai.lastLeashPos = null;
         ai.lastLeashTick = 0;
+        ai.moveSamplePos = null;
+        ai.moveSampleTick = 0;
+        ai.moveStuckStrikes = 0;
 
         NPCComponent npcEntity = npcRef.getStore().getComponent(npcRef, Objects.requireNonNull(NPCComponent.getComponentType()));
         if (npcEntity != null) {
@@ -413,11 +555,36 @@ public class NPCMovementHelper {
             if (bx == target.x && by == target.y && bz == target.z) continue;
 
             BlockType block = getBlockTypeSafe(world, bx, by, bz);
-            if (isPassable(block)) continue;
+            if (isPassable(block) || (block != null && CropRegistry.isCropId(block.getId()))) continue;
 
             return false;
         }
         return true;
+    }
+
+    /**
+     * Picks a stroll destination on open ground with an unobstructed walking line.
+     * Crops are passable along the route; they are not valid destinations to stand on.
+     */
+    public static Vector3i findWanderTarget(World world, Vector3d origin, double centerX,
+            double centerZ, double minRadius, double maxRadius, int attempts) {
+        if (world == null || origin == null || attempts <= 0 || maxRadius < minRadius) {
+            return null;
+        }
+
+        int y = (int) Math.floor(origin.y);
+        for (int i = 0; i < attempts; i++) {
+            double angle = Math.random() * Math.PI * 2.0;
+            double radius = minRadius + Math.random() * (maxRadius - minRadius);
+            Vector3i candidate = new Vector3i(
+                    (int) Math.floor(centerX + Math.cos(angle) * radius),
+                    y,
+                    (int) Math.floor(centerZ + Math.sin(angle) * radius));
+            if (isStandable(candidate, world) && hasClearPath(world, origin, candidate)) {
+                return candidate;
+            }
+        }
+        return null;
     }
 
     public static BlockType getBlockTypeSafe(World world, int x, int y, int z) {
@@ -497,68 +664,46 @@ public class NPCMovementHelper {
                 || lower.contains("fern");
     }
 
-    private static boolean isAir(BlockType type) {
+    public static boolean isLiquidId(String id) {
+        if (id == null) return false;
+        String lower = id.toLowerCase(Locale.ROOT);
+        return lower.startsWith("fluid_") || lower.equals("water") || lower.startsWith("water_")
+                || lower.equals("lava") || lower.startsWith("lava_");
+    }
+
+    private static boolean isLiquid(BlockType type) {
+        return type != null && isLiquidId(type.getId());
+    }
+
+    private static boolean isEmptyBlock(BlockType type) {
         if (type == null || type.getId() == null) return false;
         String id = type.getId();
-        return !id.equalsIgnoreCase("Empty") && !id.equalsIgnoreCase("Air");
+        return id.equalsIgnoreCase("Empty") || id.equalsIgnoreCase("Air");
     }
 
     private static boolean isPassableFloorDecor(BlockType type) {
         if (type == null || type.getId() == null) return true;
-        String lower = type.getId().toLowerCase();
+        String lower = type.getId().toLowerCase(Locale.ROOT);
         return lower.contains("carpet") || lower.contains("rug") || lower.contains("mat")
                 || lower.contains("flower") || lower.contains("grass") || lower.contains("fern");
     }
 
     public static boolean isStandable(Vector3i pos, World world) {
+        if (world == null || pos == null) return false;
         BlockType atPos = getBlockTypeSafe(world, pos.x, pos.y, pos.z);
-        if (isAir(atPos) && !isPassableFloorDecor(atPos)) {
+        if (atPos == null) return false;
+        if (!isEmptyBlock(atPos) && !isPassableFloorDecor(atPos)) {
             return false;
         }
 
         BlockType above = getBlockTypeSafe(world, pos.x, pos.y + 1, pos.z);
-        if (isAir(above)) {
+        if (above == null || !isEmptyBlock(above)) {
             return false;
         }
 
         BlockType below = getBlockTypeSafe(world, pos.x, pos.y - 1, pos.z);
-        return isAir(below);
+        if (below == null || isEmptyBlock(below) || isLiquid(below)) return false;
+        return below.getMaterial() != null && below.getMaterial() != BlockMaterial.Empty;
     }
 
-    /**
-     * Moves a non-farmer resident off a crop tile when the vanilla pathfinder has left her
-     * standing on the plant. Farmers deliberately stand on their work target while harvesting or
-     * planting, so they are excluded by the caller.
-     *
-     * @return true when the entity was moved to an adjacent standable tile
-     */
-    public static boolean recoverFromCropTile(Ref<EntityStore> ref, SimNPCComponent npc,
-                                              World world, CommandBuffer<EntityStore> commandBuffer) {
-        if (ref == null || npc == null || world == null || commandBuffer == null || !ref.isValid()) return false;
-        TransformComponent transform = ref.getStore().getComponent(ref, TransformComponent.getComponentType());
-        if (transform == null) return false;
-
-        Vector3d current = transform.getPosition();
-        int x = (int) Math.floor(current.x);
-        int z = (int) Math.floor(current.z);
-        int yTop = (int) Math.floor(current.y);
-        Vector3i crop = null;
-        for (int y = yTop; y >= yTop - 3; y--) {
-            BlockType block = getBlockTypeSafe(world, x, y, z);
-            if (block != null && CropRegistry.isCropId(block.getId())) {
-                crop = new Vector3i(x, y, z);
-                break;
-            }
-        }
-        if (crop == null) return false;
-
-        Vector3i safe = findStandableBeside(crop, transform, world);
-        if (safe == null) return false;
-
-        transform.teleportPosition(new Vector3d(safe.x + 0.5, safe.y, safe.z + 0.5));
-        commandBuffer.replaceComponent(ref, TransformComponent.getComponentType(), transform);
-        LOGGER.warn("[SimTale] NPC '{}' was standing on crop {} — moved beside it to {}",
-                npc.name, crop, safe);
-        return true;
-    }
 }

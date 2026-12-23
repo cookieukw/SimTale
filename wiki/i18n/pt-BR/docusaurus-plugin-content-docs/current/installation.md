@@ -9,29 +9,24 @@ title: Instalação
 
 | Item                     | Versão     | Obrigatório                                   |
 | ------------------------ | ---------- | --------------------------------------------- |
-| Servidor Hytale          | `>= 0.6.0` | sim                                           |
-| Caskara (banco de dados) | `>= 3.0.0` | sim                                           |
-| RuneCore                 | 1.0.12     | sim — usado para aplicar dano e cura aos NPCs |
+| Servidor Hytale          | `>=0.9.0-0 <0.10.0` (inclui as pré-releases da 0.9.0) | sim |
+| Caskara (banco de dados) | `>= 3.0.4` | sim                                           |
+| RuneCore                 | `>= 1.0.12` | sim — usado para aplicar dano e cura aos NPCs |
 | Java                     | 25         | apenas para compilar (build)                  |
 
 :::info De onde vêm esses números
-`ServerVersion` e `Dependencies` no `manifest.json` do mod. A dependência do RuneCore não
-está declarada lá, mas o código chama `com.cookie.runecore.api.StatHelper` — sem esse jar, a fome
-não consegue tirar nem restaurar a vida.
+`ServerVersion` e `Dependencies` estão no `manifest.json` do mod. O RuneCore fornece as chamadas de
+vida e dano dos NPCs usadas pelo SimTale, então os dois jars de dependência precisam estar na pasta.
 :::
 
 ## Instalar
 
-1. Solte `SimTale-1.0.0.jar`, `Caskara.jar` e `RuneCore-1.0.12.jar` na pasta `Mods/` do servidor.
+1. Coloque na pasta `Mods/` do servidor o jar atual do SimTale, `Caskara.jar` (versão 3.0.4 ou superior) e `RuneCore-1.0.12.jar`. A versão atual do SimTale aparece no `manifest.json`; o nome do jar inclui esse número.
 2. Inicie o servidor.
 3. Entre em um mundo e crafte seu primeiro Contrato de Imigração.
 
-```
-[SimTale] Scan found 2 new beds and 1 new chests. Totals: 2 beds, 1 chests
-```
-
-Essa linha é o rastreio de móveis que roda quando você entra em um mundo. Ela só aparece quando encontra
-algo novo.
+Quando a verificação do mundo encontra mobília nova, o log do servidor começa com
+`[SimTale] Scan found`. A mensagem lista camas, baús, postos de trabalho, plantações, banheiras e outros objetos registrados.
 
 ## Compilando a partir do código (Build)
 

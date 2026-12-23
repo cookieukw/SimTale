@@ -18,6 +18,7 @@ import com.cookieukw.SimTale.logic.InteractionManager;
 import com.cookieukw.SimTale.logic.InteractionType;
 import com.cookieukw.SimTale.logic.JobLootTable;
 import com.cookieukw.SimTale.logic.JobType;
+import com.cookieukw.SimTale.logic.NPCInteractionPage;
 import com.hypixel.hytale.component.ArchetypeChunk;
 import com.hypixel.hytale.component.CommandBuffer;
 import com.hypixel.hytale.component.Ref;
@@ -29,6 +30,7 @@ import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.command.system.CommandManager;
 import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
+import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.cookieukw.SimTale.core.WorldUtil;
 import com.cookieukw.SimTale.core.SimNPCFactory;
@@ -215,16 +217,6 @@ public class SimTaleTickSystem extends EntityTickingSystem<EntityStore> {
             commandBuffer.tryRemoveComponent(npc.entityRef, SpawnMarkerReference.getComponentType());
         }
 
-        /* Hytale's generic pathfinder can occasionally resolve a resident's leash onto the
-         * collision volume of a crop. Do not interfere with farmers doing their work, but rescue
-         * other residents from visibly hovering on a plant instead of changing their revival
-         * spawn height. */
-        if (npc.entityId != null
-                && npc.profession != com.cookieukw.SimTale.core.Profession.FARMER
-                && Math.floorMod(absoluteTick + npc.entityId.hashCode(), 20) == 0) {
-            NPCMovementHelper.recoverFromCropTile(npc.entityRef, npc, world, commandBuffer);
-        }
-
         /* Same staggering idea as the save above, offset by one tick so the two don't pile onto
         the same frame for every NPC sharing a hash bucket. Cheap no-op for the common case
         (no armour ever given, or already equipped correctly).
@@ -333,6 +325,8 @@ public class SimTaleTickSystem extends EntityTickingSystem<EntityStore> {
                 }
             }
         }
+
+        NPCInteractionPage.refreshOpenPages(npc);
 
         if (npc.currentConversationPartner != null) {
             if (absoluteTick > npc.conversationTimeoutTick) {

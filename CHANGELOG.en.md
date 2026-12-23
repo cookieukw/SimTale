@@ -1,6 +1,63 @@
 # Changelog
 
-## Next release — since 1.5.0
+## [1.6.0] — 2026-12-23
+
+### Villages and immigration
+
+- Replaced the fixed 10-Sim immigration limit with capacity based on available housing. The first resident can arrive without a house; later invitations require a free bed in a valid house nearby, after accounting for nearby residents who still need beds.
+- Immigration still requires a contract. A rejected invitation keeps the contract and explains whether housing or the optional server limit blocked it.
+- Server admins can set `immigrationServerLimit` in `simtale-config.json`. It defaults to `0`, which disables the server-wide cap.
+- The House Blueprint now shows the scanned interior volume alongside the 50-block minimum.
+
+### NPC movement and visuals
+
+- Added experimental ladder traversal. Sims that stall next to a continuous climbable ladder can try to use it if there's a clear landing on the destination floor.
+- Replaced the Plumbob with an eight-quad model and updated the mood textures to match.
+- Added a separately spawnable female NPC model prototype for visual testing.
+
+### Calhambeque
+
+- Lowered engine and horn volume and fixed overlapping engine clips and repeated horn pulses.
+
+### Compatibility
+
+- The manifest accepts Hytale 0.9.0 and its pre-release builds.
+
+## [1.5.2] — 2026-12-20
+
+### Calhambeque
+
+- Fixed reverse: holding S now brakes to a stop and then engages reverse, while W brakes a reversing car before driving forward.
+- Fixed driving controls so movement and steering actions reach the car correctly, and jumping is blocked while seated.
+- Replaced the forced reverse camera with a free-look third-person camera.
+- Fixed vehicle audio event lookup for the engine, horn, gearbox, brakes and handbrake, with looped engine samples and nearby 3D playback.
+- Connected idle, driving and reverse animations to the vehicle's actual movement.
+- Registered the driving HUD so speed, steering, pedals and gear update live.
+- Headlights now toggle with L and cast a dynamic light.
+- Reset car state and rider controls cleanly on exit or world reload.
+
+### Plumbob
+
+- Player plumbobs now attach directly to the player as a passive client-rendered component, following movement without network lag.
+- Added cleanup when the player entity is removed or changes worlds.
+
+### Pathfinding and workers
+
+- NPCs no longer treat liquid blocks as walkable floors.
+- Movement targets inside walls, furniture, trees or water are redirected to the nearest standable tile.
+- Added stuck detection with automatic repathing and recovery when an NPC is embedded in solid geometry.
+- Chairs and baths now require a clear path before seating/teleporting NPCs.
+- Hobbies, conversations, hide-and-seek spots and work destinations validate reachable positions and clear paths.
+- Work posts are released when sleep or hunger interrupts a worker.
+- Fixed fishing posts across worlds and preserved registrations while chunks are unloaded.
+- Fishermen now walk to a dry bank beside their fishing trap. Full traps are harvested through Hytale's native farming harvest path, granting the trap's drops and restarting its growth cycle.
+
+### Compatibility
+
+- Updated SimTale version to 1.5.2.
+- Updated the Hytale server compatibility target to 0.9.0 (`^0.9.0`).
+
+## [0.5.1]
 
 ### NPCs, appearance and revival
 
@@ -8,8 +65,7 @@
   from rolling a different appearance when those fields are available.
 - Revival now reapplies the stored appearance after the replacement entity receives its structural
   UUID.
-- Non-farmer NPCs found standing on crops are moved to a safe adjacent block without changing the
-  revival's initial height.
+- Crops are treated as passable in SimTale path checks, and NPCs are no longer teleported off them.
 - Hytale population markers are continuously removed from SimTale NPCs, preventing despawns caused
   by the native spawn lifecycle.
 
@@ -29,6 +85,9 @@
   Gold Bars become 10 Gold Coins, and the reverse recipes return the corresponding bar.
 - Updated item models, icons, translations and scales for the current pre-release API, including
   the Piggy Bank interface.
+- The Piggy Bank item opens its interface through secondary use, without relying on a placed-block
+  interaction.
+- Updated the Hytale server compatibility target to version 0.8.2.
 - Updated compatibility with the current pre-release API for NPC components, dismounting, UUID
   lookup and child carrying.
 - Added automated validation for item assets, translations and economy conversions.

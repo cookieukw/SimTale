@@ -10,8 +10,12 @@ import com.hypixel.hytale.component.RemoveReason;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.logger.HytaleLogger;
 import com.hypixel.hytale.math.vector.Rotation3f;
+import com.hypixel.hytale.protocol.ClientCameraView;
+import com.hypixel.hytale.protocol.MovementSettings;
 import com.hypixel.hytale.protocol.packets.interaction.Dismount;
 import com.hypixel.hytale.protocol.packets.interaction.MountNPC;
+import com.hypixel.hytale.protocol.packets.camera.SetServerCamera;
+import com.hypixel.hytale.protocol.packets.player.UpdateMovementSettings;
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.inventory.InventoryComponent;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
@@ -19,8 +23,11 @@ import com.hypixel.hytale.server.core.inventory.container.CombinedItemContainer;
 import com.hypixel.hytale.server.core.modules.entity.component.Interactable;
 import com.hypixel.hytale.server.core.modules.entity.component.ModelComponent;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
+import com.hypixel.hytale.server.core.modules.entity.player.PlayerInput;
 import com.hypixel.hytale.server.core.modules.entity.teleport.Teleport;
 import com.hypixel.hytale.server.core.modules.entity.tracker.NetworkId;
+import com.hypixel.hytale.server.core.entity.entities.Player;
+import com.hypixel.hytale.server.core.entity.entities.player.movement.MovementManager;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.Universe;
 import com.hypixel.hytale.server.core.universe.world.World;
@@ -31,6 +38,8 @@ import org.joml.Vector3d;
 import org.joml.Vector3f;
 
 import java.util.Map;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -39,23 +48,34 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * <p><b>How riding works.</b> The car is an ordinary NPC moved by {@link CalhambequePhysicsSystem}.
  * Getting in sends the client a {@code MountNPC} with the seat as anchor, which is what attaches
- * the player to the car on screen. The engine's own NPC-mount bookkeeping
+ * the player to the car on screen. We mirror its network ID in PlayerInput so Hytale accepts the
+ * rider's movement packets. The engine's NPC-mount bookkeeping
  * ({@code NPCMountComponent}, {@code Player.mountEntityId}) is deliberately not used: it swaps the
  * NPC to {@code Empty_Role} and lets the client move it, which would fight the car physics.
  *
- * <p><b>Getting out.</b> When the player jumps or presses the dismount key while mounted, the
-     * client sends {@code Dismount}. The engine's handler ({@code MountGamePacketHandler}) ignores
- * it, because {@code Player.mountEntityId} is 0 for our cars, so nothing on the server ever knew
- * the player had left: the physics kept pulling them back into the seat. {@link SimTale} now
- * watches that packet and calls {@link #onClientDismount}. Crouching (Shift), right-click/F on the
- * car again and {@code /simtale carexit} still work too.
+ * <p><b>Getting out.</b> The pre-release {@code SimTale_CarExit} action handles F directly in
+ * Java. Crouching (Shift), right-clicking the car again and {@code /simtale carexit} remain
+ * fallbacks. We do not treat the generic jump/dismount packet as an exit because Space is now the
+ * handbrake action.
  */
 public class CalhambequeManager {
 
     private static final HytaleLogger LOGGER = HytaleLogger.forEnclosingClass();
 
-    /** Who is sitting in which car (driver or passenger), for the dismount packet. */
+    /** Who is sitting in which car (driver or passenger), for input actions and exits. */
     private static final Map<UUID, Ref<EntityStore>> RIDING = new ConcurrentHashMap<>();
+    private static final Map<UUID, Set<com.hypixel.hytale.protocol.packets.interface_.HudComponent>>
+            PREVIOUS_HUD = new ConcurrentHashMap<>();
+    private static final Map<UUID, CalhambequeHud> ACTIVE_HUDS = new ConcurrentHashMap<>();
+    public static final String ACTION_ACCELERATE = "SimTale_CarAccelerate";
+    public static final String ACTION_BRAKE = "SimTale_CarBrake";
+    public static final String ACTION_STEER_LEFT = "SimTale_CarSteerLeft";
+    public static final String ACTION_STEER_RIGHT = "SimTale_CarSteerRight";
+    public static final String ACTION_ENGINE = "SimTale_CarEngine";
+    public static final String ACTION_HANDBRAKE = "SimTale_CarHandbrake";
+    public static final String ACTION_HORN = "SimTale_CarHorn";
+    public static final String ACTION_LIGHTS = "SimTale_CarLights";
+    public static final String ACTION_EXIT = "SimTale_CarExit";
 
     /** The item a car is placed from (and given back by {@link #pickUp}). */
     public static final String ITEM_ID = "SimTale_Calhambeque";
@@ -182,13 +202,19 @@ public class CalhambequeManager {
         if (netId == 0) return;
 
         car.driverUuid = playerRefComp.getUuid();
-        car.engineRunning = true;
+        car.clearInputState();
+        car.engineRunning = CalhambequeSoundHooks.tryStartEngine(store, carRef, car);
+        if (!car.engineRunning) {
+            playerRefComp.sendMessage(Message.raw(
+                    "[Calhambeque] O motor falhou. Pressione a tecla do motor para tentar novamente."));
+        }
         RIDING.put(car.driverUuid, carRef);
 
         sendMount(playerRefComp, CalhambequeGeometry.driverSeat(carScale(store, carRef)), netId);
+        enableRiderControls(store, playerRefComp, netId);
+        showDrivingHud(store, playerRefComp);
 
-        playerRefComp.sendMessage(Message.raw("[Calhambeque 1930s] Motor ligado! Use W/S para acelerar e dar ré."
-                + " Para descer: pule, Shift ou /simtale carexit."));
+        playerRefComp.sendMessage(Message.raw("[Calhambeque 1930s] Você está no volante."));
     }
 
     /**
@@ -203,9 +229,10 @@ public class CalhambequeManager {
         RIDING.put(car.passengerUuid, carRef);
 
         sendMount(playerRefComp, CalhambequeGeometry.passengerSeat(carScale(store, carRef)), netId);
+        enableRiderControls(store, playerRefComp, netId);
 
         playerRefComp.sendMessage(Message.raw("[Calhambeque 1930s] Você sentou no banco do passageiro!"
-                + " Para descer: pule, Shift ou /simtale carexit."));
+                + " Para descer: F, Shift ou /simtale carexit."));
     }
 
     /**
@@ -231,9 +258,14 @@ public class CalhambequeManager {
                                       CalhambequeComponent car, Ref<EntityStore> playerRef, PlayerRef playerRefComp) {
         if (car.driverUuid == null) return;
         UUID uuid = car.driverUuid;
+        if (car.engineRunning) CalhambequeSoundHooks.engineStopped(store, carRef, car);
         car.driverUuid = null;
         car.speed = 0f;
         leave(store, carRef, uuid, playerRef, playerRefComp, +1, "[Calhambeque 1930s] Você desceu do veículo.");
+        car.engineRunning = false;
+        car.headlightsOn = false;
+        car.clearInputState();
+        hideDrivingHud(store, playerRefComp);
     }
 
     /** Takes the passenger out to the right-hand side. Safe to call from inside a system. */
@@ -246,24 +278,6 @@ public class CalhambequeManager {
     }
 
     /**
-     * The client sent {@code Dismount} (jump / dismount key). Runs on a network thread, so the
-     * work is handed to the player's world thread, the same way the engine's own handler does it.
-     */
-    public static void onClientDismount(PlayerRef playerRefComp) {
-        if (playerRefComp == null) return;
-        UUID uuid = playerRefComp.getUuid();
-        if (uuid == null || !RIDING.containsKey(uuid)) return;
-        Ref<EntityStore> playerRef = playerRefComp.getReference();
-        if (playerRef == null || !playerRef.isValid()) {
-            RIDING.remove(uuid);
-            return;
-        }
-        Store<EntityStore> store = playerRef.getStore();
-        World world = store.getExternalData().getWorld();
-        world.execute(() -> exitCar(store, playerRef, playerRefComp));
-    }
-
-    /**
      * Gets the player out of whatever car they are in. Must run on the world thread outside a
      * system (commands, world.execute). Returns false when they were not in a car.
      */
@@ -271,14 +285,15 @@ public class CalhambequeManager {
         if (playerRefComp == null) return false;
         UUID uuid = playerRefComp.getUuid();
         Ref<EntityStore> carRef = RIDING.get(uuid);
-        if (carRef == null || !carRef.isValid() || !playerRef.isValid()) {
-            RIDING.remove(uuid);
-            return false;
-        }
-        CalhambequeComponent car = store.getComponent(carRef, SimTale.CALHAMBEQUE_COMPONENT_TYPE);
+        if (carRef == null || !playerRef.isValid()) return false;
+        CalhambequeComponent car = carRef.isValid() && carRef.getStore() == store
+                ? store.getComponent(carRef, SimTale.CALHAMBEQUE_COMPONENT_TYPE) : null;
         if (car == null) {
-            RIDING.remove(uuid);
-            return false;
+            RIDING.remove(uuid, carRef);
+            PlayerInput input = store.getComponent(playerRef, PlayerInput.getComponentType());
+            restoreRiderControls(store, playerRef, playerRefComp, input != null ? input.getMountId() : 0);
+            if (PREVIOUS_HUD.containsKey(uuid)) hideDrivingHud(store, playerRefComp);
+            return true;
         }
         if (uuid.equals(car.driverUuid)) {
             dismountDriver(store, carRef, car, playerRef, playerRefComp);
@@ -294,7 +309,205 @@ public class CalhambequeManager {
 
     /** Forget a rider whose entity went away (logout, world change). */
     public static void forgetRider(UUID uuid) {
-        if (uuid != null) RIDING.remove(uuid);
+        if (uuid != null) {
+            RIDING.remove(uuid);
+            PREVIOUS_HUD.remove(uuid);
+            ACTIVE_HUDS.remove(uuid);
+        }
+    }
+
+    /**
+     * Receives the pre-release Server Input Actions callbacks. Started sets held controls and
+     * Completed/Canceled clears them; one-shot actions are handled only on Started.
+     */
+    public static void handleInputAction(PlayerRef playerRefComp, String actionId,
+                                         boolean pressed, boolean started) {
+        if (playerRefComp == null || actionId == null) return;
+        Ref<EntityStore> playerRef = playerRefComp.getReference();
+        if (playerRef == null || !playerRef.isValid()) return;
+        Store<EntityStore> store = playerRef.getStore();
+        World world = store.getExternalData().getWorld();
+        Runnable task = () -> applyInputAction(store, playerRef, playerRefComp, actionId, pressed, started);
+        if (world != null && !world.isInThread()) world.execute(task); else task.run();
+    }
+
+    private static void applyInputAction(Store<EntityStore> store, Ref<EntityStore> playerRef,
+                                         PlayerRef playerRefComp, String actionId, boolean pressed,
+                                         boolean started) {
+        if (ACTION_EXIT.equals(actionId)) {
+            if (started) exitCar(store, playerRef, playerRefComp);
+            return;
+        }
+        Ref<EntityStore> carRef = RIDING.get(playerRefComp.getUuid());
+        if (!playerRef.isValid() || carRef == null || !carRef.isValid() || carRef.getStore() != store) return;
+        CalhambequeComponent car = store.getComponent(carRef, SimTale.CALHAMBEQUE_COMPONENT_TYPE);
+        if (car == null) return;
+
+        if (ACTION_HORN.equals(actionId)) {
+            if (!playerRefComp.getUuid().equals(car.driverUuid)) return;
+            if (pressed && started) {
+                CalhambequeSoundHooks.hornPressed(store, carRef, car);
+            } else if (!pressed) {
+                CalhambequeSoundHooks.hornReleased(car);
+            }
+            return;
+        }
+
+        if (ACTION_ENGINE.equals(actionId) || ACTION_LIGHTS.equals(actionId)) {
+            if (!started || !playerRefComp.getUuid().equals(car.driverUuid)) return;
+            if (ACTION_ENGINE.equals(actionId)) {
+                if (car.engineRunning) {
+                    car.engineRunning = false;
+                    CalhambequeSoundHooks.engineStopped(store, carRef, car);
+                } else {
+                    car.engineRunning = CalhambequeSoundHooks.tryStartEngine(store, carRef, car);
+                    if (!car.engineRunning) {
+                        playerRefComp.sendMessage(Message.raw(
+                                "[Calhambeque] O motor falhou. Tente ligar novamente."));
+                    }
+                }
+            } else if (ACTION_LIGHTS.equals(actionId)) {
+                car.headlightsOn = !car.headlightsOn;
+            }
+            return;
+        }
+
+        if (!playerRefComp.getUuid().equals(car.driverUuid)) return;
+
+        switch (actionId) {
+            case ACTION_ACCELERATE, ACTION_BRAKE -> {
+                if (!car.nativePedals) {
+                    car.acceleratorHeld = false;
+                    car.brakeHeld = false;
+                    car.nativePedals = true;
+                }
+                if (ACTION_ACCELERATE.equals(actionId)) car.acceleratorHeld = pressed;
+                else car.brakeHeld = pressed;
+            }
+            case ACTION_STEER_LEFT, ACTION_STEER_RIGHT -> {
+                if (!car.nativeSteering) {
+                    car.steerLeftHeld = false;
+                    car.steerRightHeld = false;
+                    car.nativeSteering = true;
+                }
+                if (ACTION_STEER_LEFT.equals(actionId)) car.steerLeftHeld = pressed;
+                else car.steerRightHeld = pressed;
+            }
+            case ACTION_HANDBRAKE -> {
+                car.nativeHandbrake = true;
+                car.handbrakeHeld = pressed;
+            }
+            default -> { }
+        }
+    }
+
+    /** The exit action is kept separate from the held-control table for clarity in callbacks. */
+    private static void showDrivingHud(Store<EntityStore> store, PlayerRef playerRefComp) {
+        UUID uuid = playerRefComp.getUuid();
+        Ref<EntityStore> playerRef = playerRefComp.getReference();
+        if (playerRef == null || !playerRef.isValid()) return;
+        Player player = store.getComponent(playerRef, Player.getComponentType());
+        if (player == null) return;
+
+        Set<com.hypixel.hytale.protocol.packets.interface_.HudComponent> previous =
+                new HashSet<>(player.getHudManager().getVisibleHudComponents());
+        PREVIOUS_HUD.put(uuid, previous);
+        // Zero visible components means no vanilla HUD: hotbar, status, reticle, chat, compass, etc.
+        player.getHudManager().setVisibleHudComponents(playerRefComp);
+        CalhambequeHud hud = new CalhambequeHud(playerRefComp);
+        ACTIVE_HUDS.put(uuid, hud);
+        player.getHudManager().addCustomHud(playerRefComp, hud);
+    }
+
+    private static void hideDrivingHud(Store<EntityStore> store, PlayerRef playerRefComp) {
+        if (playerRefComp == null) return;
+        Ref<EntityStore> playerRef = playerRefComp.getReference();
+        if (playerRef == null || !playerRef.isValid()) return;
+        Player player = store.getComponent(playerRef, Player.getComponentType());
+        if (player == null) return;
+        ACTIVE_HUDS.remove(playerRefComp.getUuid());
+        player.getHudManager().removeCustomHud(playerRefComp, CalhambequeHud.KEY);
+        Set<com.hypixel.hytale.protocol.packets.interface_.HudComponent> previous =
+                PREVIOUS_HUD.remove(playerRefComp.getUuid());
+        if (previous == null) {
+            player.getHudManager().resetVisibleHudComponents(playerRefComp);
+        } else {
+            player.getHudManager().setVisibleHudComponents(playerRefComp, previous);
+        }
+    }
+
+    /** Updates the visible vehicle overlay without rebuilding it. */
+    public static void updateDrivingHud(PlayerRef playerRefComp, CalhambequeComponent car) {
+        if (playerRefComp == null || car == null) return;
+        UUID uuid = playerRefComp.getUuid();
+        CalhambequeHud hud = ACTIVE_HUDS.get(uuid);
+        if (hud == null) {
+            Ref<EntityStore> playerRef = playerRefComp.getReference();
+            if (playerRef == null || !playerRef.isValid()) return;
+            Store<EntityStore> store = playerRef.getStore();
+            if (store == null) return;
+            Player player = store.getComponent(playerRef, Player.getComponentType());
+            if (player == null) return;
+            var custom = player.getHudManager().getCustomHud(CalhambequeHud.KEY);
+            if (custom instanceof CalhambequeHud found) {
+                hud = found;
+                ACTIVE_HUDS.put(uuid, hud);
+            } else {
+                return;
+            }
+        }
+        final CalhambequeHud target = hud;
+        World world = uuidWorld(playerRefComp);
+        if (world != null) {
+            world.execute(() -> target.updateState(car));
+        } else {
+            target.updateState(car);
+        }
+    }
+
+    private static World uuidWorld(PlayerRef playerRefComp) {
+        try {
+            Ref<EntityStore> ref = playerRefComp.getReference();
+            return ref != null ? ref.getStore().getExternalData().getWorld() : null;
+        } catch (RuntimeException ignored) {
+            return null;
+        }
+    }
+
+    private static void enableRiderControls(Store<EntityStore> store, PlayerRef playerRefComp, int carNetId) {
+        Ref<EntityStore> ref = playerRefComp.getReference();
+        if (ref == null || !ref.isValid()) return;
+        PlayerInput input = store.getComponent(ref, PlayerInput.getComponentType());
+        if (input != null) input.setMountId(carNetId);
+
+        // Use the native orbit camera. Switching to a server-driven camera in reverse pinned yaw.
+        playerRefComp.getPacketHandler().writeNoCache(
+                new SetServerCamera(ClientCameraView.ThirdPerson, true, null)
+        );
+        MovementManager movement = store.getComponent(ref, MovementManager.getComponentType());
+        if (movement == null || movement.getSettings() == null) return;
+
+        // Change only the client's mounted settings; preserve the player's actual movement setup.
+        MovementSettings seated = new MovementSettings(movement.getSettings());
+        seated.jumpForce = 0f;
+        seated.swimJumpForce = 0f;
+        seated.fallJumpForce = 0f;
+        seated.jumpBufferDuration = 0f;
+        seated.autoJumpDisableJumping = true;
+        playerRefComp.getPacketHandler().writeNoCache(new UpdateMovementSettings(seated));
+    }
+
+    private static void restoreRiderControls(Store<EntityStore> store, Ref<EntityStore> playerRef,
+                                             PlayerRef playerRefComp, int carNetId) {
+        playerRefComp.getPacketHandler().write(new Dismount(carNetId));
+        playerRefComp.getPacketHandler().writeNoCache(
+                new SetServerCamera(ClientCameraView.Custom, false, null)
+        );
+        if (playerRef == null || !playerRef.isValid()) return;
+        PlayerInput input = store.getComponent(playerRef, PlayerInput.getComponentType());
+        if (input != null && input.getMountId() == carNetId) input.setMountId(0);
+        MovementManager movement = store.getComponent(playerRef, MovementManager.getComponentType());
+        if (movement != null) movement.update(playerRefComp.getPacketHandler());
     }
 
     /**
@@ -307,7 +520,7 @@ public class CalhambequeManager {
         RIDING.remove(uuid);
         int carNetId = networkId(store, carRef);
         if (playerRefComp != null) {
-            playerRefComp.getPacketHandler().write(new Dismount(carNetId));
+            restoreRiderControls(store, playerRef, playerRefComp, carNetId);
         }
 
         TransformComponent carTransform = store.getComponent(carRef, TransformComponent.getComponentType());
@@ -322,7 +535,7 @@ public class CalhambequeManager {
             player stays on the seat. Queued because this can run inside a system (crouch check in
             the physics tick, F-key interaction) where adding a component is not allowed. */
             world.execute(() -> {
-                if (playerRef.isValid()) {
+                if (playerRef.isValid() && !isRiding(uuid)) {
                     store.putComponent(playerRef, Teleport.getComponentType(), Teleport.createForPlayer(exit, look));
                 }
             });

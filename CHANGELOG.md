@@ -1,6 +1,26 @@
 # Changelog
 
-## Próxima versão — desde a 1.5.0
+## [1.6.0] — 2026-12-23
+
+### Vilas e imigração
+
+- A capacidade de imigração agora acompanha as moradias disponíveis. O primeiro Sim pode chegar sem casa; os convites seguintes precisam de uma cama livre numa casa válida próxima, descontando as vagas dos moradores próximos ainda sem cama.
+- A imigração continua por contrato. Se o convite for recusado, o item é preservado e o jogo informa se faltou moradia ou se o servidor atingiu o teto opcional.
+- Administradores podem definir `immigrationServerLimit` em `simtale-config.json`. O padrão `0` desativa o teto do servidor.
+- A Planta da Casa agora mostra o tamanho do interior junto do mínimo de 50 blocos.
+
+### Movimento e visual dos NPCs
+
+- Adicionado suporte experimental a escadas de mão. Se o Sim travar ao lado de uma escada contínua, pode tentar usá-la quando houver uma saída livre no andar de destino.
+- O Plumbob ganhou um modelo de oito quads e novas texturas de humor.
+- Adicionado um protótipo separado de NPC feminina para testes visuais.
+- O manifesto aceita o Hytale 0.9.0 e suas pré-releases.
+
+### Calhambeque
+
+- Reduzido o volume do motor e da buzina. Corrigida a sobreposição dos trechos do motor e dos toques consecutivos da buzina.
+
+## [0.5.1]
 
 ### NPCs, aparência e revival
 
@@ -8,8 +28,8 @@
   revival sorteie uma aparência diferente quando esses dados já estão disponíveis.
 - Corrigida a restauração de aparência durante o revival, inclusive quando a nova entidade recebe
   um UUID estrutural diferente.
-- NPCs que ficam presos sobre plantações, sem serem fazendeiros trabalhando, são movidos para um
-  bloco adjacente seguro sem alterar a altura inicial do revival.
+- Plantações são tratadas como passáveis nas verificações de caminho do SimTale, e NPCs não são
+  mais teleportados para fora delas.
 - Marcadores de população do Hytale são removidos continuamente dos NPCs do SimTale, evitando
   desaparecimentos causados pelo ciclo nativo de spawn.
 
@@ -30,6 +50,9 @@
   retornam a barra correspondente.
 - Atualizados modelos, ícones, traduções e escalas de itens para a API atual da pre-release,
   incluindo a interface do Porquinho.
+- O item Porquinho abre sua interface pelo uso secundário, sem depender de uma interação no bloco
+  colocado.
+- Atualizada a compatibilidade do servidor para a versão 0.8.2 do Hytale.
 - Corrigida a compatibilidade com a API pre-release atual para componentes de NPC, desmontagem,
   carregamento de UUID e transporte de crianças.
 - Adicionadas validações automatizadas para assets de itens, traduções e conversões da economia.

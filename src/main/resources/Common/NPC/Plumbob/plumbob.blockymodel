@@ -2,43 +2,35 @@
   "nodes": [
     {
       "id": "1",
-      "name": "head",
-      "position": {"x": 0, "y": 16, "z": 0},
+      "name": "Root",
+      "position": {"x": 0, "y": 0, "z": 0},
       "orientation": {"x": 0, "y": 0, "z": 0, "w": 1},
       "shape": {
-        "type": "quad",
+        "type": "none",
         "offset": {"x": 0, "y": 0, "z": 0},
         "stretch": {"x": 1, "y": 1, "z": 1},
         "settings": {
-          "isPiece": false,
-          "size": {"x": 32, "y": 32},
-          "normal": "+Z"
+          "isPiece": false
         },
-        "textureLayout": {
-          "front": {
-            "offset": {"x": 0, "y": 0},
-            "mirror": {"x": false, "y": false},
-            "angle": 0
-          }
-        },
+        "textureLayout": {},
         "unwrapMode": "custom",
         "visible": true,
-        "doubleSided": true,
+        "doubleSided": false,
         "shadingMode": "flat"
       },
       "children": [
         {
           "id": "2",
-          "name": "cube--C1",
-          "position": {"x": 0, "y": 0, "z": 0},
-          "orientation": {"x": 0, "y": 0.70711, "z": 0, "w": 0.70711},
+          "name": "Upper_South--C1",
+          "position": {"x": 0, "y": 11.84272, "z": 4},
+          "orientation": {"x": -0.16215, "y": 0, "z": 0, "w": 0.98677},
           "shape": {
             "type": "quad",
             "offset": {"x": 0, "y": 0, "z": 0},
-            "stretch": {"x": 1, "y": 1, "z": 1},
+            "stretch": {"x": 0.25, "y": 0.25, "z": 1},
             "settings": {
               "isPiece": false,
-              "size": {"x": 32, "y": 32},
+              "size": {"x": 64, "y": 100},
               "normal": "+Z",
               "isStaticBox": true
             },
@@ -46,27 +38,28 @@
               "front": {
                 "offset": {"x": 0, "y": 0},
                 "mirror": {"x": false, "y": false},
-                "angle": 0
+                "angle": 0,
+                "transparent": true
               }
             },
             "unwrapMode": "custom",
             "visible": true,
-            "doubleSided": true,
-            "shadingMode": "flat"
+            "doubleSided": false,
+            "shadingMode": "standard"
           }
         },
         {
           "id": "3",
-          "name": "cube--C2",
-          "position": {"x": 0, "y": 0, "z": 0},
-          "orientation": {"x": 0, "y": 0.92388, "z": 0, "w": 0.38268},
+          "name": "Upper_East--C2",
+          "position": {"x": 4, "y": 11.84272, "z": 0},
+          "orientation": {"x": -0.11465, "y": 0.69775, "z": 0.11465, "w": 0.69775},
           "shape": {
             "type": "quad",
             "offset": {"x": 0, "y": 0, "z": 0},
-            "stretch": {"x": 1, "y": 1, "z": 1},
+            "stretch": {"x": 0.25, "y": 0.25, "z": 1},
             "settings": {
               "isPiece": false,
-              "size": {"x": 32, "y": 32},
+              "size": {"x": 64, "y": 100},
               "normal": "+Z",
               "isStaticBox": true
             },
@@ -74,27 +67,28 @@
               "front": {
                 "offset": {"x": 0, "y": 0},
                 "mirror": {"x": false, "y": false},
-                "angle": 0
+                "angle": 0,
+                "transparent": true
               }
             },
             "unwrapMode": "custom",
             "visible": true,
-            "doubleSided": true,
-            "shadingMode": "flat"
+            "doubleSided": false,
+            "shadingMode": "standard"
           }
         },
         {
           "id": "4",
-          "name": "cube--C3",
-          "position": {"x": 0, "y": 0, "z": 0},
-          "orientation": {"x": 0, "y": 0.38268, "z": 0, "w": 0.92388},
+          "name": "Upper_North--C3",
+          "position": {"x": 0, "y": 11.84272, "z": -4},
+          "orientation": {"x": 0, "y": 0.98677, "z": 0.16215, "w": 0},
           "shape": {
             "type": "quad",
             "offset": {"x": 0, "y": 0, "z": 0},
-            "stretch": {"x": 1, "y": 1, "z": 1},
+            "stretch": {"x": 0.25, "y": 0.25, "z": 1},
             "settings": {
               "isPiece": false,
-              "size": {"x": 32, "y": 32},
+              "size": {"x": 64, "y": 100},
               "normal": "+Z",
               "isStaticBox": true
             },
@@ -102,13 +96,159 @@
               "front": {
                 "offset": {"x": 0, "y": 0},
                 "mirror": {"x": false, "y": false},
-                "angle": 0
+                "angle": 0,
+                "transparent": true
               }
             },
             "unwrapMode": "custom",
             "visible": true,
-            "doubleSided": true,
-            "shadingMode": "flat"
+            "doubleSided": false,
+            "shadingMode": "standard"
+          }
+        },
+        {
+          "id": "5",
+          "name": "Upper_West--C4",
+          "position": {"x": -4, "y": 11.84272, "z": 0},
+          "orientation": {"x": -0.11465, "y": -0.69775, "z": -0.11465, "w": 0.69775},
+          "shape": {
+            "type": "quad",
+            "offset": {"x": 0, "y": 0, "z": 0},
+            "stretch": {"x": 0.25, "y": 0.25, "z": 1},
+            "settings": {
+              "isPiece": false,
+              "size": {"x": 64, "y": 100},
+              "normal": "+Z",
+              "isStaticBox": true
+            },
+            "textureLayout": {
+              "front": {
+                "offset": {"x": 0, "y": 0},
+                "mirror": {"x": false, "y": false},
+                "angle": 0,
+                "transparent": true
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": false,
+            "shadingMode": "standard"
+          }
+        },
+        {
+          "id": "6",
+          "name": "Lower_South--C5",
+          "position": {"x": 0, "y": -11.84272, "z": 4},
+          "orientation": {"x": 0.16215, "y": 0, "z": 0, "w": 0.98677},
+          "shape": {
+            "type": "quad",
+            "offset": {"x": 0, "y": 0, "z": 0},
+            "stretch": {"x": 0.25, "y": 0.25, "z": 1},
+            "settings": {
+              "isPiece": false,
+              "size": {"x": 64, "y": 100},
+              "normal": "+Z",
+              "isStaticBox": true
+            },
+            "textureLayout": {
+              "front": {
+                "offset": {"x": 0, "y": 100},
+                "mirror": {"x": false, "y": true},
+                "angle": 0,
+                "transparent": true
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": false,
+            "shadingMode": "standard"
+          }
+        },
+        {
+          "id": "7",
+          "name": "Lower_East--C6",
+          "position": {"x": 0, "y": -11.84272, "z": -2},
+          "orientation": {"x": 0.11465, "y": 0.69775, "z": -0.11465, "w": 0.69775},
+          "shape": {
+            "type": "quad",
+            "offset": {"x": -2, "y": 1.28, "z": 3.78967},
+            "stretch": {"x": 0.25, "y": 0.25, "z": 1},
+            "settings": {
+              "isPiece": false,
+              "size": {"x": 64, "y": 100},
+              "normal": "+Z",
+              "isStaticBox": true
+            },
+            "textureLayout": {
+              "front": {
+                "offset": {"x": 0, "y": 100},
+                "mirror": {"x": false, "y": true},
+                "angle": 0,
+                "transparent": true
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": false,
+            "shadingMode": "standard"
+          }
+        },
+        {
+          "id": "8",
+          "name": "Lower_North--C7",
+          "position": {"x": 0, "y": -11.84272, "z": -2},
+          "orientation": {"x": 0, "y": -0.98677, "z": 0.16215, "w": 0},
+          "shape": {
+            "type": "quad",
+            "offset": {"x": 0, "y": 0.64, "z": 1.89483},
+            "stretch": {"x": 0.25, "y": 0.25, "z": 1},
+            "settings": {
+              "isPiece": false,
+              "size": {"x": 64, "y": 100},
+              "normal": "+Z",
+              "isStaticBox": true
+            },
+            "textureLayout": {
+              "front": {
+                "offset": {"x": 0, "y": 100},
+                "mirror": {"x": false, "y": true},
+                "angle": 0,
+                "transparent": true
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": false,
+            "shadingMode": "standard"
+          }
+        },
+        {
+          "id": "9",
+          "name": "Lower_West--C8",
+          "position": {"x": 0, "y": -11.84272, "z": -2},
+          "orientation": {"x": 0.11465, "y": -0.69775, "z": 0.11465, "w": 0.69775},
+          "shape": {
+            "type": "quad",
+            "offset": {"x": 2, "y": 1.28, "z": 3.78967},
+            "stretch": {"x": 0.25, "y": 0.25, "z": 1},
+            "settings": {
+              "isPiece": false,
+              "size": {"x": 64, "y": 100},
+              "normal": "+Z",
+              "isStaticBox": true
+            },
+            "textureLayout": {
+              "front": {
+                "offset": {"x": 0, "y": 100},
+                "mirror": {"x": false, "y": true},
+                "angle": 0,
+                "transparent": true
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": false,
+            "shadingMode": "standard"
           }
         }
       ]

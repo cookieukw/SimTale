@@ -31,6 +31,27 @@ public final class NpcFreezeUtil {
         apply(store, npcRef, false);
     }
 
+    /**
+     * Defers an entity operation when page dismissal happens during store processing.
+     *
+     * <p>Do not check {@link World#isTicking()} again inside the queued task. Some world
+     * implementations run queued work while the tick flag is still set; recursively queueing
+     * from that task can starve cleanup indefinitely (and leave the NPC marked as interacting).
+     */
+    public static void runWhenSafe(Ref<EntityStore> npcRef, Runnable operation) {
+        if (npcRef == null || !npcRef.isValid() || operation == null) return;
+        World world = WorldUtil.fromEntityRef(npcRef);
+        if (world != null && world.isTicking()) {
+            world.execute(() -> {
+                if (npcRef.isValid()) {
+                    operation.run();
+                }
+            });
+            return;
+        }
+        operation.run();
+    }
+
     private static void apply(Store<EntityStore> store, Ref<EntityStore> npcRef, boolean frozen) {
         if (store == null || npcRef == null || !npcRef.isValid()) {
             return;

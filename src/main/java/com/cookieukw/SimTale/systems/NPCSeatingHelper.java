@@ -148,10 +148,18 @@ public final class NPCSeatingHelper {
                 ai.targetChairPos.z + 0.5
         );
 
-        double distSq = pos.distanceSquared(chairCenter);
+        Vector3i standPos = NPCMovementHelper.findStandableBeside(ai.targetChairPos, transform, world);
+        Vector3d target = standPos != null
+                ? new Vector3d(standPos.x + 0.5, standPos.y, standPos.z + 0.5)
+                : chairCenter;
+        double dx = target.x - pos.x;
+        double dy = target.y - pos.y;
+        double dz = target.z - pos.z;
+        boolean reachedChair = dx * dx + dz * dz < REACH_DISTANCE_SQ && Math.abs(dy) <= 2.0
+                && (standPos == null || NPCMovementHelper.hasClearPath(world, pos, standPos));
 
-        if (distSq <= REACH_DISTANCE_SQ) {
-            // Arrived at chair: sit down and clear locomotion
+        if (reachedChair) {
+            // Arrived beside the chair with a clear path: sit down and clear locomotion
             NPCMovementHelper.clearMoveTarget(ref, ai);
             transform.getPosition().set(chairCenter);
             NPCMovementHelper.setSittingState(ref, store, commandBuffer, true);
@@ -161,11 +169,6 @@ public final class NPCSeatingHelper {
             LOGGER.info("[SimTale] NPC '{}' sat down on chair at ({},{},{})",
                     npc.name, ai.targetChairPos.x, ai.targetChairPos.y, ai.targetChairPos.z);
         } else {
-            // Keep walking towards chair
-            Vector3i standPos = NPCMovementHelper.findStandableBeside(ai.targetChairPos, transform, world);
-            Vector3d target = standPos != null
-                    ? new Vector3d(standPos.x + 0.5, standPos.y, standPos.z + 0.5)
-                    : chairCenter;
             NPCMovementHelper.moveTo(ref, ai, world, target);
         }
     }

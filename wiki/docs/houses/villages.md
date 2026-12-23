@@ -5,17 +5,14 @@ title: Villages
 
 # Villages
 
-Build houses close together and they become a village. You do not place anything to make it happen,
-and there is no marker to lose.
+Build houses close together to form a village. No special block is needed.
 
 ## How one forms
 
-Two houses belong to the same village when their beds are within **64 blocks** of each other, and
-that chains: if A is near B and B is near C, all three are one village, even when A and C are far
-apart.
+Two houses belong to the same village when their beds are within **64 blocks**. The connection chains:
+if A is near B and B is near C, all three are one village even when A and C are farther apart.
 
-So a village grows the way you build — outward from what is already there. A long street of houses
-30 blocks apart is one village, however long the street gets.
+That means a street of houses spaced 30 blocks apart stays part of one village, however long it gets.
 
 The centre sits at the middle of the beds, and the village reaches from there to its furthest house
 plus a 24-block margin.
@@ -29,7 +26,7 @@ Empty registered houses are also assigned at join: the mod first repairs the own
 that already has an NPC sleeping in it, then moves the nearest homeless adult into a genuinely empty
 house. You no longer have to wait for the idle bed-claim loop.
 
-## Village chests
+## <img className="wiki-ui-icon" src="/img/ui-icons/storage-chest.svg" alt="" aria-hidden="true" /> Village chests
 
 A chest placed inside the village and outside every house is a **global chest**. Nobody owns it and
 any resident can take food from it — including NPCs who have no house of their own. Put it inside a
@@ -39,7 +36,7 @@ Villagers use the global chest for surplus too. They prefer their own house ches
 they choose the village one even when home still has room, which is what keeps the communal stock
 moving.
 
-## Safe zone
+## <img className="wiki-ui-icon" src="/img/ui-icons/location.svg" alt="" aria-hidden="true" /> Safe zone
 
 The village boundary is also a **safe zone**. While a SimTale NPC is inside it, all damage is
 cancelled — hostile mobs, fall damage, fire and player hits. `/simtale forcekill` still works because
@@ -72,29 +69,28 @@ A house counts as occupied if it has owners **or** if any NPC's bed is inside it
 only shown when that NPC is loaded; an owner who is away still leaves the marker green instead of
 turning it blue.
 
-## It disappears if you tear it down
+## A house depends on its bed
 
 A house exists because of its bed. Break the bed and the house is gone, and the village recalculates
 without it. Break every bed and there is no village left.
 
-:::info Different from other games on purpose
-In other block-building games, the village centre is often a thing that stays put. Flatten every building and the game still
-treats the ruins as a village. Here the village is worked out from the houses that exist at that
-moment, so there is nothing left behind to be wrong.
+:::info The village is calculated from its houses
+SimTale does not store a separate village object. It recalculates the village from registered houses,
+so breaking every bed removes the village.
 :::
 
 ## What it changes
 
-**NPCs without a house stop wandering off.** Previously a homeless NPC drifted — each stroll started
-from wherever the last one ended, so it got further away indefinitely and you had to go and find it.
-Now it strolls around the village instead.
+### Residents without a house
 
-The limit is loose on purpose: an NPC still leaves the village to work, to fish, or to fetch food.
-It just will not wander away for no reason.
+NPCs without a house stroll around the village instead of drifting farther away over time. They can
+still leave to work, fish or find food.
 
-**Guards patrol the edge.** A guard with nothing to fight walks a circuit around the village
-boundary, which is where trouble comes from. A guard with no village stays where it is.
+### Guards
 
-**Residents take shelter.** When a hostile enters village territory, ordinary residents walk to the
-interior side of their own home and wait there without sleeping. If the hostile gets close enough to
-pursue one of them, that resident leaves the house and runs to the nearest available guard.
+Guards with no nearby enemies patrol the village boundary. A guard without a village stays put.
+
+### Residents take shelter
+
+When a hostile enters village territory, ordinary residents wait on the inner side of their own home.
+If the hostile starts pursuing one of them, they leave the house and run to the nearest available guard.

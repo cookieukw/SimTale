@@ -26,8 +26,8 @@ public final class CalhambequeGeometry {
     public static final float UNITS_PER_BLOCK = 64f;
     public static final String MODEL_ID = "SimTale_Calhambeque";
 
-    /** Default size: 3.5x, picked in game with /simtale carscale 350 (4.5x was too big). */
-    public static final float DEFAULT_SCALE = 3.5f;
+    /** Default size: the original proportional vehicle size. Tunable with /simtale carscale. */
+    public static final float DEFAULT_SCALE = 2.2f;
     public static final float MIN_SCALE = 1.0f;
     public static final float MAX_SCALE = 10.0f;
 
@@ -114,6 +114,7 @@ public final class CalhambequeGeometry {
 
     public static void setSpeedPercent(int percent) {
         speedPercent = Math.max(MIN_SPEED_PERCENT, Math.min(MAX_SPEED_PERCENT, percent));
+        version++;
     }
 
     public static void reset() {

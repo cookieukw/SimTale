@@ -1,7 +1,7 @@
 {
   "TranslationProperties": {
-    "Name": "item.simtale_piggy_bank.name",
-    "Description": "item.simtale_piggy_bank.description"
+    "Name": "server.items.SimTale_PiggyBank.name",
+    "Description": "server.items.SimTale_PiggyBank.description"
   },
   "Icon": "Icons/Items/SimTale_PiggyBank.png",
   "Model": "Resources/SimTale_PiggyBank/SimTale_PiggyBank.blockymodel",
@@ -10,9 +10,41 @@
   "Categories": ["Items.Ingredients"],
   "Tags": {"Type": ["Ingredient"]},
   "PlayerAnimationsId": "Item",
-  "Scale": 1.0,
-  "MaxStack": 1,
   "Interactions": {
     "Secondary": "RuneCore_GenericItemUse"
-  }
+  },
+  "BlockType": {
+    "BlockParticleSetId": "Wood",
+    "BlockSoundSetId": "Wood",
+    "PhysicalMaterialId": "Wood",
+    "CustomModel": "Blocks/SimTale/SimTale_PiggyBank.blockymodel",
+    "CustomModelTexture": [
+      {
+        "Texture": "Blocks/SimTale/SimTale_PiggyBank_texture.png",
+        "Weight": 1
+      }
+    ],
+    "DrawType": "Model",
+    "Flags": {},
+    "Gathering": {
+      "Breaking": {
+        "GatherType": "Woods"
+      }
+    },
+    "HitboxType": "SimTale_PiggyBank",
+    "Material": "Solid",
+    "Opacity": "Transparent",
+    "Support": {
+      "Down": [
+        {
+          "FaceType": "Full"
+        }
+      ]
+    },
+    "VariantRotation": "NESW",
+    "ParticleColor": "#A85E35",
+    "TextureComputedColor": "#A85E35"
+  },
+  "Scale": 1.0,
+  "MaxStack": 1
 }

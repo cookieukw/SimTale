@@ -254,16 +254,18 @@ final class RoutineSleepHelpers {
                     wanderRadius = 20.0;
                 }
 
-                double angle = Math.random() * Math.PI * 2.0;
-                double radius = 3.0 + Math.random() * (wanderRadius - 3.0);
+                Vector3i wanderTarget = NPCMovementHelper.findWanderTarget(
+                        world, transform.getPosition(), centerX, centerZ, 3.0, wanderRadius, 24);
+                if (wanderTarget == null) {
+                    ai.currentTask = TaskType.IDLE;
+                    ai.targetBlockPosition = null;
+                    NPCMovementHelper.clearMoveTarget(ref, ai);
+                    return false;
+                }
 
                 ai.currentTask = TaskType.WANDERING;
                 ai.wanderTimer = 0; // handler stamps the deadline on first tick
-                ai.targetBlockPosition = new Vector3i(
-                        (int) (centerX + Math.cos(angle) * radius),
-                        (int) transform.getPosition().y,
-                        (int) (centerZ + Math.sin(angle) * radius)
-                );
+                ai.targetBlockPosition = wanderTarget;
                 NPCMovementHelper.playAnim(ref, NPCSocialHelper.walkAnimation(), "Walk", store);
             }
         }
@@ -396,7 +398,7 @@ final class RoutineSleepHelpers {
             standing outside the house, one wall away from the bed, satisfied it and mounted
             straight through the wall. From the outside it looked like the NPC vanished. */
             boolean closeEnough = dx * dx + dz * dz < RoutineAISystem.BED_REACH_DISTANCE_SQ && Math.abs(dy) <= 2.0;
-            boolean reachable = closeEnough
+            boolean reachable = ai.ladderRoute == null && closeEnough
                     && NPCMovementHelper.hasClearPath(world, pos, approachPos);
 
             if (reachable) {

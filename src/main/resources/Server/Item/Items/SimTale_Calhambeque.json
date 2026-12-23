@@ -1,7 +1,7 @@
 {
   "TranslationProperties": {
-    "Name": "simtale.item.calhambeque.name",
-    "Description": "simtale.item.calhambeque.description"
+    "Name": "server.items.SimTale_Calhambeque.name",
+    "Description": "server.items.SimTale_Calhambeque.description"
   },
   "Icon": "Icons/Items/SimTale_Calhambeque.png",
   "Model": "NPC/Vehicles/Calhambeque/Calhambeque.blockymodel",

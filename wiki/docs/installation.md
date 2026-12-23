@@ -9,29 +9,24 @@ title: Installation
 
 | Item               | Version    | Required                                       |
 | ------------------ | ---------- | ---------------------------------------------- |
-| Hytale server      | `>= 0.6.0` | yes                                            |
-| Caskara (database) | `>= 3.0.0` | yes                                            |
-| RuneCore           | 1.0.12     | yes — used to apply damage and healing to NPCs |
+| Hytale server      | `>=0.9.0-0 <0.10.0` (including 0.9.0 pre-releases) | yes |
+| Caskara (database) | `>= 3.0.4` | yes                                            |
+| RuneCore           | `>= 1.0.12` | yes — used to apply damage and healing to NPCs |
 | Java               | 25         | only to build                                  |
 
 :::info Where these numbers come from
-`ServerVersion` and `Dependencies` in the mod's `manifest.json`. The RuneCore dependency is not
-declared there, but the code calls `com.cookie.runecore.api.StatHelper` — without that jar, hunger
-cannot take or restore health.
+`ServerVersion` and `Dependencies` come from the mod's `manifest.json`. RuneCore provides the NPC
+health and damage calls used by SimTale, so both dependency jars must be present.
 :::
 
 ## Install
 
-1. Drop `SimTale-1.0.0.jar`, `Caskara.jar` and `RuneCore-1.0.12.jar` into the server's `Mods/` folder.
+1. Put the current SimTale jar, `Caskara.jar` (version 3.0.4 or newer) and `RuneCore-1.0.12.jar` into the server's `Mods/` folder. The current SimTale version is listed in `manifest.json`; its jar name includes that version.
 2. Start the server.
 3. Join a world and craft your first Immigration Contract.
 
-```
-[SimTale] Scan found 2 new beds and 1 new chests. Totals: 2 beds, 1 chests
-```
-
-That line is the furniture scan that runs when you join a world. It only appears when it finds
-something new.
+When the world scan finds newly registered furniture, the server log starts with
+`[SimTale] Scan found`. It reports beds, chests, work posts, crops, baths and other registered objects.
 
 ## Building from source
 

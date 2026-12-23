@@ -4,12 +4,21 @@ import com.cookieukw.SimTale.db.SimTaleLifecyclePersistence;
 
 
 import java.util.function.Consumer;
+import java.util.Comparator;
 import com.cookie.runecore.api.RuneCoreItemManager;
 import com.cookieukw.SimTale.SimTale;
 import com.cookieukw.SimTale.core.SimNPCComponent;
 import com.cookieukw.SimTale.core.SimNPCFactory;
+import com.cookieukw.SimTale.core.Profession;
 import com.cookieukw.SimTale.core.WorldUtil;
+import com.cookieukw.SimTale.config.SimTaleConfigManager;
+import com.cookieukw.SimTale.systems.BedRegistry;
 import com.cookieukw.SimTale.systems.HouseBlueprintHelper;
+import com.cookieukw.SimTale.systems.HouseManager;
+import com.cookieukw.SimTale.core.HouseBlockPos;
+import com.cookieukw.SimTale.systems.NPCMovementHelper;
+import com.cookieukw.SimTale.db.SimBedData.BedPos;
+import com.cookieukw.SimTale.systems.VillageManager;
 import com.cookieukw.SimTale.systems.InspectorJournalHelper;
 import com.cookieukw.SimTale.systems.SimTaleEventHandler;
 import com.cookieukw.SimTale.systems.SimTaleJuiceHelper;
@@ -40,14 +49,9 @@ public class SimTaleItemRegistry {
     private static long lastBellTimeMs = 0;
 
 
-    /**
-     * Same cap {@code SimNPCSpawnSystem} used to enforce before it was removed in favour of this
-     * item — without it, a player with a stack of contracts could flood the world with NPCs in
-     * one sitting.
-     */
-    private static final int MAX_ACTIVE_NPCS = 10;
-
     public static void init() {
+        RuneCoreItemManager.register("SimTale_PiggyBank", SimTaleItemRegistry::openPiggyBank);
+
         RuneCoreItemManager.register("SimTaleGuide", (player, playerRef) ->
                 openPage(player, playerRef, (_, _) -> new SimTaleGuidePage(playerRef, player)));
 
@@ -130,11 +134,6 @@ public class SimTaleItemRegistry {
                         HouseBlueprintHelper.inspect(worldOf(playerRef), playerRef, pos)));
         
         RuneCoreItemManager.register("ImmigrationContract", (_, playerRef) -> {
-            if (SimTale.ACTIVE_NPCS.size() >= MAX_ACTIVE_NPCS) {
-                playerRef.sendMessage(Message.translation("general.contract.village_full"));
-                return;
-            }
-
             if (playerRef.getReference() == null || !playerRef.getReference().isValid()) {
                 return;
             }
@@ -146,33 +145,11 @@ public class SimTaleItemRegistry {
             }
 
             Vector3d pos = new Vector3d(transform.getPosition()).add(2, 0, 2);
-            SimNPCFactory.NPCType type = Math.random() < 0.5
-                ? SimNPCFactory.NPCType.HUMAN_MALE
-                : SimNPCFactory.NPCType.HUMAN_FEMALE;
-
-            /* "Consumable": true in the item JSON only drives the engine's built-in food/potion
-            consumption — it has no effect on a custom RuneCore_GenericItemUse interaction, so
-            the contract has to be removed from the hotbar by hand, same as InteractionManager
-            does for gifts.
-            */
             InventoryComponent.Hotbar hotbar = store.getComponent(pRef, InventoryComponent.Hotbar.getComponentType());
-            if (hotbar != null) {
-                hotbar.getInventory().removeItemStackFromSlot(hotbar.getActiveSlot(), 1);
-            }
-
-            /* Item interactions tick from inside the store's own processing window;
-            Store.addEntity (inside spawnNPC) is a structural write and throws
-            "Store is currently processing!" if called straight from here. Same fix as
-            everywhere else in the mod that mutates entities off a system's own tick.
-            */
-            WorldUtil.execute(() -> {
-                Ref<EntityStore> npcRef = SimNPCFactory.spawnNPC(store, pos, type);
-                SimNPCComponent npc = store.getComponent(npcRef, SimTale.SIM_NPC_COMPONENT_TYPE);
-                Message arrival = npc != null
-                        ? Message.translation("general.contract.arrived").param("name", npc.name)
-                        : Message.translation("general.contract.arrived_unnamed");
-                playerRef.sendMessage(arrival);
-            });
+            World world = WorldUtil.fromEntityRef(pRef);
+            if (hotbar == null || world == null) return;
+            var slot = hotbar.getActiveSlot();
+            world.execute(() -> inviteResident(world, pRef, playerRef, pos, slot));
         });
         
         /* Was entirely missing — Baby.json points its Secondary interaction at
@@ -218,9 +195,6 @@ public class SimTaleItemRegistry {
                 openPage(player, playerRef, (_, _) ->
                         new SimChestDebugPage(playerRef, player, 0, true)));
 
-        RuneCoreItemManager.register("SimTale_PiggyBank", (player, playerRef) ->
-                openPage(player, playerRef, (_, _) -> new PiggyBankPage(playerRef, player)));
-        
         RuneCoreItemManager.register("BirthdayCake", (_, playerRef) -> {
             Ref<EntityStore> pRef = playerRef.getReference();
             if (pRef == null || !pRef.isValid()) return;
@@ -298,6 +272,77 @@ public class SimTaleItemRegistry {
      * entity. Items that need to know "which bed" or "which villager" therefore have to work from
      * where the player is standing.
      */
+    private static synchronized void inviteResident(World world, Ref<EntityStore> player,
+                                                     PlayerRef playerRef, Vector3d pos, short slot) {
+        if (!player.isValid()) return;
+        Store<EntityStore> store = player.getStore();
+        InventoryComponent.Hotbar hotbar = store.getComponent(player, InventoryComponent.Hotbar.getComponentType());
+        if (hotbar == null) return;
+        ItemStack contract = hotbar.getInventory().getItemStack(slot);
+        if (contract == null || contract.isEmpty() || !"ImmigrationContract".equals(contract.getItemId())) return;
+
+        int limit = SimTaleConfigManager.getConfig().immigrationServerLimit;
+        long active = SimTale.ACTIVE_NPCS.stream().filter(npc -> !npc.isReaper).count();
+        if (limit > 0 && active >= limit) {
+            playerRef.sendMessage(Message.translation("general.contract.village_full")
+                    .param("active", (int) active).param("limit", limit));
+            return;
+        }
+
+        var localSims = SimTale.ACTIVE_NPCS.stream()
+                .filter(npc -> npc.entityRef != null && npc.entityRef.isValid()
+                        && npc.entityRef.getStore() == store)
+                .toList();
+        var residents = localSims.stream()
+                .filter(npc -> !npc.isReaper && npc.profession != Profession.MERCHANT)
+                .toList();
+        boolean hasLocalHome = residents.stream().anyMatch(npc -> npc.bedLocation != null
+                && nearContract(pos, npc.bedLocation.x, npc.bedLocation.z));
+        long residentsWithoutBeds = residents.stream().filter(npc -> {
+            if (npc.bedLocation != null || InteractionManager.isNpcAChild(npc)) return false;
+            TransformComponent transform = store.getComponent(npc.entityRef, TransformComponent.getComponentType());
+            return transform != null && nearContract(pos, transform.getPosition().x, transform.getPosition().z);
+        }).count();
+        boolean established = hasLocalHome || residentsWithoutBeds > 0;
+
+        BedPos bed = BedRegistry.registeredBeds(world).stream()
+                .filter(candidate -> nearContract(pos, candidate.x, candidate.z))
+                .filter(candidate -> localSims.stream().noneMatch(npc -> npc.bedLocation != null
+                        && npc.bedLocation.x == candidate.x && npc.bedLocation.y == candidate.y
+                        && npc.bedLocation.z == candidate.z))
+                .sorted(Comparator.comparingDouble(candidate ->
+                        pos.distanceSquared(candidate.x + 0.5, candidate.y, candidate.z + 0.5)))
+                .filter(candidate -> {
+                    var block = NPCMovementHelper.getBlockTypeSafe(world, candidate.x, candidate.y, candidate.z);
+                    return block != null && BedRegistry.isBedId(block.getId())
+                            && HouseManager.checkFullCompatibility(world,
+                                    new HouseBlockPos(candidate.x, candidate.y, candidate.z),
+                                    playerRef.getUuid()).fullyCompatible();
+                })
+                .skip(residentsWithoutBeds)
+                .findFirst().orElse(null);
+        if (established && bed == null) {
+            playerRef.sendMessage(Message.translation("general.contract.no_housing"));
+            return;
+        }
+
+        SimNPCFactory.NPCType type = Math.random() < 0.5
+                ? SimNPCFactory.NPCType.HUMAN_MALE : SimNPCFactory.NPCType.HUMAN_FEMALE;
+        Ref<EntityStore> npcRef = SimNPCFactory.spawnNPC(store, pos, type);
+        hotbar.getInventory().removeItemStackFromSlot(slot, 1);
+        SimNPCComponent npc = store.getComponent(npcRef, SimTale.SIM_NPC_COMPONENT_TYPE);
+        if (npc != null && bed != null) HouseManager.validateAndClaimBed(world, bed, npc);
+        playerRef.sendMessage(npc != null
+                ? Message.translation("general.contract.arrived").param("name", npc.name)
+                : Message.translation("general.contract.arrived_unnamed"));
+    }
+
+    private static boolean nearContract(Vector3d pos, double x, double z) {
+        double dx = pos.x - x;
+        double dz = pos.z - z;
+        return dx * dx + dz * dz <= VillageManager.LINK_DISTANCE * VillageManager.LINK_DISTANCE;
+    }
+
     private static void withPlayerPosition(PlayerRef playerRef, Consumer<Vector3d> action) {
         Ref<EntityStore> pRef = playerRef.getReference();
         if (pRef == null || !pRef.isValid()) return;
@@ -331,6 +376,10 @@ public class SimTaleItemRegistry {
             if (!pRef.isValid()) return;
             player.getPageManager().openCustomPage(pRef, store, factory.create(pRef, store));
         });
+    }
+
+    public static void openPiggyBank(Player player, PlayerRef playerRef) {
+        openPage(player, playerRef, (_, _) -> new PiggyBankPage(playerRef, player));
     }
 
     @FunctionalInterface

@@ -1,6 +1,6 @@
-package com.cookieukw.SimTale.tests;
+package com.cookieukw.SimTale.vehicles;
 
-import com.cookieukw.SimTale.vehicles.CalhambequeGeometry;
+import com.cookieukw.SimTale.tests.Assert;
 import org.joml.Vector3f;
 
 /**
@@ -20,6 +20,40 @@ public final class CalhambequeTests {
         Assert.suite("Calhambeque seats follow the scale", CalhambequeTests::seats);
         Assert.suite("Calhambeque tuning is clamped and resettable", CalhambequeTests::tuning);
         Assert.suite("Steering clamp never throws", CalhambequeTests::steering);
+        Assert.suite("Calhambeque brakes before changing direction", CalhambequeTests::reverse);
+    }
+
+    private static void reverse() {
+        CalhambequeComponent car = new CalhambequeComponent();
+        car.engineRunning = true;
+        car.speed = 0.06f;
+        car.brakeHeld = true;
+        car.speed = CalhambequePhysicsSystem.nextSpeed(car, 1f, 0.05f);
+        Assert.floatEqual(car.speed, 0f, "S brakes to zero before engaging reverse");
+        Assert.isTrue(car.isReversing(), "the HUD can show reverse at the stop");
+
+        for (int i = 0; i < 40; i++) {
+            car.speed = CalhambequePhysicsSystem.nextSpeed(car, 1f, 0.05f);
+        }
+        Assert.floatEqual(car.speed, -5f, "holding S reaches the reverse limit");
+        car.handbrakeHeld = true;
+        Assert.isTrue(CalhambequePhysicsSystem.nextSpeed(car, 1f, 0.05f) > car.speed,
+                "Space brakes even while S is held");
+
+        car.handbrakeHeld = false;
+        car.brakeHeld = false;
+        car.acceleratorHeld = true;
+        car.speed = -0.02f;
+        car.speed = CalhambequePhysicsSystem.nextSpeed(car, 1f, 0.05f);
+        Assert.floatEqual(car.speed, 0f, "W first stops the reversing car");
+        Assert.isTrue(CalhambequePhysicsSystem.nextSpeed(car, 1f, 0.05f) > 0f,
+                "continued W then moves forward");
+
+        car.engineRunning = false;
+        car.acceleratorHeld = false;
+        car.brakeHeld = true;
+        Assert.floatEqual(CalhambequePhysicsSystem.nextSpeed(car, 1f, 0.05f), 0f,
+                "S cannot engage reverse with the engine off");
     }
 
     private static void axes() {

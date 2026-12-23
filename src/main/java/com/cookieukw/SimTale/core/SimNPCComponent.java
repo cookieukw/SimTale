@@ -118,6 +118,8 @@ public class SimNPCComponent implements Component<EntityStore> {
      * open to stop the chat timeout from firing during the dialogue.
      */
     public transient UUID uiInteractionPlayer;
+    /** Distinguishes successive UI pages for the same NPC when dismissal cleanup is deferred. */
+    public transient UUID uiInteractionSession;
     public transient boolean forceSleep = false;
     public transient Mood lastPlayedEmotion = null;
 
