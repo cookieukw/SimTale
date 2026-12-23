@@ -51,8 +51,10 @@ public class CalhambequeComponent implements Component<EntityStore> {
     public boolean nativeSteering;
     public boolean nativeHandbrake;
     public boolean handbrakeSoundActive;
-    public long lastHonkTick = 0L;
-    public long lastEngineSoundTick = Long.MIN_VALUE;
+    public long lastHonkNanos = Long.MIN_VALUE;
+    public long engineSoundStartedNanos;
+    public long engineSoundDurationNanos;
+    public boolean engineStopSoundPending;
     public long lastBrakeSoundTick = Long.MIN_VALUE;
     public boolean reverseGearEngaged = false;
 
@@ -97,8 +99,10 @@ public class CalhambequeComponent implements Component<EntityStore> {
         copy.nativeSteering = this.nativeSteering;
         copy.nativeHandbrake = this.nativeHandbrake;
         copy.handbrakeSoundActive = this.handbrakeSoundActive;
-        copy.lastHonkTick = this.lastHonkTick;
-        copy.lastEngineSoundTick = this.lastEngineSoundTick;
+        copy.lastHonkNanos = this.lastHonkNanos;
+        copy.engineSoundStartedNanos = this.engineSoundStartedNanos;
+        copy.engineSoundDurationNanos = this.engineSoundDurationNanos;
+        copy.engineStopSoundPending = this.engineStopSoundPending;
         copy.lastBrakeSoundTick = this.lastBrakeSoundTick;
         copy.reverseGearEngaged = this.reverseGearEngaged;
         copy.appliedTuneVersion = this.appliedTuneVersion;
@@ -118,7 +122,6 @@ public class CalhambequeComponent implements Component<EntityStore> {
         nativeHandbrake = false;
         handbrakeSoundActive = false;
         steerAngle = 0f;
-        lastEngineSoundTick = Long.MIN_VALUE;
         lastBrakeSoundTick = Long.MIN_VALUE;
         reverseGearEngaged = false;
     }

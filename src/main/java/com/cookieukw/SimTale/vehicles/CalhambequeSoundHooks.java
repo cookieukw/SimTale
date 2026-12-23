@@ -17,16 +17,16 @@ import java.util.concurrent.TimeUnit;
 /**
  * Audio integration for the Calhambeque.
  *
- * <p>The supplied files are registered as Hytale sound events. Engine loops are played as
- * one-second segments and refreshed before they end; this avoids leaving an uncontrollable
- * client-side loop running after the engine is switched off. The horn uses the same overlap-safe
- * pulse while the native H action remains held.</p>
+ * <p>Engine sounds are finite clips. Each clip must finish before the next one starts,
+ * regardless of world tick rate or engine speed.</p>
  */
 public final class CalhambequeSoundHooks {
 
     private static final HytaleLogger LOGGER = HytaleLogger.forEnclosingClass();
-    private static final int HORN_REPEAT_TICKS = 9;
-    private static final int ENGINE_REFRESH_TICKS = 19;
+    private static final long HORN_INTERVAL_NANOS = TimeUnit.MILLISECONDS.toNanos(450);
+    private static final int ENGINE_SEGMENT_MS = 1000;
+    private static final int ENGINE_START_MS = 3000;
+    private static final int ENGINE_STOP_MS = 2000;
     private static final int BRAKE_REPEAT_TICKS = 40;
     private static final float ENGINE_START_FAILURE_CHANCE = 0.15f;
 
@@ -41,29 +41,35 @@ public final class CalhambequeSoundHooks {
      */
     public static boolean tryStartEngine(Store<EntityStore> store, Ref<EntityStore> carRef,
                                          CalhambequeComponent car) {
+        long now = System.nanoTime();
         if (ThreadLocalRandom.current().nextFloat() < ENGINE_START_FAILURE_CHANCE) {
-            play("EngineFailedStart", store, carRef);
-            car.lastEngineSoundTick = Long.MIN_VALUE;
+            if (engineClipFinished(car, now) && !car.engineStopSoundPending) {
+                playEngineClip("EngineFailedStart", ENGINE_STOP_MS, now, store, carRef, car);
+            }
             return false;
         }
 
-        play("EngineStart", store, carRef);
-        // Let the next physics tick layer the low-volume idle under the ignition tail.
-        car.lastEngineSoundTick = Long.MIN_VALUE;
+        car.engineStopSoundPending = false;
+        if (engineClipFinished(car, now)) {
+            playEngineClip("EngineStart", ENGINE_START_MS, now, store, carRef, car);
+        }
         return true;
     }
 
     public static void engineStopped(Store<EntityStore> store, Ref<EntityStore> carRef,
                                      CalhambequeComponent car) {
-        play("EngineStop", store, carRef);
-        car.lastEngineSoundTick = Long.MIN_VALUE;
+        long now = System.nanoTime();
+        if (engineClipFinished(car, now)) {
+            playEngineClip("EngineStop", ENGINE_STOP_MS, now, store, carRef, car);
+        } else {
+            car.engineStopSoundPending = true;
+        }
     }
 
     public static void hornPressed(Store<EntityStore> store, Ref<EntityStore> carRef,
                                    CalhambequeComponent car) {
         car.hornHeld = true;
-        play("Horn", store, carRef);
-        car.lastHonkTick = tick(store);
+        playHornIfReady(System.nanoTime(), store, carRef, car);
     }
 
     public static void hornReleased(CalhambequeComponent car) {
@@ -78,21 +84,15 @@ public final class CalhambequeSoundHooks {
                                           CalhambequeComponent car) {
         if (store == null || carRef == null || car == null || !carRef.isValid()) return;
         long now = tick(store);
-
-        if (car.hornHeld && now - car.lastHonkTick >= HORN_REPEAT_TICKS) {
-            play("Horn", store, carRef);
-            car.lastHonkTick = now;
-        }
-
-        if (car.engineRunning) {
-            if (car.lastEngineSoundTick == Long.MIN_VALUE
-                    || now - car.lastEngineSoundTick >= ENGINE_REFRESH_TICKS) {
-                String mode = engineMode(car);
-                play("Engine" + capitalize(mode), store, carRef);
-                car.lastEngineSoundTick = now;
+        long audioNow = System.nanoTime();
+        if (car.hornHeld) playHornIfReady(audioNow, store, carRef, car);
+        if (engineClipFinished(car, audioNow)) {
+            if (car.engineRunning) {
+                playEngineClip(engineEvent(car), ENGINE_SEGMENT_MS, audioNow, store, carRef, car);
+            } else if (car.engineStopSoundPending) {
+                car.engineStopSoundPending = false;
+                playEngineClip("EngineStop", ENGINE_STOP_MS, audioNow, store, carRef, car);
             }
-        } else {
-            car.lastEngineSoundTick = Long.MIN_VALUE;
         }
 
         if (car.handbrakeHeld != car.handbrakeSoundActive) {
@@ -115,16 +115,31 @@ public final class CalhambequeSoundHooks {
         }
     }
 
-    private static String engineMode(CalhambequeComponent car) {
-        float speed = Math.abs(car.speed);
-        if (speed >= 10.0f) return "high";
-        if (speed >= 5.0f) return "medium";
-        if (car.acceleratorHeld || speed > 0.25f) return "low";
-        return "idle";
+    private static boolean engineClipFinished(CalhambequeComponent car, long now) {
+        return car.engineSoundDurationNanos == 0
+                || now - car.engineSoundStartedNanos >= car.engineSoundDurationNanos;
     }
 
-    private static String capitalize(String value) {
-        return Character.toUpperCase(value.charAt(0)) + value.substring(1);
+    private static void playHornIfReady(long now, Store<EntityStore> store, Ref<EntityStore> carRef,
+                                       CalhambequeComponent car) {
+        if (car.lastHonkNanos != Long.MIN_VALUE && now - car.lastHonkNanos < HORN_INTERVAL_NANOS) return;
+        play("Horn", store, carRef);
+        car.lastHonkNanos = now;
+    }
+
+    private static void playEngineClip(String event, int durationMs, long now, Store<EntityStore> store,
+                                       Ref<EntityStore> carRef, CalhambequeComponent car) {
+        play(event, store, carRef);
+        car.engineSoundStartedNanos = now;
+        car.engineSoundDurationNanos = TimeUnit.MILLISECONDS.toNanos(durationMs);
+    }
+
+    private static String engineEvent(CalhambequeComponent car) {
+        float speed = Math.abs(car.speed);
+        if (speed >= 10.0f) return "EngineHigh";
+        if (speed >= 5.0f) return "EngineMedium";
+        if (car.acceleratorHeld || speed > 0.25f) return "EngineLow";
+        return "EngineIdle";
     }
 
     private static long tick(Store<EntityStore> store) {
