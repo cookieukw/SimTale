@@ -82,6 +82,7 @@ public class NPCMovementHelper {
         if (world != null) {
             effectiveTarget = resolveWalkableTarget(world, effectiveTarget);
         }
+        if (NPCLadderHelper.advance(ref, ai, world, effectiveTarget)) return;
 
         boolean needsUpdate;
 
@@ -191,6 +192,7 @@ public class NPCMovementHelper {
         ai.moveSamplePos.set(current);
         ai.moveSampleTick = now;
         ai.moveStuckStrikes++;
+        if (NPCLadderHelper.tryStart(ref, ai, world, current, target)) return;
         recoverStuckNpc(ref, ai, world, store, transform, current, target);
     }
 
@@ -263,6 +265,7 @@ public class NPCMovementHelper {
     }
 
     public static void clearMoveTarget(Ref<EntityStore> npcRef, RoutineAIComponent ai) {
+        NPCLadderHelper.stop(npcRef, ai);
         ai.lastLeashPos = null;
         ai.lastLeashTick = 0;
         ai.moveSamplePos = null;

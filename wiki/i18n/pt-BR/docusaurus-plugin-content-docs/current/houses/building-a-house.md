@@ -15,8 +15,10 @@ se muda para uma construção aprovada.
 O espaço deve estar **fechado**: paredes e um teto sem nenhuma abertura por onde a checagem possa vazar. Portas
 contam como parede fechada.
 
-O interior é limitado a **512 blocos**. Passando disso, a checagem desiste e rejeita a casa — esse
-limite existe para que uma caverna aberta não seja confundida com uma mansão. (A menos que você esteja tentando construir as minas de Moria, 512 blocos costumam ser mais do que suficientes).
+A checagem exige pelo menos **50 blocos internos** e tem um teto de **2.048**.
+Um interior de 5×5 com três blocos de altura é um bom ponto de partida. Escadas de degraus
+são a rota mais confiável para os outros andares. Se a caminhada travar ao lado de uma
+escada de mão contínua, o Sim pode tentar usá-la se houver uma saída livre no andar de destino.
 
 ### Mobília obrigatória
 

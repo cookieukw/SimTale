@@ -15,8 +15,10 @@ moves into an approved one.
 The space must be **enclosed**: walls and a roof with no gap for the check to leak through. Doors
 count as closed wall.
 
-The interior is capped at **512 blocks**. Past that the check gives up and rejects the house — the
-cap exists so an open cave is not mistaken for a mansion. (Unless you are trying to build the Mines of Moria, 512 blocks is usually more than enough).
+The scan requires at least **50 interior blocks** and is capped at **2,048**. A 5×5 interior
+with three blocks of height is a good starting point. Regular stairs are the most reliable route
+to upper floors. If walking stalls next to a continuous ladder, Sims can try climbing it when
+there is a clear landing on the destination floor.
 
 ### Mandatory furniture
 

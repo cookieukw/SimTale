@@ -208,6 +208,9 @@ once per NPC per tick for nothing.
         */
         World world = WorldUtil.fromEntityRef(ref);
         if (world == null) return;
+        if (ai.ladderRoute != null && ai.ladderRoute.task() != ai.currentTask) {
+            NPCLadderHelper.stop(ref, ai);
+        }
         npc.lastTaskName = ai.currentTask.name();
 
         /* Being carried by a player suspends the routine entirely.
@@ -1433,7 +1436,7 @@ once per NPC per tick for nothing.
 
     private static void handleNpcSeparation(Ref<EntityStore> ref, SimNPCComponent npc, TransformComponent transform, RoutineAIComponent ai, Store<EntityStore> store) {
         if (ai == null || npc == null || transform == null) return;
-        if (ai.currentTask == TaskType.SLEEPING || ai.currentTask == TaskType.ENTERING_BED
+        if (ai.ladderRoute != null || ai.currentTask == TaskType.SLEEPING || ai.currentTask == TaskType.ENTERING_BED
                 || ai.currentTask == TaskType.SITTING || ai.currentTask == TaskType.MOVING_TO_CHAIR
                 || ChildCarryHelper.isBeingCarried(store, npc)) {
             return;
@@ -1476,7 +1479,13 @@ once per NPC per tick for nothing.
         }
 
         if (overlapCount > 0) {
+            double length = Math.hypot(pushX, pushZ);
+            if (length > 0.25) {
+                pushX *= 0.25 / length;
+                pushZ *= 0.25 / length;
+            }
             Vector3d newPos = new Vector3d(myPos.x + pushX, myPos.y, myPos.z + pushZ);
+            if (NPCMovementHelper.isEmbeddedInBlock(store.getExternalData().getWorld(), newPos)) return;
             transform.setPosition(newPos);
             if (ai.currentTask == TaskType.IDLE && ai.lastLeashPos == null) {
                 NPCComponent npcEntity = store.getComponent(ref, NPCComponent.getComponentType());

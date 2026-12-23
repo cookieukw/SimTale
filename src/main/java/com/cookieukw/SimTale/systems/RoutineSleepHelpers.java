@@ -398,7 +398,7 @@ final class RoutineSleepHelpers {
             standing outside the house, one wall away from the bed, satisfied it and mounted
             straight through the wall. From the outside it looked like the NPC vanished. */
             boolean closeEnough = dx * dx + dz * dz < RoutineAISystem.BED_REACH_DISTANCE_SQ && Math.abs(dy) <= 2.0;
-            boolean reachable = closeEnough
+            boolean reachable = ai.ladderRoute == null && closeEnough
                     && NPCMovementHelper.hasClearPath(world, pos, approachPos);
 
             if (reachable) {

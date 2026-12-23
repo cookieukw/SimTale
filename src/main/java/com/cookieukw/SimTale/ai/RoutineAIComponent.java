@@ -8,6 +8,10 @@ import org.joml.Vector3i;
 import java.util.UUID;
 
 public class RoutineAIComponent implements Component<EntityStore> {
+    public record LadderRoute(int x, int z, int entryY, int exitY, int exitX, int exitZ, TaskType task) {}
+
+    public LadderRoute ladderRoute;
+    public int ladderWaypoint;
     
     public enum TaskType {
         IDLE,
@@ -231,6 +235,8 @@ public class RoutineAIComponent implements Component<EntityStore> {
         comp.nextSocialSearchTick = this.nextSocialSearchTick;
         comp.lastLeashPos = this.lastLeashPos;
         comp.lastLeashTick = this.lastLeashTick;
+        comp.ladderRoute = this.ladderRoute;
+        comp.ladderWaypoint = this.ladderWaypoint;
         if (this.moveSamplePos != null) {
             comp.moveSamplePos = new Vector3d(this.moveSamplePos);
         }
