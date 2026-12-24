@@ -36,6 +36,9 @@ import com.cookieukw.SimTale.core.WorldUtil;
 import com.cookieukw.SimTale.core.SimNPCFactory;
 import com.hypixel.hytale.component.RemoveReason;
 import com.hypixel.hytale.server.core.modules.entity.component.PersistentModel;
+import com.hypixel.hytale.server.core.modules.entity.player.ChunkTracker;
+import com.hypixel.hytale.builtin.mounts.BlockMountComponent;
+import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.Universe;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
@@ -449,6 +452,19 @@ public class SimTaleTickSystem extends EntityTickingSystem<EntityStore> {
             MountedComponent mounted = npcStore.getComponent(ref, MountedComponent.getComponentType());
             boolean isSleepingTask = ai.currentTask == TaskType.SLEEPING || ai.currentTask == TaskType.WAKING;
 
+            /* A SimTale NPC mounted on a bed keeps a MountedComponent pointing at the chunk
+            store's BlockMountComponent. If that NPC's entity section unloads while the NPC is
+            still mounted, vanilla MountSystems$RemoveMounted.onEntityRemove calls
+            Store.removeComponent(blockMount) from inside Store.removeEntities, throwing
+            "Store is currently processing!" and crashing the world. Unmount proactively as soon
+            as no player can see the NPC's 32-block section, using the command buffer so the
+            write is committed before the chunk store unloads the section. */
+            if (mounted != null && mounted.getMountedToBlock() != null
+                    && isBlockMountedNpcHiddenFromAllPlayers(world, npcStore, ref)) {
+                unmountHiddenBlockMountedNpc(world, npcStore, ref, npc, ai, commandBuffer, mounted);
+                continue;
+            }
+
             if (mounted == null && !isSleepingTask) continue;
 
             /* A carried child's own AI/needs tick is suspended by the engine exactly like a
@@ -512,6 +528,74 @@ public class SimTaleTickSystem extends EntityTickingSystem<EntityStore> {
                 ai.taskStartTime = world.getTick();
                 ai.lastWakeTick = world.getTick();
             }
+        }
+    }
+
+    /**
+     * True when no connected player's ChunkTracker can see the NPC's section with a safety
+     * margin of two sections. Unmounting while still visible (near the view edge) guarantees
+     * the command-buffer removal is applied before SectionUnloadingSystem removes the chunk.
+     */
+    private static boolean isBlockMountedNpcHiddenFromAllPlayers(World world, Store<EntityStore> store,
+                                                                 Ref<EntityStore> ref) {
+        if (world == null || store == null || ref == null) return false;
+        if (store.getExternalData() == null || store.getExternalData().getWorld() != world) return false;
+        TransformComponent transform = store.getComponent(ref, TransformComponent.getComponentType());
+        if (transform == null || transform.getPosition() == null) return false;
+        Vector3d pos = transform.getPosition();
+        int sx = (int) Math.floor(pos.x) >> 5;
+        int sy = (int) Math.floor(pos.y) >> 5;
+        int sz = (int) Math.floor(pos.z) >> 5;
+        for (PlayerRef player : world.getPlayerRefs()) {
+            if (player == null || !player.isValid()) continue;
+            ChunkTracker tracker = player.getChunkTracker();
+            if (tracker == null || !tracker.shouldBeVisible(sx, sy, sz)) continue;
+            boolean hasMargin = tracker.shouldBeVisible(sx + 1, sy, sz)
+                    || tracker.shouldBeVisible(sx - 1, sy, sz)
+                    || tracker.shouldBeVisible(sx, sy, sz + 1)
+                    || tracker.shouldBeVisible(sx, sy, sz - 1)
+                    || tracker.shouldBeVisible(sx + 1, sy, sz + 1)
+                    || tracker.shouldBeVisible(sx - 1, sy, sz - 1)
+                    || tracker.shouldBeVisible(sx + 1, sy, sz - 1)
+                    || tracker.shouldBeVisible(sx - 1, sy, sz + 1);
+            if (hasMargin) return false;
+        }
+        return true;
+    }
+
+    /** Detaches a bed-mounted NPC from its block mount before the section is unloaded. */
+    private static void unmountHiddenBlockMountedNpc(World world, Store<EntityStore> store,
+                                                     Ref<EntityStore> ref, SimNPCComponent npc,
+                                                     RoutineAIComponent ai,
+                                                     CommandBuffer<EntityStore> commandBuffer,
+                                                     MountedComponent mounted) {
+        try {
+            Ref<ChunkStore> blockRef = mounted.getMountedToBlock();
+            if (blockRef != null && blockRef.isValid()) {
+                Store<ChunkStore> chunkStore = blockRef.getStore();
+                if (chunkStore != null) {
+                    BlockMountComponent blockMount = chunkStore.getComponent(
+                            blockRef, BlockMountComponent.getComponentType());
+                    if (blockMount != null) blockMount.removeSeatedEntity(ref);
+                }
+            }
+        } catch (RuntimeException ignored) {
+            // Block mount may already be unloading; removing MountedComponent is still required.
+        }
+        commandBuffer.tryRemoveComponent(ref, MountedComponent.getComponentType());
+        boolean wasSleeping = ai.currentTask == TaskType.SLEEPING
+                || ai.currentTask == TaskType.ENTERING_BED
+                || ai.currentTask == TaskType.WAKING;
+        NPCMovementHelper.setSleepingState(ref, store, commandBuffer, false);
+        if (wasSleeping) {
+            AnimationUtils.stopAnimation(ref, AnimationSlot.Status, true, store);
+            NPCMovementHelper.playAnim(ref, "Characters/Animations/Default/Idle.blockyanim", "Idle", store);
+            ai.sleepingOnSchedule = false;
+            ai.currentTask = TaskType.IDLE;
+            ai.taskStartTime = world.getTick();
+            ai.lastWakeTick = world.getTick();
+            LOGGER.info("[SimTale] NPC '{}' unmounted from its bed before its chunk section unloaded",
+                    npc != null ? npc.name : "?");
         }
     }
 }
