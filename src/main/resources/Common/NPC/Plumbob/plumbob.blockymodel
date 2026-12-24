@@ -22,12 +22,12 @@
         {
           "id": "2",
           "name": "Upper_South--C1",
-          "position": {"x": 0, "y": 11.84272, "z": 4},
+          "position": {"x": 0, "y": 23.30563, "z": 2.4},
           "orientation": {"x": -0.16215, "y": 0, "z": 0, "w": 0.98677},
           "shape": {
             "type": "quad",
             "offset": {"x": 0, "y": 0, "z": 0},
-            "stretch": {"x": 0.25, "y": 0.25, "z": 1},
+            "stretch": {"x": 0.15, "y": 0.15, "z": 0.6},
             "settings": {
               "isPiece": false,
               "size": {"x": 64, "y": 100},
@@ -51,12 +51,12 @@
         {
           "id": "3",
           "name": "Upper_East--C2",
-          "position": {"x": 4, "y": 11.84272, "z": 0},
+          "position": {"x": 2.4, "y": 23.30563, "z": 0},
           "orientation": {"x": -0.11465, "y": 0.69775, "z": 0.11465, "w": 0.69775},
           "shape": {
             "type": "quad",
             "offset": {"x": 0, "y": 0, "z": 0},
-            "stretch": {"x": 0.25, "y": 0.25, "z": 1},
+            "stretch": {"x": 0.15, "y": 0.15, "z": 0.6},
             "settings": {
               "isPiece": false,
               "size": {"x": 64, "y": 100},
@@ -80,12 +80,12 @@
         {
           "id": "4",
           "name": "Upper_North--C3",
-          "position": {"x": 0, "y": 11.84272, "z": -4},
+          "position": {"x": 0, "y": 23.30563, "z": -2.4},
           "orientation": {"x": 0, "y": 0.98677, "z": 0.16215, "w": 0},
           "shape": {
             "type": "quad",
             "offset": {"x": 0, "y": 0, "z": 0},
-            "stretch": {"x": 0.25, "y": 0.25, "z": 1},
+            "stretch": {"x": 0.15, "y": 0.15, "z": 0.6},
             "settings": {
               "isPiece": false,
               "size": {"x": 64, "y": 100},
@@ -109,12 +109,12 @@
         {
           "id": "5",
           "name": "Upper_West--C4",
-          "position": {"x": -4, "y": 11.84272, "z": 0},
+          "position": {"x": -2.4, "y": 23.30563, "z": 0},
           "orientation": {"x": -0.11465, "y": -0.69775, "z": -0.11465, "w": 0.69775},
           "shape": {
             "type": "quad",
             "offset": {"x": 0, "y": 0, "z": 0},
-            "stretch": {"x": 0.25, "y": 0.25, "z": 1},
+            "stretch": {"x": 0.15, "y": 0.15, "z": 0.6},
             "settings": {
               "isPiece": false,
               "size": {"x": 64, "y": 100},
@@ -138,12 +138,12 @@
         {
           "id": "6",
           "name": "Lower_South--C5",
-          "position": {"x": 0, "y": -11.84272, "z": 4},
+          "position": {"x": 0, "y": 9.09437, "z": 2.4},
           "orientation": {"x": 0.16215, "y": 0, "z": 0, "w": 0.98677},
           "shape": {
             "type": "quad",
             "offset": {"x": 0, "y": 0, "z": 0},
-            "stretch": {"x": 0.25, "y": 0.25, "z": 1},
+            "stretch": {"x": 0.15, "y": 0.15, "z": 0.6},
             "settings": {
               "isPiece": false,
               "size": {"x": 64, "y": 100},
@@ -167,12 +167,12 @@
         {
           "id": "7",
           "name": "Lower_East--C6",
-          "position": {"x": 0, "y": -11.84272, "z": -2},
+          "position": {"x": 0, "y": 9.09437, "z": -1.2},
           "orientation": {"x": 0.11465, "y": 0.69775, "z": -0.11465, "w": 0.69775},
           "shape": {
             "type": "quad",
-            "offset": {"x": -2, "y": 1.28, "z": 3.78967},
-            "stretch": {"x": 0.25, "y": 0.25, "z": 1},
+            "offset": {"x": -1.2, "y": 0.768, "z": 2.2738},
+            "stretch": {"x": 0.15, "y": 0.15, "z": 0.6},
             "settings": {
               "isPiece": false,
               "size": {"x": 64, "y": 100},
@@ -196,12 +196,12 @@
         {
           "id": "8",
           "name": "Lower_North--C7",
-          "position": {"x": 0, "y": -11.84272, "z": -2},
+          "position": {"x": 0, "y": 9.09437, "z": -1.2},
           "orientation": {"x": 0, "y": -0.98677, "z": 0.16215, "w": 0},
           "shape": {
             "type": "quad",
-            "offset": {"x": 0, "y": 0.64, "z": 1.89483},
-            "stretch": {"x": 0.25, "y": 0.25, "z": 1},
+            "offset": {"x": 0, "y": 0.384, "z": 1.1369},
+            "stretch": {"x": 0.15, "y": 0.15, "z": 0.6},
             "settings": {
               "isPiece": false,
               "size": {"x": 64, "y": 100},
@@ -225,12 +225,12 @@
         {
           "id": "9",
           "name": "Lower_West--C8",
-          "position": {"x": 0, "y": -11.84272, "z": -2},
+          "position": {"x": 0, "y": 9.09437, "z": -1.2},
           "orientation": {"x": 0.11465, "y": -0.69775, "z": 0.11465, "w": 0.69775},
           "shape": {
             "type": "quad",
-            "offset": {"x": 2, "y": 1.28, "z": 3.78967},
-            "stretch": {"x": 0.25, "y": 0.25, "z": 1},
+            "offset": {"x": 1.2, "y": 0.768, "z": 2.2738},
+            "stretch": {"x": 0.15, "y": 0.15, "z": 0.6},
             "settings": {
               "isPiece": false,
               "size": {"x": 64, "y": 100},
