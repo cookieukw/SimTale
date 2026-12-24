@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.6.1]
+
+- Adjusted the Plumbob's size and position above the character.
+- Fixed sleeping NPCs remaining mounted to their beds when the chunk section unloads.
+
 ## [1.6.0] — 2026-12-23
 
 ### Villages and immigration

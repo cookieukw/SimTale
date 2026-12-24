@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.6.1]
+
+- Ajustados o tamanho e a altura do Plumbob acima do personagem.
+- Corrigido o desmonte de NPCs adormecidos antes de a seção do chunk ser descarregada.
+
 ## [1.6.0] — 2026-12-23
 
 ### Vilas e imigração
